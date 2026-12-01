@@ -1,0 +1,36 @@
+---
+title: Homephone
+description: Turn a 1970s rotary phone into a Polkadot housephone with a Raspberry Pi. No soldering.
+template: splash
+hero:
+  tagline: The old family landline, for the internet age. A Raspberry Pi makes a classic rotary phone ring when someone you know calls the house from the Polkadot App. No soldering, no monthly bill.
+  image:
+    file: ../../assets/photos/fetap-611-green.jpg
+    alt: A green FeTAp 611 rotary phone with its cord and TAE plug
+  actions:
+    - text: Build one
+      link: /homephone/build/how-it-works/
+      icon: right-arrow
+    - text: Read the build log
+      link: /homephone/blog/
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <Card title="The phone stays original" icon="star">
+    A German FeTAp 611 from the 1970s, untouched. Its own bell, rotary dial and handset work exactly as they did on a real line.
+  </Card>
+  <Card title="A tiny telephone exchange" icon="puzzle">
+    A breadboard "line board" around the Silvertel AG1171 chip powers the line, rings the real bell and reads the dial.
+  </Card>
+  <Card title="Calls over Polkadot" icon="rocket">
+    The house has its own Polkadot account. Family and friends call it with the App's normal Call button; voice goes directly over WebRTC.
+  </Card>
+  <Card title="No soldering" icon="open-book">
+    Everything pushes into a breadboard. You need a multimeter and a small screwdriver, and each step ends with a check.
+  </Card>
+</CardGrid>
+
+**Status:** early and testnet only. The calling software answers real Polkadot App calls on a laptop; the first phone is being built now, and the [build log](/homephone/blog/) follows along, problems included.

@@ -1,0 +1,18 @@
+/* FeTAp 611 green, with warm paper tones. */
+:root {
+  --sl-color-accent-low: #1f2a12;
+  --sl-color-accent: #6f8f3e;
+  --sl-color-accent-high: #d3e3b4;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e3ecd2;
+  --sl-color-accent: #4f6b28;
+  --sl-color-accent-high: #2b3a15;
+}
+/* Wiring diagrams are ASCII art: keep them from wrapping. */
+.sl-markdown-content pre { white-space: pre; }
+.sl-markdown-content .check {
+  border-left: 4px solid var(--sl-color-accent);
+  padding: 0.5rem 1rem;
+  background: var(--sl-color-accent-low);
+}

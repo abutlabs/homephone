@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test the breadboard line board, one step at a time (README: "Wire the line board").
+"""Test the breadboard line board, one step at a time (build guide: https://abutlabs.github.io/homephone/build/power/).
 
     python3 scripts/linetest.py hook    # shows "lifted" / "on hook" as you lift and replace the handset
     python3 scripts/linetest.py ring    # rings the bell 3 times (1 s on, 4 s off); lift the handset to stop it

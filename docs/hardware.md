@@ -67,7 +67,7 @@ The AG1171 converts the phone's 2-wire line to separate in and out audio (a "hyb
 
 ## Parts
 
-Shops, DigiKey part numbers and the step-by-step breadboard wiring are in the [README](../README.md#what-you-need). Per phone:
+Shops, DigiKey part numbers and the step-by-step breadboard wiring are in the [build guide](https://abutlabs.github.io/homephone/build/parts/). Per phone:
 
 | Part | Qty | Notes |
 |---|---|---|
@@ -111,7 +111,7 @@ The line board works with any analog phone, but we only design and test for the 
 
 ## Prototype checklist (M1)
 
-1. Build the line board on a breadboard, step by step as in the [README](../README.md#wire-the-line-board), and check 3.3V before connecting the AG1171. Plug in the FeTAp 611 through a wall socket with screw terminals. `scripts/linetest.py` tests hook, ringing and dialling.
+1. Build the line board on a breadboard, step by step as in the [build guide](https://abutlabs.github.io/homephone/build/power/), and check 3.3V before connecting the AG1171. Plug in the FeTAp 611 through a wall socket with screw terminals. `scripts/linetest.py` tests hook, ringing and dialling.
 2. Hook detection: SHK goes high when the handset is lifted and low when it's replaced.
 3. Rotary dial: count pulses for each digit 0–9, at least 20 times without a miss.
 4. Ringing: the bell rings at 25 Hz with the 1 s on / 4 s off cadence. Lifting the handset mid-ring stops it within 0.5 s.
