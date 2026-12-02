@@ -1,0 +1,65 @@
+---
+title: 4. The AG1171
+description: Place the exchange-on-a-chip and give it power.
+---
+import Fritz from '../../../components/Fritz.astro';
+import Check from '../../../components/Check.astro';
+import BoardLayout from '../../../components/BoardLayout.astro';
+
+The AG1171 is the heart of the line board: it makes the line voltage, the ringing voltage, and reads the hook switch and dial.
+
+<div class="new-words">
+
+**New words**
+
+- **SLIC.** Subscriber line interface circuit: the part of a telephone exchange that powers and rings one phone. *Example:* the AG1171.
+- **Electrolytic capacitor.** A large capacitor with a + and a − leg; the stripe marks −. *Example:* the 470 µF.
+- **Decoupling.** A capacitor right at a chip's power pin that smooths its supply. *Example:* the 100 nF beside pin 13.
+
+</div>
+
+<BoardLayout step={2} caption="After this step: the AG1171's body (grey) covers rows h and i beside its pins, so everything else goes in rows f and g or on the rails past column 54." />
+
+1. Push the AG1171 into **row j**, pin 1 in **column 30**, its pins pointing down and its **label facing the middle of the board**. Its pins come in two groups: **pins 1–7 in columns 30–36**, then a gap of four holes, then **pins 8–14 in columns 41–47**. **Write each pin's column on a strip of masking tape** below the board; the steps below say "the pin 13 column" and so on.
+2. **f46 (pin 13) → bottom + rail at column 56**, past the end of the module. **g45 (pin 12) → bottom − rail at column 55.**
+3. **470 µF** across the bottom rails at **column 59**: long leg (+) in the **+ rail**, short leg (stripe, −) in the **− rail**. The stripe side must go to −.
+4. **100 nF** across the bottom rails at **column 61**: one leg in each rail.
+5. Leave **pin 14** (PD, column 47) and pins 6, 7, 8, 11 **empty**.
+
+:::note[Why the capacitors go on the rails]
+The module is 61 mm long and up to 12 mm thick, so its body covers the holes beside its own pins: only rows **f and g** stay free from column 29 to 54. The bottom rails *are* pin 13 and pin 12 once step 2 is done, so the capacitors sit across the AG1171's supply just the same.
+:::
+
+:::danger[Never connect pin 14]
+Pin 14 (PD, power down) must stay unconnected. Driving it high can damage the module.
+:::
+
+<div class="check">
+
+**Check:** power the Pi. Still 3.2–3.4 V on the rails, and nothing gets warm. Unplug.
+
+</div>
+
+## Check your understanding
+
+<Check questions={[
+  { q: 'Which way round does the 470 µF capacitor go?', options: [
+    { text: 'Either way: capacitors have no direction', why: "small ceramic ones don't, but an electrolytic does, and it can fail if reversed." },
+    { text: 'Long leg in the pin 13 column, striped short leg in the − rail', right: true, why: 'the stripe marks −, so it goes to ground.' },
+    { text: 'Striped leg in the pin 13 column', why: 'that puts it backwards: + must face the 3.3 V supply.' },
+  ]},
+  { q: 'Why do the 470 µF and the 100 nF both sit on pin 13?', options: [
+    { text: 'One is a spare', why: 'both do a job, just at different speeds.' },
+    { text: 'The 470 µF covers big bursts while ringing; the 100 nF smooths fast noise', right: true, why: 'a large reservoir and a small, fast one, as the datasheet and Blue POT do.' },
+    { text: 'They make the 3.3 V', why: 'the regulator makes it; the capacitors steady it.' },
+  ]},
+  { q: 'Why must pin 14 (PD) stay empty?', options: [
+    { text: "It's not connected inside", why: 'it is: PD powers the module down.' },
+    { text: 'Driving it high can damage the module', right: true, why: 'the datasheet says so; left open, the module runs normally.' },
+    { text: "It's only for the AG1171-S", why: 'both have it; leave it empty on yours.' },
+  ]},
+]} />
+
+## What you have
+
+The AG1171 is powered and calm: 3.3 V on its supply and nothing warm. Next, [Pi control and the phone](../control-and-phone/): three wires to the Pi, the phone plugged in, and the bell rings.

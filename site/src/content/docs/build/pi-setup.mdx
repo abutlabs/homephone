@@ -2,8 +2,21 @@
 title: 2. Set up the Pi
 description: Put Raspberry Pi OS on the SD card and log in to the Pi from your laptop over Wi-Fi.
 ---
+import Fritz from '../../../components/Fritz.astro';
+import Check from '../../../components/Check.astro';
 
 You'll talk to the Pi from your laptop over the network (SSH). It never needs a screen or keyboard.
+
+<div class="new-words">
+
+**New words**
+
+- **SSH.** Typing commands on the Pi from your laptop, over the network. *Example:* `ssh pi@homephone-1.local`.
+- **Headless.** A computer with no screen or keyboard of its own. *Example:* the Pi, once set up.
+- **Hostname.** The name a computer gives itself on your network. *Example:* `homephone-1`, found as `homephone-1.local`.
+- **USB host.** The side of a USB cable that is in charge. *Example:* your laptop and the Pi 3's USB-A ports are both hosts, so they can't talk to each other.
+
+</div>
 
 :::caution[A USB cable to your laptop won't work]
 On a Pi 3, plugging one of its USB ports into your laptop gives no connection: both sides are USB *hosts*, and the Pi 3's micro-USB port only takes power. Unplug that cable; everything goes over Wi-Fi.
@@ -63,3 +76,27 @@ git clone https://github.com/abutlabs/homephone.git
 The line board tests in the next steps use `homephone/scripts/linetest.py`. When the steps say **"Check, on the Pi"**, log in with `ssh` and run the commands from the `homephone` folder.
 
 Before wiring anything, shut the Pi down properly: `sudo poweroff`, wait for the green light to stop, then unplug it.
+
+## Check your understanding
+
+<Check questions={[
+  { q: 'You plug the Pi 3 into your laptop with a USB cable. Why does nothing show up?', options: [
+    { text: 'The cable is charge-only', why: 'a data cable gives the same result: the problem is the two ends, not the wires.' },
+    { text: "Both ends are USB hosts, and the Pi 3 can't act as a device", right: true, why: "the Pi 3's USB-A ports are host ports, like the laptop's, and its micro-USB port only takes power." },
+    { text: 'Raspberry Pi OS has USB turned off', why: "the OS has nothing to do with it; the Pi 3's hardware can't be a USB device." },
+  ]},
+  { q: "The Pi boots, but `homephone-1.local` is never found. What's the most likely cause?", options: [
+    { text: 'The Pi needs a screen and keyboard for its first boot', why: 'not with Imager: the hostname, Wi-Fi and SSH you set there are applied on first boot, headless.' },
+    { text: "You entered your 5 GHz network name, which the Pi can't see", right: true, why: 'the Pi 3 and Zero 2 W only do 2.4 GHz, so they never join a "-5G" network.' },
+    { text: 'SSH only works over Ethernet', why: 'SSH works the same over Wi-Fi.' },
+  ]},
+  { q: 'Why write a fresh card even if the Pi came with one?', options: [
+    { text: 'Old cards are too slow for the Pi', why: "speed isn't the issue; the unknown contents are." },
+    { text: "You don't know its system, Wi-Fi settings or password", right: true, why: 'and Imager is where you set the hostname, user, Wi-Fi and SSH in one go.' },
+    { text: "Imager won't work with a used card", why: 'Imager erases and writes any card.' },
+  ]},
+]} />
+
+## What you have
+
+A Pi on your Wi-Fi that you can log in to from your laptop, with the Homephone code on it. Next, [power](../power/): the first part of the line board, and the first time the multimeter comes out.

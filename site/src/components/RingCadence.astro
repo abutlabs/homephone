@@ -1,0 +1,109 @@
+---
+// How the Pi rings the bell: RM high turns the AG1171's ringer on, and toggling F/R at
+// 25 Hz makes the ~60 V AC. One second on, four off (the Dutch cadence). Lifting the
+// handset mid-ring is "ring trip": SHK goes high and the Pi stops within half a second.
+const W = 600;
+const sec = W / 5; // the timeline shows one 5-second cycle
+const fr = Array.from({ length: 25 }, (_, i) => {
+  const x0 = (i * sec) / 25, x1 = x0 + sec / 50;
+  return `H${x0.toFixed(1)} V3 H${x1.toFixed(1)} V17`;
+}).join(' ');
+---
+<div class="widget ring-widget not-content">
+  <div class="ring-row">
+    <svg class="bell" viewBox="0 0 100 100" aria-hidden="true">
+      <g class="bell-g">
+        <path d="M50 14 C30 14 26 34 26 52 C26 64 20 70 16 74 H84 C80 70 74 64 74 52 C74 34 70 14 50 14 Z" />
+        <circle cx="50" cy="82" r="7" />
+        <circle cx="50" cy="11" r="4" />
+      </g>
+      <g class="waves"><path d="M8 40 q-6 12 0 24" /><path d="M92 40 q6 12 0 24" /></g>
+    </svg>
+    <div class="side">
+      <div class="buttons">
+        <button type="button" class="start">Ring the phone</button>
+        <button type="button" class="ghost pickup" disabled>Lift the handset</button>
+      </div>
+      <p class="readout status">Idle: RM low, F/R held high. The bell is quiet.</p>
+      <p class="readout duty">RM is high 1 s in every 5 s: 20%. The AG1171 allows at most 33%.</p>
+    </div>
+  </div>
+  <div class="timeline">
+    <div class="lane"><span class="lbl">RM: ringer on</span>
+      <svg viewBox="0 0 600 20" preserveAspectRatio="none" aria-hidden="true"><path class="trace" d={`M0 3 H${sec} V17 H${W}`} /></svg></div>
+    <div class="lane"><span class="lbl">F/R: flips 25 times a second while ringing</span>
+      <svg viewBox="0 0 600 20" preserveAspectRatio="none" aria-hidden="true"><path class="trace" d={`M0 17 ${fr} H${sec} V3 H${W}`} /></svg></div>
+    <div class="lane"><span class="lbl">SHK: handset lifted</span>
+      <svg viewBox="0 0 600 20" preserveAspectRatio="none" aria-hidden="true"><path class="trace shk" d={`M0 17 H${W}`} /></svg></div>
+    <div class="ticks">{[0, 1, 2, 3, 4, 5].map((s) => <span>{s} s</span>)}</div>
+    <div class="head" aria-hidden="true"></div>
+  </div>
+  <p class="caption">One cycle, drawn to scale. The playhead runs in real time; the bell rings only while RM is high.</p>
+</div>
+
+<style>
+  .ring-row { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+  .bell { width: 110px; flex: none; overflow: visible; }
+  .bell-g { fill: #c9a227; stroke: #8a6d12; stroke-width: 2; transform-origin: 50px 12px; }
+  .waves path { fill: none; stroke: var(--sl-color-accent); stroke-width: 3; stroke-linecap: round; opacity: 0; }
+  .ringing .bell-g { animation: swing 0.08s linear infinite alternate; }
+  .ringing .waves path { animation: wave 0.4s ease-out infinite; }
+  @keyframes swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+  @keyframes wave { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .ringing .bell-g, .ringing .waves path { animation: none; opacity: 1; } }
+  .side { flex: 1; min-width: 14rem; }
+  .buttons { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .timeline { position: relative; margin-top: 1rem; padding: 0.5rem 0.75rem; background: var(--sl-color-bg); border-radius: 0.5rem; }
+  .lane { margin-bottom: 0.4rem; }
+  .lane svg { display: block; width: 100%; height: 22px; }
+  .lbl, .ticks { font: 0.75rem var(--sl-font-mono, monospace); color: var(--sl-color-gray-3); }
+  .ticks { display: flex; justify-content: space-between; }
+  .trace { fill: none; stroke: var(--sl-color-accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .head { position: absolute; top: 0; bottom: 0; left: 0.75rem; width: 2px; background: #c0533f; transform: translateX(0); }
+</style>
+
+<script>
+  for (const w of document.querySelectorAll<HTMLElement>('.ring-widget')) {
+    const start = w.querySelector<HTMLButtonElement>('.start')!;
+    const pickup = w.querySelector<HTMLButtonElement>('.pickup')!;
+    const status = w.querySelector<HTMLElement>('.status')!;
+    const head = w.querySelector<HTMLElement>('.head')!;
+    const lanes = w.querySelector<HTMLElement>('.lane svg')!;
+    const shk = w.querySelector<SVGPathElement>('.shk')!;
+    const bell = w.querySelector<SVGElement>('.bell')!;
+    let t0 = 0, raf = 0, running = false;
+    const stopAll = (msg: string) => {
+      running = false; cancelAnimationFrame(raf);
+      bell.classList.remove('ringing');
+      start.disabled = false; pickup.disabled = true;
+      status.textContent = msg;
+    };
+    const frame = (now: number) => {
+      const t = ((now - t0) / 1000) % 5;
+      const cycles = Math.floor((now - t0) / 5000);
+      const x = t / 5;
+      head.dataset.x = String(x * 600);
+      head.style.transform = `translateX(${x * lanes.clientWidth}px)`;
+      const on = t < 1;
+      bell.classList.toggle('ringing', on);
+      status.textContent = on
+        ? 'Ringing: RM high, F/R toggling 25 times a second. ~60 V AC on the line.'
+        : `Pause: RM low, F/R high. ${(5 - t).toFixed(1)} s until the next ring.`;
+      if (cycles >= 3) return stopAll('Nobody answered: the Pi gives up after a few rings.');
+      raf = requestAnimationFrame(frame);
+    };
+    start.addEventListener('click', () => {
+      if (running) return;
+      running = true; start.disabled = true; pickup.disabled = false;
+      shk.setAttribute('d', 'M0 17 H600');
+      t0 = performance.now();
+      raf = requestAnimationFrame(frame);
+    });
+    pickup.addEventListener('click', () => {
+      if (!running) return;
+      const x = Number(head.dataset.x ?? 0);
+      shk.setAttribute('d', `M0 17 H${x} V3 H600`);
+      stopAll('Ring trip! SHK went high, so the Pi held F/R high and dropped RM: the bell stops at once, and the call is answered.');
+    });
+  }
+</script>

@@ -16,3 +16,62 @@
   padding: 0.5rem 1rem;
   background: var(--sl-color-accent-low);
 }
+
+/* Use the room: a wider reading column on big screens. */
+@media (min-width: 72rem) {
+  :root { --sl-content-width: 60rem; }
+}
+@media (min-width: 110rem) {
+  :root { --sl-content-width: 72rem; }
+}
+
+/* "New words" and "What you have" sections. */
+.sl-markdown-content .new-words {
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1.25rem;
+}
+.sl-markdown-content .new-words > :first-child { margin-top: 0; }
+
+/* A milestone: something real works now. */
+.sl-markdown-content .milestone {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  border: 2px solid var(--sl-color-accent);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--sl-color-accent-low);
+}
+.sl-markdown-content .milestone p { margin: 0; }
+.sl-markdown-content .milestone strong:first-child { color: var(--sl-color-accent-high); }
+
+/* Shared widget frame. */
+.widget {
+  clear: both;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  margin-block: 1.5rem;
+  background: var(--sl-color-bg-nav);
+}
+.widget .readout {
+  font-family: var(--sl-font-mono);
+  font-size: 0.95rem;
+  min-height: 1.6em;
+}
+.widget button {
+  min-height: 2rem;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--sl-color-accent);
+  background: var(--sl-color-accent);
+  color: var(--sl-color-black);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+:root[data-theme='light'] .widget button { color: white; }
+.widget button.ghost, :root[data-theme='light'] .widget button.ghost { background: transparent; color: var(--sl-color-accent-high); }
+.widget button:disabled { opacity: 0.5; cursor: default; }
+.widget .caption { font-size: 0.85rem; color: var(--sl-color-gray-3); margin-top: 0.5rem; }

@@ -1,0 +1,74 @@
+---
+// Which holes are joined? Tap any hole on this small breadboard to light up everything
+// connected to it: a column's five holes on one side of the channel, or a whole rail.
+const COLS = 24;
+const x = (c: number) => 30 + c * 22;
+const rowsTop = ['a', 'b', 'c', 'd', 'e'];
+const rowsBottom = ['f', 'g', 'h', 'i', 'j'];
+const yTop = (r: number) => 70 + r * 18;
+const yBottom = (r: number) => 180 + r * 18;
+const rails = [
+  { id: 'top-plus', y: 22, sign: '+' }, { id: 'top-minus', y: 40, sign: '−' },
+  { id: 'bot-plus', y: 286, sign: '+' }, { id: 'bot-minus', y: 304, sign: '−' },
+];
+const width = x(COLS) + 10;
+---
+<div class="widget bb-widget not-content">
+  <svg viewBox={`0 0 ${width} 320`} role="img" aria-label="A small breadboard. Tap a hole to see which holes it connects to.">
+    <rect x="4" y="4" width={width - 8} height="312" rx="10" class="board" />
+    <rect x="16" y="166" width={width - 32} height="8" rx="3" class="channel" />
+    {rails.map((r) => (
+      <g>
+        <line x1="20" x2={width - 20} y1={r.y} y2={r.y} class={`rail-line ${r.sign === '+' ? 'plus' : 'minus'}`} />
+        <text x="10" y={r.y + 4} class="sign">{r.sign}</text>
+        {Array.from({ length: COLS }, (_, c) => <rect x={x(c) - 4} y={r.y - 4} width="8" height="8" rx="1.5" class="hole" data-group={r.id} />)}
+      </g>
+    ))}
+    {Array.from({ length: COLS }, (_, c) => (
+      <g>
+        <text x={x(c)} y="62" class="colnum">{c + 1}</text>
+        {rowsTop.map((_, r) => <rect x={x(c) - 4} y={yTop(r) - 4} width="8" height="8" rx="1.5" class="hole" data-group={`t${c}`} />)}
+        {rowsBottom.map((_, r) => <rect x={x(c) - 4} y={yBottom(r) - 4} width="8" height="8" rx="1.5" class="hole" data-group={`b${c}`} />)}
+      </g>
+    ))}
+    {rowsTop.map((l, r) => <text x="14" y={yTop(r) + 4} class="rowl">{l}</text>)}
+    {rowsBottom.map((l, r) => <text x="14" y={yBottom(r) + 4} class="rowl">{l}</text>)}
+  </svg>
+  <p class="readout bb-out">Tap any hole.</p>
+</div>
+
+<style>
+  svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+  .board { fill: #f3f1ea; stroke: #d6d1c2; }
+  .channel { fill: #dcd7c8; }
+  .rail-line { stroke-width: 1.5; }
+  .rail-line.plus { stroke: #c0533f; }
+  .rail-line.minus { stroke: #3d6fb6; }
+  .sign, .colnum, .rowl { font: 9px var(--sl-font-mono, monospace); fill: #777; text-anchor: middle; }
+  .hole { fill: #5b5b5b; cursor: pointer; transition: fill 0.15s, transform 0.15s; transform-box: fill-box; transform-origin: center; }
+  .hole.lit { fill: var(--sl-color-accent); transform: scale(1.5); }
+  .hole.lit.first { fill: #c0533f; }
+</style>
+
+<script>
+  for (const w of document.querySelectorAll<HTMLElement>('.bb-widget')) {
+    const holes = [...w.querySelectorAll<SVGRectElement>('.hole')];
+    const out = w.querySelector<HTMLElement>('.bb-out')!;
+    const say = (g: string) => {
+      if (g.includes('plus')) return 'A + rail: every hole along the whole length is joined. We use the + rails for 3.3 V.';
+      if (g.includes('minus')) return 'A − rail: joined along its whole length. We use the − rails for ground.';
+      const col = Number(g.slice(1)) + 1;
+      return g[0] === 't'
+        ? `Column ${col}, rows a–e: these five holes are one connection. Rows f–j of the same column are not: the channel splits them.`
+        : `Column ${col}, rows f–j: these five holes are one connection, separate from a–e above the channel.`;
+    };
+    for (const h of holes) {
+      h.addEventListener('click', () => {
+        const g = h.dataset.group!;
+        for (const o of holes) o.classList.toggle('lit', o.dataset.group === g), o.classList.remove('first');
+        h.classList.add('first');
+        out.textContent = say(g);
+      });
+    }
+  }
+</script>

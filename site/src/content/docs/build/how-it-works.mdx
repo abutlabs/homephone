@@ -2,22 +2,32 @@
 title: How it works
 description: What a Homephone is made of, and how a Polkadot App call reaches a rotary phone's bell.
 ---
+import Fritz from '../../../components/Fritz.astro';
+import Check from '../../../components/Check.astro';
+import CallFlow from '../../../components/CallFlow.astro';
+
+<Fritz float face="wink" says="I'm Fritz, a FeTAp 611. Tap me any time." />
 
 A Homephone is a classic rotary phone, a small board that acts as its telephone exchange, and a Raspberry Pi that answers calls from the Polkadot App.
 
-```
- Polkadot App (anyone's phone)                         Homephone (classic phone + Pi)
- ┌──────────────────────────┐   normal App call       ┌──────────────────────────────┐
- │ contact: "landline.01"   │────────────────────────►│ Pi: answers as the house     │
- │ (your house's account)   │   signalling: Polkadot  │ FeTAp 611: real bell, dial,  │
- └──────────────────────────┘   voice: direct WebRTC  │ handset                      │
-                                                      └──────────────────────────────┘
-```
+<CallFlow />
 
 - **Your house has its own Polkadot account**, for example `landline.01`. People add it as a contact and press **Call** in the Polkadot App, like calling a person.
 - **The Pi answers as the house.** It speaks the Polkadot App's own chat and call protocol, so the real bell rings and lifting the handset answers.
 - **Only the house's contacts can call it.** The App only allows calls between accepted contacts.
 - **Voice goes directly between the two ends** (WebRTC). Calls are set up over Polkadot; audio never goes through a blockchain.
+
+## Why Polkadot?
+
+We wanted a house phone that only rings for people you chose, under an identity you own: a key, not an account a company can take away. Polkadot gives us that, and the Polkadot App's call code is open source, so the Pi can answer real App calls. The catch is that few people have the App yet. We think it's worth the wait.
+
+Why not the others:
+
+- **WhatsApp:** a device can't answer WhatsApp calls. The only official route is the Business Calling API, which needs a business account cleared to message 2,000 people a day.
+- **Signal:** there's no API, and no app other than Signal's own can make Signal calls.
+- **Telegram:** its call protocol is open, but the account is a phone number Telegram controls, anyone with the number can ring, and accounts run by a program can be banned.
+- **A normal phone number (SIP):** any phone could call, but so could spammers, and caller ID can be faked.
+- **Jami:** open and peer to peer, but it has its own identity system and network instead of Polkadot's, and no Raspberry Pi builds.
 
 ## The hardware
 

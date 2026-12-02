@@ -1,0 +1,141 @@
+---
+// Pulse dialling, tried by hand: lift the handset, tap a digit, and watch the dial run back
+// while it opens the line once per pulse. The trace underneath is what the AG1171's SHK pin
+// (and so the Pi's GPIO17) sees. German dials: 10 pulses a second, 60 ms open, 40 ms closed;
+// 0 sends ten.
+const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+const angleOf = (i: number) => 45 - 30 * i; // degrees clockwise from 12 o'clock; 1 sits at 45°
+const at = (deg: number, r: number) => {
+  const rad = (deg * Math.PI) / 180;
+  return { x: 120 + r * Math.sin(rad), y: 120 - r * Math.cos(rad) };
+};
+const stop = at(102, 104);
+---
+<div class="widget dial-widget not-content">
+  <div class="dial-row">
+    <svg class="dial" viewBox="0 0 240 240" role="img" aria-label="A rotary dial with the digits 1 to 0">
+      <circle cx="120" cy="120" r="112" class="plate" />
+      {digits.map((d, i) => {
+        const p = at(angleOf(i), 82);
+        return <text x={p.x} y={p.y + 6} class="num">{d}</text>;
+      })}
+      <g class="wheel">
+        <circle cx="120" cy="120" r="104" class="disc" />
+        {digits.map((d, i) => {
+          const p = at(angleOf(i), 82);
+          return <circle cx={p.x} cy={p.y} r="15" class="hole" data-digit={d} tabindex="0" role="button" aria-label={`Dial ${d}`} />;
+        })}
+        <circle cx="120" cy="120" r="44" class="card" />
+        <text x="120" y="116" class="card-text">FeTAp</text>
+        <text x="120" y="132" class="card-text small">611</text>
+      </g>
+      <path d={`M${stop.x - 6} ${stop.y - 14} L${stop.x + 4} ${stop.y + 12}`} class="stop" />
+    </svg>
+    <div class="side">
+      <div class="buttons">
+        <button type="button" class="lift">Lift the handset</button>
+        <label class="slow"><input type="checkbox" class="slowmo" /> slow motion</label>
+      </div>
+      <p class="readout state">Handset down: the line is open, nothing flows.</p>
+      <p class="readout count"></p>
+    </div>
+  </div>
+  <div class="trace-box">
+    <span class="lbl">SHK high: line closed, current flows</span>
+    <svg class="trace" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path class="sig" d="M0 36 H600" /></svg>
+    <span class="lbl">SHK low: line open</span>
+  </div>
+  <p class="caption">Tap a hole to dial it. This is what the Pi reads on GPIO17: each dip is one pulse, and it counts them.</p>
+</div>
+
+<style>
+  .dial-row { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+  .dial { width: min(240px, 100%); flex: none; touch-action: manipulation; }
+  .plate { fill: #e9e4d6; stroke: #b9b19b; }
+  .num { font: 700 15px var(--sl-font-mono, monospace); text-anchor: middle; fill: #2a2a2a; }
+  .disc { fill: color-mix(in srgb, #9aa48a 35%, transparent); stroke: #7c8670; stroke-width: 1; }
+  .hole { fill: transparent; stroke: #5f6a52; stroke-width: 2; cursor: pointer; }
+  .hole:hover, .hole:focus-visible { fill: color-mix(in srgb, var(--sl-color-accent) 30%, transparent); outline: none; }
+  .card { fill: #f7f5ee; stroke: #c9c2ad; }
+  .card-text { font: 600 12px var(--sl-font-system, sans-serif); text-anchor: middle; fill: #555; }
+  .card-text.small { font-size: 10px; }
+  .stop { stroke: #222; stroke-width: 6; stroke-linecap: round; }
+  .wheel { transform-origin: 120px 120px; }
+  .side { flex: 1; min-width: 14rem; }
+  .buttons { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .slow { font-size: 0.85rem; display: flex; gap: 0.35rem; align-items: center; }
+  .trace-box { margin-top: 1rem; padding: 0.4rem 0.75rem; background: var(--sl-color-bg); border-radius: 0.5rem; }
+  .trace { display: block; width: 100%; height: 44px; }
+  .sig { fill: none; stroke: var(--sl-color-accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+  .lbl { font: 0.75rem var(--sl-font-mono, monospace); color: var(--sl-color-gray-3); }
+</style>
+
+<script>
+  const HIGH = 4, LOW = 36;
+  for (const w of document.querySelectorAll<HTMLElement>('.dial-widget')) {
+    const wheel = w.querySelector<SVGGElement>('.wheel')!;
+    const lift = w.querySelector<HTMLButtonElement>('.lift')!;
+    const slow = w.querySelector<HTMLInputElement>('.slowmo')!;
+    const state = w.querySelector<HTMLElement>('.state')!;
+    const count = w.querySelector<HTMLElement>('.count')!;
+    const sig = w.querySelector<SVGPathElement>('.sig')!;
+    let offHook = false, busy = false;
+    let trace: string[] = [], x = 0;
+    const level = () => (offHook ? HIGH : LOW);
+    const reset = () => { x = 0; trace = [`${level()}`, `H40`]; x = 40; sig.setAttribute('d', `M0 ${trace.join(' ')}`); };
+    const step = (dx: number, y: number) => { trace.push(`V${y}`, `H${(x += dx)}`); sig.setAttribute('d', `M0 ${trace.join(' ')}`); };
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms * (slow.checked ? 5 : 1)));
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const turn = (deg: number, ms: number) => {
+      wheel.style.transition = reduced ? 'none' : `transform ${ms * (slow.checked ? 5 : 1)}ms linear`;
+      wheel.style.transform = `rotate(${deg}deg)`;
+    };
+
+    reset();
+    lift.addEventListener('click', () => {
+      if (busy) return;
+      offHook = !offHook;
+      lift.textContent = offHook ? 'Hang up' : 'Lift the handset';
+      state.textContent = offHook
+        ? 'Handset lifted: the line is closed and current flows. SHK is high.'
+        : 'Handset down: the line is open, nothing flows.';
+      count.textContent = '';
+      reset();
+    });
+
+    const dial = async (digit: number) => {
+      if (busy) return;
+      if (!offHook) {
+        state.textContent = 'Lift the handset first. With it down the line is already open, so there are no pulses to make.';
+        return;
+      }
+      busy = true;
+      const pulses = digit === 0 ? 10 : digit;
+      const travel = 57 + 30 * (pulses - 1); // from the hole to the finger stop
+      reset();
+      count.textContent = 'Winding the dial to the finger stop…';
+      turn(travel, 500);
+      await wait(650);
+      count.textContent = 'Let go: the spring runs it back, opening the line once per pulse.';
+      turn(travel - 57, 180); // the first bit of the return sends nothing
+      await wait(180);
+      for (let p = 1; p <= pulses; p++) {
+        turn(travel - 57 - 30 * p, 100);
+        step(6, LOW); state.textContent = `Pulse ${p}: line open, SHK low`;
+        await wait(60);
+        step(18, HIGH); state.textContent = `Pulse ${p}: line closed again, SHK high`;
+        await wait(40);
+      }
+      step(0, HIGH); trace.push('H600'); sig.setAttribute('d', `M0 ${trace.join(' ')}`);
+      turn(0, 120);
+      count.textContent = `Counted ${pulses} pulse${pulses > 1 ? 's' : ''} → digit ${digit}`;
+      state.textContent = 'Handset lifted: the line is closed and current flows. SHK is high.';
+      busy = false;
+    };
+    for (const hole of w.querySelectorAll<SVGCircleElement>('.hole')) {
+      const go = () => dial(Number(hole.dataset.digit));
+      hole.addEventListener('click', go);
+      hole.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    }
+  }
+</script>

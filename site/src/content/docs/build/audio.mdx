@@ -1,0 +1,66 @@
+---
+title: 6. Audio
+description: Connect the USB sound card so you can hear the caller and they can hear you.
+---
+import Fritz from '../../../components/Fritz.astro';
+import Check from '../../../components/Check.astro';
+import BoardLayout from '../../../components/BoardLayout.astro';
+
+Now the voice: the USB sound card becomes the handset's line to the Pi, one plug for each direction.
+
+<div class="new-words">
+
+**New words**
+
+- **Tip and sleeve.** The end and the long base of a 3.5 mm plug: the tip carries the sound, the sleeve is ground.
+- **Coupling capacitor.** A capacitor that passes voice but blocks steady voltage. *Example:* the 10 nF into VIN.
+- **Trimmer.** A small knob you set once with a screwdriver. *Example:* how loud you sound to the caller.
+- **ALSA card number.** How Linux numbers sound cards. *Example:* `plughw:1` is card 1, the USB sound card.
+
+</div>
+
+<BoardLayout step={4} caption="After this step. The top half from column 38 to 55 is the audio: headphone path on the left, mic path and trimmer on the right." />
+
+1. **Find the terminals:** each 3.5 mm plug has three screw terminals. With the multimeter's beep mode, find which terminal connects to the plug's **tip** (the very end of the plug) and which to its **sleeve** (the long part nearest the body). The third (ring) stays empty.
+2. **Your voice to the phone (headphone):** screw a male-male jumper into plug 1's **tip** terminal and push its other end into **column 40, top half**. Put the **10 nF** between **column 40** and **column 42**. Jumper **c42 → f42**, the pin 9 (VIN) column, across the channel. Jumper plug 1's **sleeve** terminal to the **top − rail**. Plug it into the sound card's **headphone** jack (green).
+3. **The caller's voice to the Pi (mic):** jumper **g43 (pin 10, VOUT) → e46**, across the channel. Put the **100 nF** between **column 46** and **column 48**. Push the **trimmer** into **columns 48, 49, 50**, middle leg in 49. Jumper **column 50 → top − rail**. Put the **1 µF** between **column 49** and **column 53**. Jumper plug 2's **tip** terminal to **column 53** and its **sleeve** terminal to the **top − rail**. Plug it into the sound card's **mic** jack (pink).
+4. Plug the sound card into one of the Pi's USB ports (on a Pi Zero 2 W, through the OTG cable).
+
+<div class="check">
+
+**Check, on the Pi:**
+
+```sh
+aplay -l                                            # note the USB sound card's number, e.g. card 1
+speaker-test -D plughw:1 -c 1 -t sine -f 440 -l 1   # lift the handset: you hear a tone
+arecord -D plughw:1 -f S16_LE -r 48000 -d 5 test.wav && aplay -D plughw:1 test.wav
+                                                    # speak into the handset, then hear it played back
+```
+
+</div>
+
+If your voice is too quiet or distorted, turn the **trimmer** a little with the screwdriver and try again. `alsamixer` (press **F6** to pick the USB card) also sets the sound card's levels; save them with `sudo alsactl store`.
+
+## Check your understanding
+
+<Check questions={[
+  { q: 'Which way does sound go through the 10 nF capacitor?', options: [
+    { text: "From the Pi's headphone output into the AG1171's VIN: your caller's voice to the earpiece", right: true, why: 'the Pi plays what it receives, and the AG1171 puts it on the line to the handset.' },
+    { text: "From the handset's microphone to the Pi", why: 'that path is the other one: VOUT, the 100 nF, the trimmer and the 1 µF into the mic jack.' },
+    { text: "It doesn't carry sound; it smooths the power", why: "that's the 100 nF on pin 13. This one couples audio." },
+  ]},
+  { q: 'The playback test works, but the recording is silent. Where do you look first?', options: [
+    { text: 'The headphone plug', why: 'playback works, so the headphone side is fine.' },
+    { text: 'The mic path: VOUT, the trimmer, the 1 µF and the plug in the pink jack', right: true, why: "that's the only path the recording uses; start with the plug and the trimmer setting." },
+    { text: 'The ringing wires', why: "GPIO27 and 22 only ring the bell; they don't touch audio." },
+  ]},
+  { q: 'What does turning the trimmer change?', options: [
+    { text: 'How loud the caller sounds in your earpiece', why: "that's the Pi's output level, set in alsamixer." },
+    { text: 'How loud you sound to the caller', right: true, why: "it divides down the AG1171's VOUT before the sound card's mic input." },
+    { text: 'The ringing volume', why: 'the bell is mechanical; its loudness is fixed.' },
+  ]},
+]} />
+
+## What you have
+
+The handset is a working headset for the Pi: it plays into the earpiece and records from the mouthpiece. Next, [protection](../protection/), so the board survives static and spikes.

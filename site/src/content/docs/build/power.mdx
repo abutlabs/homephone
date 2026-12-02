@@ -2,12 +2,18 @@
 title: 3. Power
 description: Breadboard basics, the whole circuit, and the 3.3 V supply for the AG1171.
 ---
+import Breadboard from '../../../components/Breadboard.astro';
+import BoardLayout from '../../../components/BoardLayout.astro';
 
 Unplug the Pi's power whenever you add or move parts. Do one step at a time, and do the check before going on.
 
 ## The breadboard
 
 The long numbered **columns** (1–63) each connect the 5 holes in their half (rows a–e, or f–j). The **rails** along the top and bottom edges connect along their whole length: we use **+ for 3.3 V** and **− for ground**.
+
+Tap any hole to see what it's joined to:
+
+<Breadboard />
 
 If a rail's red or blue line has a **gap in the middle** of the board, the two halves aren't connected: bridge each gap with a short jumper.
 
@@ -34,6 +40,8 @@ This is where the next five steps end up. You don't need to understand it all no
 ```
 
 ## Wire the power
+
+<BoardLayout step={1} caption="After this step. Numbers match the steps below; the T-Cobbler is drawn with pin 1 at column 3, so follow the labels printed on yours." />
 
 1. **Regulator:** push the TSR 1-2433 into **c26, c27, c28**, printed side facing you (pin 1 = input on the left, pin 2 = ground, pin 3 = 3.3 V out).
 2. **Jumpers:** **a27 → top − rail**; **a28 → top + rail**.

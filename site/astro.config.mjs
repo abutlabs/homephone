@@ -44,6 +44,7 @@ export default defineConfig({
           ],
         },
         { label: 'Troubleshooting', slug: 'troubleshooting' },
+        { label: 'Glossary', slug: 'glossary' },
         {
           label: 'Design notes',
           items: [

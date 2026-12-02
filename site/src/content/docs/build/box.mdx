@@ -1,0 +1,109 @@
+---
+title: 9. Into the box
+description: A retro teak stand that hides the Pi and line board, with the TAE socket on its back.
+---
+import Fritz from '../../../components/Fritz.astro';
+import Check from '../../../components/Check.astro';
+import Stand from '../../../components/Stand.astro';
+
+The phone sits on a low teak stand that hides the Pi and the line board, so the whole thing reads as one 1970s object, and the only cutting is a few drilled holes.
+
+<div class="new-words">
+
+**New words**
+
+- **Surface-mount socket (Aufputz).** A socket made to screw onto a flat surface, not into a hole. *Example:* the BIGtec TAE socket on the back of the stand.
+- **Standoff.** A small spacer post that holds a circuit board above whatever it's screwed to. *Example:* the Pi sits on four 10 mm nylon standoffs.
+- **Grommet.** A rubber ring that lines a hole so a cable can't chafe on the edge. *Example:* the power cord's hole.
+
+</div>
+
+<Stand />
+
+:::note[Plan, not yet built]
+This is the design. Photos of the first real stand will replace the drawings once it's built.
+:::
+
+## What to get
+
+The links are store searches, not specific products: check stock at your nearest store. Karwei and Hornbach carry the same things. Prices are rough.
+
+| Piece | What it's for | Where | About |
+|---|---|---|---|
+| **The stand: find one or build one** | | | |
+| Vintage teak or wooden box | The easy route: an old index-card, cutlery or jewellery box, about 26 × 22 × 7 cm | [Marktplaats: teak kistje](https://www.marktplaats.nl/q/teak+kistje/) | €10–30 |
+| Or: 12 mm multiplex, cut to size | Four sides, a bottom and a lift-off top. Ask for the free cutting service (zaagservice) | [Praxis](https://www.praxis.nl/search?text=multiplex) · [Gamma](https://www.gamma.nl/assortiment/zoeken?text=multiplex+12+mm) | €15 |
+| Teak-coloured stain | Gives plywood the teak colour. Test on an offcut first | [Gamma: beits teak](https://www.gamma.nl/assortiment/zoeken?text=beits+teak) | €10 |
+| Iron-on edge banding | Covers the plywood edges | [Praxis: kantenband](https://www.praxis.nl/search?text=kantenband) | €6 |
+| Teak oil | The warm, matt 70s finish | [Praxis: teakolie](https://www.praxis.nl/search?text=teakolie) | €8 |
+| **Retro details** | | | |
+| Self-adhesive felt | The top the phone sits on | [Praxis: vilt zelfklevend](https://www.praxis.nl/search?text=vilt+zelfklevend) | €5 |
+| Felt pads | Four feet underneath | [Praxis: viltglijders](https://www.praxis.nl/search?text=viltglijders) | €4 |
+| Perforated aluminium sheet and brass spray paint | The round vent on the back: cut a circle with tin snips, spray it brass | [Praxis: geperforeerde plaat](https://www.praxis.nl/search?text=geperforeerde+plaat) · [Gamma: spuitverf messing](https://www.gamma.nl/assortiment/zoeken?text=spuitverf+messing) | €15 |
+| Brass wood screws, short | The TAE socket and the grille | [Praxis: messing schroeven](https://www.praxis.nl/search?text=messing+schroeven) | €4 |
+| Dymo embossing label maker | The raised-letter label on the front | [bol.com: Dymo Omega](https://www.bol.com/nl/nl/s/?searchtext=dymo+omega) | €15 |
+| **Mounting inside** | | | |
+| Klittenband (Velcro), strong | Holds the breadboard, removable | [Praxis: klittenband](https://www.praxis.nl/search?text=klittenband) | €6 |
+| Cable tie mounts and ties | Ties down the power cord and the sound card | [Toolstation: kabelbinder houder](https://www.toolstation.nl/search?q=kabelbinder+houder) | €6 |
+| Rubber grommet, 10 mm | Lines the power cord's hole | [Toolstation: doorvoertule](https://www.toolstation.nl/search?q=doorvoertule) | €4 |
+| M2.5 nylon standoff kit | Holds the Pi off the base plate. Same holes on the Zero 2 W | [TinyTronics](https://www.tinytronics.nl/) (search "M2.5 nylon") | €8 |
+| **Tools** | | | |
+| Drill with 3, 8 and 10 mm bits, 50 mm hole saw | Standoff holes, socket wire hole, power hole, grille | [Toolstation: gatenzaag](https://www.toolstation.nl/search?q=gatenzaag) | €10 |
+
+You already have the TAE socket (the BIGtec surface-mount one from the [parts list](../parts/)).
+
+## Build it
+
+1. **Measure your phone's footprint.** The stand is that plus about 2 cm all round, and about 7 cm tall. Inside you need at least **18 × 13 × 4.5 cm**.
+2. **Find or build the box.** Stain and oil it **before** drilling anything.
+3. **Drill the back:** an **8 mm** hole where the socket's middle will be, a **10 mm** hole for the power cord, and a **50 mm** hole for the grille.
+4. **Mount the socket.** If the wall is thinner than about 8 mm (cigar-box cedar is about 3 mm), glue a small wooden block inside behind it first, so the screws hold when you plug the phone in. Feed its two wires through the 8 mm hole.
+5. **Build the base plate:** a piece of plywood that fits inside. Pi on **four standoffs** with its pin header facing the breadboard, breadboard on **Velcro**, sound card tied down.
+6. **Test it outside the box**, then drop the plate in, push the grommet into the power hole and tie the cord down inside.
+7. **Finish:** the grille, felt on the top, felt feet underneath, and the Dymo label on the front.
+
+<div class="check">
+
+**Check:** with the plate inside and the lid on, plug in the phone and call the house from the Polkadot App. The bell rings, and the stand doesn't slide when you lift the handset. After half an hour of use, the top of the stand should feel no more than slightly warm.
+
+</div>
+
+<div class="milestone">
+<Fritz face="happy" size={64} />
+
+**Milestone: it's a Homephone.** One phone, one stand, one cord to the wall and one to the phone.
+
+</div>
+
+## Check your understanding
+
+<Check questions={[
+  {
+    q: "Why a wooden stand and not a vintage metal case?",
+    options: [
+      { text: "Metal would carry the ringing voltage to your hand", why: "everything is inside and insulated; that's not the problem." },
+      { text: "Metal would block the Pi's Wi-Fi", right: true, why: "a metal box acts as a shield, and the Pi needs Wi-Fi to reach Polkadot." },
+      { text: "Metal gets too hot", why: "the Pi barely warms it; the grille handles the heat either way." },
+    ],
+  },
+  {
+    q: "Why screw the TAE socket onto the back instead of cutting it into the wall?",
+    options: [
+      { text: "The phone only gets line voltage from an outside socket", why: "the voltage comes through the wires wherever the socket sits." },
+      { text: "A flush socket would be unsafe", why: "flush sockets are fine in walls; they just need more depth than a 7 cm stand has." },
+      { text: "It's a surface-mount socket: it hides a single small wire hole", right: true, why: "it's made to sit on a flat surface, so one 8 mm hole is all the cutting it needs." },
+    ],
+  },
+  {
+    q: "Why put everything on a base plate rather than straight onto the box's floor?",
+    options: [
+      { text: "So it lifts out as one unit to test and fix", right: true, why: "you'll want the board on the table, wired up, more than once." },
+      { text: "The plate protects against static", why: "a wooden plate does nothing for static; touch something earthed instead." },
+      { text: "It keeps the Pi cool", why: "the standoffs give some air, but the grille does the cooling." },
+    ],
+  },
+]} />
+
+## What you have
+
+A finished Homephone: an untouched FeTAp 611 on a stand that holds everything it needs. From here it's software: speed dial and more of the house's contacts.

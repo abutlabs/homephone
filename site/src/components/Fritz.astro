@@ -1,0 +1,84 @@
+---
+// Fritz, the Homephone mascot: a cartoon FeTAp 611 whose dial card is his face.
+// Hover or tap him and he rings. The words around him always stand on their own.
+interface Props {
+  face?: 'happy' | 'wow' | 'wink' | 'oops';
+  says?: string;
+  size?: number;
+  float?: boolean;
+}
+const { face = 'happy', says, size = 120, float = false } = Astro.props;
+const mouths = {
+  happy: 'M44 62 Q50 68 56 62',
+  wow: 'M47 63 a3 3.5 0 1 0 6 0 a3 3.5 0 1 0 -6 0',
+  wink: 'M44 62 Q50 67 56 62',
+  oops: 'M44 65 Q50 60 56 65',
+};
+---
+<figure class:list={['fritz', { float }]} style={`--fritz-size:${size}px`}>
+  <button class="fritz-art" type="button" aria-label="Fritz the phone. Tap to make him ring.">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <g class="ring-arcs">
+        <path d="M10 22 q-6 8 0 16" /><path d="M4 18 q-9 12 0 24" />
+        <path d="M90 22 q6 8 0 16" /><path d="M96 18 q9 12 0 24" />
+      </g>
+      <g class="body">
+        <path class="base" d="M22 44 Q24 34 34 33 H66 Q76 34 78 44 L84 86 Q84 92 78 92 H22 Q16 92 16 86 Z" />
+        <circle class="dial" cx="50" cy="62" r="21" />
+        <g class="holes">
+          <circle cx="50" cy="45.5" r="2.6" /><circle cx="60" cy="48.5" r="2.6" /><circle cx="65.5" cy="57" r="2.6" />
+          <circle cx="65" cy="67" r="2.6" /><circle cx="59" cy="75" r="2.6" /><circle cx="49" cy="78" r="2.6" />
+          <circle cx="39.5" cy="74.5" r="2.6" /><circle cx="34.5" cy="66" r="2.6" /><circle cx="35" cy="56" r="2.6" />
+        </g>
+        <circle class="card" cx="50" cy="62" r="11.5" />
+        {face === 'wink'
+          ? <path class="eye-line" d="M43 57.5 h4" />
+          : <circle class="eye" cx="45.5" cy="58" r="1.6" />}
+        <circle class="eye" cx="54.5" cy="58" r="1.6" />
+        <path class="mouth" d={mouths[face]} />
+      </g>
+      <g class="handset">
+        <path d="M14 30 Q14 18 26 18 H74 Q86 18 86 30 Q86 36 80 36 H72 Q68 36 68 31 V28 H32 V31 Q32 36 28 36 H20 Q14 36 14 30 Z" />
+      </g>
+    </svg>
+  </button>
+  {says && <figcaption><strong>Fritz:</strong> {says}</figcaption>}
+</figure>
+
+<style>
+  .fritz { margin: 1rem 0; display: flex; align-items: center; gap: 0.75rem; }
+  .fritz.float { float: right; flex-direction: column; max-width: calc(var(--fritz-size) + 4rem); margin: 0 0 1rem 1.5rem; text-align: center; }
+  .fritz figcaption { font-size: 0.9rem; color: var(--sl-color-gray-2); }
+  .fritz-art { all: unset; cursor: pointer; width: var(--fritz-size); flex: none; }
+  .fritz-art:focus-visible { outline: 2px solid var(--sl-color-accent); border-radius: 8px; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .base { fill: #5d7a34; }
+  .dial { fill: #3e5222; stroke: #2c3b18; stroke-width: 1; }
+  .holes circle { fill: #c9d6b0; }
+  .card { fill: #f4f1e8; }
+  .eye { fill: #1c1c1c; }
+  .eye-line, .mouth { fill: none; stroke: #1c1c1c; stroke-width: 1.6; stroke-linecap: round; }
+  .handset path { fill: #4f6b28; stroke: #3e5222; stroke-width: 1; }
+  .ring-arcs path { fill: none; stroke: var(--sl-color-accent); stroke-width: 2.2; stroke-linecap: round; opacity: 0; }
+  .fritz-art:hover .body, .fritz-art.ringing .body { animation: shake 0.12s linear 8; transform-origin: 50% 90%; }
+  .fritz-art:hover .handset, .fritz-art.ringing .handset { animation: hop 0.24s ease-in-out 4; }
+  .fritz-art:hover .ring-arcs path, .fritz-art.ringing .ring-arcs path { animation: arcs 0.48s ease-out 2; }
+  @keyframes shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+  @keyframes hop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes arcs { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .fritz-art:hover *, .fritz-art.ringing * { animation: none !important; }
+  }
+  @media (max-width: 40rem) { .fritz.float { float: none; flex-direction: row; margin: 1rem 0; max-width: none; text-align: left; } }
+</style>
+
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>('.fritz-art')) {
+    b.addEventListener('click', () => {
+      b.classList.remove('ringing');
+      void b.offsetWidth; // restart the animation
+      b.classList.add('ringing');
+      setTimeout(() => b.classList.remove('ringing'), 1000);
+    });
+  }
+</script>

@@ -1,0 +1,144 @@
+---
+// The Homephone stand: the FeTAp 611 sits on a low teak box that hides the Pi and the
+// line board. Three drawings (front, back, inside from above) with numbered callouts; the
+// words are HTML beside each drawing, so they never shrink with the SVG. All geometry is
+// computed here at build time: no client script.
+const dial = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d, i) => {
+  const a = ((60 + 30 * i) * Math.PI) / 180;
+  return { d, x: 380 + 48 * Math.cos(a), y: 262 - 48 * Math.sin(a) };
+});
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const grain = Array.from({ length: 9 }, (_, i) => {
+  const y = 366 + i * 11 + rnd() * 4;
+  return `M128 ${y} C260 ${y - 4 + rnd() * 8} 420 ${y + rnd() * 8 - 4} 632 ${y}`;
+});
+const mesh: [number, number][] = [];
+for (let x = -26; x <= 26; x += 6.5) for (let y = -26; y <= 26; y += 6.5) if (x * x + y * y < 27 * 27) mesh.push([220 + x, 196 + y]);
+const bb: [number, number][] = [];
+for (let c = 0; c < 40; c++) for (const y of [252, 262, 284, 294, 314, 324, 346, 356]) {
+  if ((y === 284 || y === 294) && c >= 2 && c <= 12) continue;
+  bb.push([64 + c * 10, y]);
+}
+const call = (n: number | string, x: number, y: number) => ({ n, x, y });
+const frontCalls = [call(1, 84, 312), call(2, 702, 420), call(3, 380, 504), call(4, 140, 504)];
+const backCalls = [call(5, 367, 268), call(6, 220, 268), call(7, 140, 168)];
+const insideCalls = [call('A', 156, 133), call('B', 300, 80), call('C', 125, 304), call('D', 321, 346), call('E', 60, 34)];
+---
+<div class="stand not-content">
+  <figure class="sheet front">
+    <svg viewBox="0 0 760 520" role="img" aria-label="Front view: the green FeTAp 611 on a teak stand with a Dymo label and felt feet">
+      <defs>
+        <linearGradient id="st-teak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b06a33" /><stop offset="1" stop-color="#7a4019" /></linearGradient>
+        <linearGradient id="st-olive" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c9a3e" /><stop offset="1" stop-color="#4f6726" /></linearGradient>
+        <linearGradient id="st-hand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86a446" /><stop offset="1" stop-color="#55702a" /></linearGradient>
+        <radialGradient id="st-dial"><stop offset=".6" stop-color="#5a5e58" /><stop offset="1" stop-color="#2f322e" /></radialGradient>
+      </defs>
+      <ellipse cx="380" cy="478" rx="300" ry="16" fill="#000" opacity=".12" />
+      <rect x="120" y="352" width="520" height="112" rx="14" fill="url(#st-teak)" />
+      <g stroke="#5a2d10" stroke-width="1.2" fill="none" opacity=".35">{grain.map((d) => <path d={d} />)}</g>
+      <rect x="120" y="352" width="520" height="8" rx="4" fill="#c98a52" opacity=".55" />
+      <rect x="132" y="340" width="496" height="14" rx="4" fill="#33402a" />
+      <rect x="150" y="462" width="46" height="10" rx="3" fill="#2b2b26" /><rect x="564" y="462" width="46" height="10" rx="3" fill="#2b2b26" />
+      <g transform="rotate(-1.5 380 410)">
+        <rect x="300" y="394" width="160" height="30" rx="3" fill="#111" />
+        <text x="380" y="415" class="dymo">LANDLINE.01</text>
+      </g>
+      <path d="M250 340 L285 178 Q290 162 306 162 L454 162 Q470 162 475 178 L510 340 Z" fill="url(#st-olive)" />
+      <path d="M250 340 L285 178 Q290 162 306 162 L318 162 L272 340 Z" fill="#fff" opacity=".08" />
+      <circle cx="380" cy="262" r="66" fill="url(#st-dial)" />
+      {dial.map(({ d, x, y }) => (<g><circle cx={x} cy={y} r="11" fill="#8b8f88" stroke="#c7c9c3" stroke-width="1.5" /><text x={x} y={y + 5} class="digit">{d}</text></g>))}
+      <circle cx="380" cy="262" r="30" fill="#e9eaee" />
+      <path d="M398 306 l18 20 l7 -6 z" fill="#111" />
+      <path d="M196 164 Q200 118 260 110 L500 110 Q560 118 564 164 Q566 184 540 186 L520 186 Q506 186 504 172 L500 150 L260 150 L256 172 Q254 186 240 186 L220 186 Q194 184 196 164 Z" fill="url(#st-hand)" />
+      <path d="M262 116 L498 116" stroke="#fff" stroke-width="4" opacity=".18" stroke-linecap="round" />
+      <g class="leader"><path d="M134 347 L92 318" /><path d="M640 420 L690 420" /><path d="M380 426 L380 490" /><path d="M173 470 L150 496" /></g>
+      {frontCalls.map(({ n, x, y }) => (<g><circle cx={x} cy={y} r="14" class="dot" /><text x={x} y={y + 5} class="num">{n}</text></g>))}
+    </svg>
+    <ol class="calls">
+      <li><b>1</b><span><strong>Felt top.</strong> The phone sits still and doesn't scratch. The top lifts off to reach the board.</span></li>
+      <li><b>2</b><span><strong>Teak, about 26 × 22 × 7 cm.</strong> Your phone's footprint plus about 2 cm all round. Inside you need at least 18 × 13 × 4.5 cm.</span></li>
+      <li><b>3</b><span><strong>Dymo label</strong> with the house account's name, the way offices labelled everything in the 70s.</span></li>
+      <li><b>4</b><span><strong>Felt feet</strong>, so it doesn't slide when you lift the handset.</span></li>
+    </ol>
+  </figure>
+
+  <div class="pair">
+    <figure class="sheet">
+      <svg viewBox="0 0 520 300" role="img" aria-label="Back view: TAE socket, brass grille and power cord">
+        <path d="M150 150 L176 40 L344 40 L370 150 Z" fill="#5f7a2f" opacity=".9" />
+        <rect x="40" y="140" width="440" height="110" rx="12" fill="url(#st-teak)" />
+        <rect x="52" y="130" width="416" height="12" rx="4" fill="#33402a" />
+        <rect x="330" y="152" width="74" height="86" rx="6" fill="#f2f0ea" stroke="#c9c4b6" />
+        <rect x="342" y="168" width="22" height="42" rx="2" fill="#cfcabd" /><rect x="370" y="168" width="22" height="42" rx="2" fill="#cfcabd" />
+        <path d="M354 175 v28" stroke="#888" stroke-width="5" stroke-linecap="round" />
+        <path d="M386 182 C420 150 470 120 500 96" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round" />
+        <rect x="376" y="172" width="14" height="34" rx="2" fill="#222" />
+        <circle cx="220" cy="196" r="34" fill="#b8913a" /><circle cx="220" cy="196" r="30" fill="#c9a24a" />
+        <g fill="#6b5016">{mesh.map(([x, y]) => <circle cx={x} cy={y} r="1.8" />)}</g>
+        <circle cx="110" cy="196" r="9" fill="#111" /><circle cx="110" cy="196" r="5" fill="#333" />
+        <path d="M110 196 C100 240 60 270 20 286" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round" />
+        {backCalls.map(({ n, x, y }) => (<g><circle cx={x} cy={y} r="13" class="dot" /><text x={x} y={y + 5} class="num">{n}</text></g>))}
+      </svg>
+      <ol class="calls">
+        <li><b>5</b><span><strong>TAE socket, screwed on.</strong> One 8 mm hole behind it takes its two wires inside; the socket hides the hole.</span></li>
+        <li><b>6</b><span><strong>Grille</strong>, about 50 mm across. The Pi gets warm, and a grille looks deliberate where bare holes look like a mistake.</span></li>
+        <li><b>7</b><span><strong>Power cord</strong> through a 10 mm hole with a rubber grommet, tied down inside.</span></li>
+      </ol>
+    </figure>
+
+    <figure class="sheet">
+      <svg viewBox="0 0 520 420" role="img" aria-label="Inside from above: Pi, sound card and breadboard on a base plate">
+        <rect x="10" y="10" width="500" height="400" rx="10" fill="#9a582a" />
+        <rect x="26" y="26" width="468" height="368" rx="4" fill="#e9d7b6" />
+        <rect x="40" y="40" width="440" height="340" rx="3" fill="#d8bf92" stroke="#b99a62" />
+        <rect x="330" y="26" width="70" height="16" fill="#7a4019" /><circle cx="365" cy="34" r="5" fill="#222" />
+        <circle cx="110" cy="34" r="6" fill="#222" />
+        <circle cx="230" cy="32" r="18" fill="#c9a24a" opacity=".85" />
+        <rect x="60" y="70" width="192" height="126" rx="8" fill="#2f7d47" />
+        {[[68, 78], [244, 78], [68, 188], [198, 188]].map(([x, y]) => <circle cx={x} cy={y} r="4" fill="#d8bf92" />)}
+        <rect x="78" y="178" width="134" height="12" fill="#1c1c1c" />
+        <rect x="230" y="92" width="34" height="28" fill="#bfc3c7" /><rect x="230" y="128" width="34" height="28" fill="#bfc3c7" /><rect x="226" y="160" width="40" height="30" fill="#9ea3a8" />
+        <rect x="118" y="64" width="24" height="12" fill="#bfc3c7" />
+        <path d="M130 64 C130 46 112 44 110 36" stroke="#222" stroke-width="4" fill="none" />
+        <rect x="264" y="96" width="70" height="22" rx="5" fill="#333" />
+        <rect x="334" y="92" width="34" height="8" rx="2" fill="#3c9a4b" /><rect x="334" y="110" width="34" height="8" rx="2" fill="#d0679d" />
+        <path d="M368 96 C400 96 410 150 400 230 M368 114 C390 118 395 160 385 230" stroke="#777" stroke-width="3" fill="none" />
+        <rect x="96" y="190" width="88" height="46" fill="#a9aeb4" opacity=".7" />
+        <rect x="52" y="240" width="416" height="126" rx="6" fill="#f7f6f2" stroke="#cfcac0" />
+        <rect x="52" y="300" width="416" height="6" fill="#e4e1da" />
+        <g fill="#bdb8ad">{bb.map(([x, y]) => <rect x={x} y={y} width="3.5" height="3.5" />)}</g>
+        <rect x="70" y="276" width="110" height="56" rx="3" fill="#1d1d1d" opacity=".85" />
+        <rect x="246" y="312" width="150" height="14" rx="2" fill="#2a2a2a" />
+        <path d="M365 42 C372 120 420 200 410 256" stroke="#7d3fa1" stroke-width="3" fill="none" />
+        {insideCalls.map(({ n, x, y }) => (<g><circle cx={x} cy={y} r="13" class="dot" /><text x={x} y={y + 5} class="num">{n}</text></g>))}
+      </svg>
+      <ol class="calls">
+        <li><b>A</b><span><strong>Pi</strong> on 10 mm nylon standoffs, its pin header facing the breadboard so the ribbon stays short.</span></li>
+        <li><b>B</b><span><strong>Sound card</strong> in a USB port, tied down so the plugs can't lever it.</span></li>
+        <li><b>C</b><span><strong>Breadboard</strong> with the T-Cobbler, on Velcro.</span></li>
+        <li><b>D</b><span><strong>AG1171.</strong> Purple: the two wires from the socket.</span></li>
+        <li><b>E</b><span><strong>Back wall:</strong> power hole, grille, socket wire hole. Inside is about 23.5 cm wide.</span></li>
+      </ol>
+    </figure>
+  </div>
+  <p class="caption">Everything sits on one plywood base plate, so it lifts out as a unit for testing. Sizes are an example: measure your phone.</p>
+</div>
+
+<style>
+  .stand { clear: both; margin-block: 1.5rem; }
+  .sheet { margin: 0; border: 1px solid var(--sl-color-gray-5); border-radius: 0.75rem; padding: 1rem; background: var(--sl-color-bg-nav); }
+  .sheet svg { display: block; width: 100%; height: auto; }
+  .front { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.25rem; align-items: center; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+  @media (max-width: 50rem) { .front, .pair { grid-template-columns: minmax(0, 1fr); } }
+  .calls { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.5rem; font-size: 0.92rem; }
+  .calls li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: 0.5rem; margin: 0; }
+  .calls b { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #e2661a; color: #fff; font-size: 0.8rem; line-height: 1.5rem; text-align: center; }
+  .dot { fill: #e2661a; }
+  .num { fill: #fff; font: 700 15px var(--sl-font-system, sans-serif); text-anchor: middle; }
+  .digit { fill: #f2f2f2; font: 700 14px var(--sl-font-system, sans-serif); text-anchor: middle; }
+  .dymo { fill: #f4f4f4; font: 700 19px var(--sl-font-system, sans-serif); letter-spacing: 2.5px; text-anchor: middle; }
+  .leader path { stroke: #e2661a; stroke-width: 2; }
+  .caption { font-size: 0.9rem; color: var(--sl-color-gray-3); margin-top: 0.75rem; }
+</style>

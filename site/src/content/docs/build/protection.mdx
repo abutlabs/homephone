@@ -1,0 +1,63 @@
+---
+title: 7. Protection
+description: A bridge rectifier and an 82 V clamp keep spikes on the phone wires away from the AG1171.
+---
+import Fritz from '../../../components/Fritz.astro';
+import Check from '../../../components/Check.astro';
+import BoardLayout from '../../../components/BoardLayout.astro';
+
+Add this before regular use. It protects the AG1171 from static and spikes on the phone wires (the datasheet's Figure 4: a diode bridge and an 82 V clamp). The datasheet calls it "the minimum overvoltage protection that should be used".
+
+<div class="new-words">
+
+**New words**
+
+- **Bridge rectifier.** Four diodes in one part that steer current of either polarity one way. *Example:* the DF04M.
+- **Clamp diode (TVS).** A diode that does nothing until a voltage passes its limit, then soaks up the excess. *Example:* the P6KE82A clamps above 82 V.
+- **Surge.** A short burst of high voltage. *Example:* static from your finger on the phone cord.
+
+</div>
+
+<BoardLayout step={5} caption="The finished line board. The DF04M's markings here are an example: check which column each sign is in on yours." />
+
+1. Push the **DF04M** across the middle channel at **columns 56 and 58**, like a chip: two legs in row e, two in row f. Its top is printed **~ ~ + −**: note which column each sign is in.
+2. Jumper one **~** column → **g31** (pin 2, TIP), and the other **~** column → **g30** (pin 1, RING). Either way round works.
+3. Jumper the **−** column → the **bottom − rail** (past column 54).
+4. **P6KE82A:** its **striped end** in the **+** column, the plain end in the **bottom − rail**. The stripe matters.
+
+<div class="check">
+
+**Check:** the hook, ring, dial and audio tests from the last two steps still work.
+
+</div>
+
+<div class="milestone">
+<Fritz face="happy" size={64} />
+
+**Milestone: the line board is finished.** Everything on the breadboard is done and protected.
+
+</div>
+
+## Check your understanding
+
+<Check questions={[
+  { q: 'Why a bridge and one clamp, instead of just a clamp?', options: [
+    { text: 'The bridge makes the phone louder', why: 'it does nothing in normal use.' },
+    { text: 'A spike can come with either polarity; the bridge steers both into the one clamp', right: true, why: 'so a single diode protects both wires in both directions.' },
+    { text: 'The bridge turns the ringing AC into DC', why: 'the ringing goes to the phone untouched; the bridge only matters above 82 V.' },
+  ]},
+  { q: 'Which way round does the P6KE82A go?', options: [
+    { text: "Striped end in the bridge's + column, plain end in a − rail", right: true, why: 'the stripe matters: reversed, it conducts all the time.' },
+    { text: 'Either way works', why: "that's true for the DF04M's two ~ legs, not for the clamp." },
+    { text: 'Striped end in the − rail', why: 'reversed, it would conduct in normal use instead of only on a surge.' },
+  ]},
+  { q: "Why doesn't the 82 V clamp stop the ringing?", options: [
+    { text: "It does, a little: that's why the bell is quiet", why: "the bell should ring at full strength; if it's weak, check the clamp's direction." },
+    { text: 'The AG1171 makes its ringing from a 72 V supply, so the line never reaches 82 V', right: true, why: 'the clamp only acts on something larger than anything the AG1171 makes itself.' },
+    { text: "The ringing doesn't pass the bridge", why: 'the bridge sits across the line; it only conducts into the clamp above 82 V.' },
+  ]},
+]} />
+
+## What you have
+
+A finished line board: the phone rings, dials and talks to the Pi, and the AG1171 is protected. Next, [the software](../software/) that answers Polkadot App calls.

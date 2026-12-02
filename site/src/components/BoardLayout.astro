@@ -1,0 +1,306 @@
+---
+// The breadboard after a build step, drawn from board-layout.ts: what this step adds is in
+// full colour with its instruction number; earlier steps are faded; later ones aren't
+// drawn yet. Tap any part or wire to read what it is. The build fails if two things share
+// a hole, or if anything sits under the AG1171's body.
+import { ITEMS, agColumn, type Hole, type Item, type Net } from './board-layout';
+
+interface Props { step: number; caption?: string }
+const { step, caption } = Astro.props;
+
+// ---- geometry
+const P = 14;
+const X = (c: number) => 40 + (c - 1) * P;
+const ROW_Y: Record<string, number> = { a: 80, b: 94, c: 108, d: 122, e: 136, f: 164, g: 178, h: 192, i: 206, j: 220 };
+const RAIL_Y = { 'T+': 34, 'T-': 50, 'B-': 250, 'B+': 266 } as const;
+const OFF: Record<string, [number, number]> = {
+  tae1: [X(28), 318], tae2: [X(30), 318],
+  plug1: [X(39), -44], plug1tip: [X(40), -26], plug1sl: [X(38), -26],
+  plug2: [X(54), -44], plug2tip: [X(53), -26], plug2sl: [X(55), -26],
+};
+function at(h: Hole): [number, number] {
+  if (h.startsWith('@')) return OFF[h.slice(1)];
+  const rail = /^([TB][+-])(\d+)$/.exec(h);
+  if (rail) return [X(Number(rail[2])), RAIL_Y[rail[1] as keyof typeof RAIL_Y]];
+  const m = /^([a-j])(\d+)$/.exec(h);
+  if (!m) throw new Error(`BoardLayout: bad hole ${h}`);
+  return [X(Number(m[2])), ROW_Y[m[1]]];
+}
+
+// ---- build-time checks: one thing per hole, nothing under the AG1171 body
+const holesOf = (it: Item): Hole[] => {
+  switch (it.kind) {
+    case 'wire': case 'cap': return [it.from, it.to];
+    case 'regulator': case 'trimmer': return it.holes;
+    case 'bridge': return Object.values(it.pins);
+    case 'tvs': return [it.stripe, it.plain];
+    case 'ag1171': return Array.from({ length: 14 }, (_, k) => `j${agColumn(k + 1)}`);
+    default: return [];
+  }
+};
+const used = new Map<Hole, string>();
+for (const it of ITEMS) {
+  for (const h of holesOf(it)) {
+    if (h.startsWith('@')) continue;
+    if (used.has(h) && !h.startsWith('@')) throw new Error(`BoardLayout: ${h} used by "${used.get(h)}" and "${it.label}"`);
+    used.set(h, it.label);
+    const m = /^([a-j]|B[+-])(\d+)$/.exec(h);
+    if (m && it.kind !== 'ag1171') {
+      const col = Number(m[2]);
+      const under = col >= 29 && col <= 54 && ['h', 'i', 'j', 'B-', 'B+'].includes(m[1]);
+      if (under) throw new Error(`BoardLayout: ${h} ("${it.label}") is under the AG1171's body`);
+    }
+  }
+}
+
+const shown = ITEMS.filter((it) => it.step <= step);
+const NET: Record<Net, string> = {
+  v5: '#e8833a', v33: '#d63a3a', gnd: '#2b2b2b', shk: '#e0b000', rm: '#2f9e44', fr: '#3b6fd6',
+  tip: '#8e44ad', ring: '#b06fd8', audio: '#6c757d',
+};
+const wirePath = (a: [number, number], b: [number, number]) => {
+  const [x1, y1] = a, [x2, y2] = b;
+  // Into a rail from the board: run along the row, then turn down (or up) into the rail.
+  if (y2 >= 240 || y2 <= 60) return `M${x1} ${y1} Q${x2} ${y1} ${x2} ${y2}`;
+  const lift = Math.min(46, Math.hypot(x2 - x1, y2 - y1) * 0.22 + 6);
+  return `M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - lift} ${x2} ${y2}`;
+};
+const anchor = (it: Item): [number, number] => {
+  switch (it.kind) {
+    case 'cap': { const a = at(it.from), b = at(it.to); return a[1] >= 240 ? [a[0], 288] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 22]; }
+    case 'wire': {
+      const a = at(it.from), b = at(it.to);
+      if (b[1] >= 240 || b[1] <= 60) return [b[0] + 13, (a[1] + b[1]) / 2];
+      return [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - Math.min(46, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.22 + 6) / 2 - 8];
+    }
+    case 'regulator': case 'trimmer': return [at(it.holes[1])[0], at(it.holes[1])[1] - 16];
+    case 'bridge': return [X(57), 112];
+    case 'tvs': return [X(57.5), 214];
+    case 'ag1171': return [X(33), 200];
+    case 'cobbler': return [X(12), 112];
+    case 'socket': return [X(25), 300];
+    case 'plug': return [at(it.at)[0] - 46, at(it.at)[1] - 4];
+  }
+};
+const top = ['3V3', 'SDA', 'SCL', '4', 'GND', '17', '27', '22', '3V3', 'MOSI', 'MISO', 'SCLK', 'GND', 'IDSD', '5', '6', '13', '19', '26', 'GND'];
+const bottom = ['5V', '5V', 'GND', 'TXD', 'RXD', '18', 'GND', '23', '24', 'GND', '25', 'CE0', 'CE1', 'IDSC', 'GND', '12', 'GND', '16', '20', '21'];
+const current = shown.filter((it) => it.step === step);
+
+// Zoom to what this step touches.
+const pts: [number, number][] = [];
+for (const it of current) {
+  for (const h of holesOf(it)) pts.push(at(h));
+  if (it.kind === 'cobbler') pts.push([-140, 104], [X(22) + 10, 196]);
+  if (it.kind === 'ag1171') pts.push([X(29.5), 187], [X(53.5), 257]);
+  if (it.kind === 'socket') pts.push([X(26), 296], [X(52), 346]);
+  if (it.kind === 'plug') { const [x, y] = at(it.at); pts.push([x - 26, y - 18], [x + 26, y + 30]); }
+  if (it.kind === 'bridge') pts.push([X(55), 120], [X(59), 180]);
+}
+const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+let [x0, x1, y0, y1] = [Math.min(...xs) - 40, Math.max(...xs) + 40, Math.min(...ys) - 50, Math.max(...ys) + 40];
+if (y1 - y0 < 260) { const pad = (260 - (y1 - y0)) / 2; y0 -= pad; y1 += pad; }
+if (x1 - x0 < 520) { const pad = (520 - (x1 - x0)) / 2; x0 -= pad; x1 += pad; }
+const zoomBox = `${Math.round(x0)} ${Math.round(y0)} ${Math.round(x1 - x0)} ${Math.round(y1 - y0)}`;
+const wholeBox = '-150 -92 1100 450';
+---
+<figure class="widget board not-content">
+  <svg viewBox={zoomBox} data-zoom={zoomBox} data-whole={wholeBox} role="img" aria-label={`Breadboard layout after step ${step}`}>
+    <!-- the Pi and its ribbon -->
+    <rect x="-140" y="104" width="96" height="92" rx="8" class="pi" />
+    <text x="-92" y="146" class="pi-t">Raspberry</text><text x="-92" y="160" class="pi-t">Pi</text>
+    <path d="M-44 150 H18" class="ribbon" />
+
+    <!-- the breadboard -->
+    <rect x="22" y="18" width="904" height="264" rx="10" class="bb" />
+    <rect x="26" y="146" width="896" height="8" rx="3" class="channel" />
+    {(['T+', 'T-', 'B-', 'B+'] as const).map((r) => (
+      <g>
+        <line x1="34" x2="914" y1={RAIL_Y[r]} y2={RAIL_Y[r]} class={r.endsWith('+') ? 'rail-p' : 'rail-m'} />
+        <text x="28" y={RAIL_Y[r] + 3} class="sign">{r.endsWith('+') ? '+' : '−'}</text>
+      </g>
+    ))}
+    {Array.from({ length: 63 }, (_, k) => k + 1).map((c) => (
+      <g class="col">
+        {Object.values(ROW_Y).map((y) => <rect x={X(c) - 2.5} y={y - 2.5} width="5" height="5" class="hole" />)}
+        {Object.values(RAIL_Y).map((y) => <rect x={X(c) - 2.5} y={y - 2.5} width="5" height="5" class="hole" />)}
+        {(c === 1 || c % 5 === 0) && <><text x={X(c)} y="70" class="num">{c}</text><text x={X(c)} y="237" class="num">{c}</text></>}
+      </g>
+    ))}
+    {Object.entries(ROW_Y).map(([r, y]) => <text x="30" y={y + 3} class="num">{r}</text>)}
+
+    {shown.map((it) => {
+      const cls = it.step === step ? 'item now' : 'item done';
+      const data = { 'data-label': `${it.step === step ? `${it.n ? it.n + '. ' : ''}` : '(earlier step) '}${it.label}` };
+      if (it.kind === 'cobbler') return (
+        <g class={cls} {...data} tabindex="0">
+          <rect x={X(3) - 8} y="128" width={X(22) - X(3) + 16} height="44" rx="3" class="pcb" />
+          <rect x="8" y="112" width="26" height="76" rx="3" class="pcb" />
+          <rect x="12" y="118" width="18" height="64" rx="2" class="idc" />
+          {top.map((l, k) => <text x={X(3 + k)} y="146" class={`cl ${['17', '27', '22', 'GND'].includes(l) ? 'key' : ''}`}>{l}</text>)}
+          {bottom.map((l, k) => <text x={X(3 + k)} y="158" class={`cl ${['5V', 'GND'].includes(l) ? 'key' : ''}`}>{l}</text>)}
+        </g>
+      );
+      if (it.kind === 'regulator') {
+        const [a, , c] = it.holes.map(at);
+        return (<g class={cls} {...data} tabindex="0">
+          <rect x={a[0] - 6} y={a[1] - 26} width={c[0] - a[0] + 12} height="24" rx="2" class="reg" />
+          <text x={(a[0] + c[0]) / 2} y={a[1] - 11} class="ptxt light">TSR</text>
+          {it.holes.map((h) => <circle cx={at(h)[0]} cy={at(h)[1]} r="2.6" class="leg" />)}
+        </g>);
+      }
+      if (it.kind === 'ag1171') return (
+        <g class={cls} {...data} tabindex="0">
+          <rect x={X(29.5)} y="187" width={X(53.5) - X(29.5)} height="70" rx="4" class="ag" />
+          <text x={X(50)} y="203" class="ptxt light big">AG1171</text>
+          <text x={X(50)} y="244" class="ptxt light">label faces the channel</text>
+          {Array.from({ length: 14 }, (_, k) => k + 1).map((p) => (
+            <g><circle cx={X(agColumn(p))} cy="220" r="2.8" class="pin" /><text x={X(agColumn(p))} y="232" class="pinno light">{p}</text></g>
+          ))}
+          <text x={X(38.5)} y="232" class="ptxt light small">gap</text>
+        </g>
+      );
+      if (it.kind === 'wire') {
+        const a = at(it.from), b = at(it.to);
+        return (<g class={cls} {...data} tabindex="0">
+          <path d={wirePath(a, b)} class="wire-hit" />
+          <path d={wirePath(a, b)} class="wire" stroke={NET[it.net]} />
+          <circle cx={a[0]} cy={a[1]} r="3" fill={NET[it.net]} /><circle cx={b[0]} cy={b[1]} r="3" fill={NET[it.net]} />
+        </g>);
+      }
+      if (it.kind === 'cap') {
+        const a = at(it.from), b = at(it.to);
+        const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        const vertical = Math.abs(a[0] - b[0]) < 1;
+        return (<g class={cls} {...data} tabindex="0">
+          <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} class="lead" />
+          {it.polar
+            ? <g><rect x={mx - 6} y={my - 13} width="12" height="26" rx="4" class="elec" /><rect x={mx - 6} y={my + 5} width="12" height="8" class="stripe" /><text x={mx} y={my - 17} class="ptxt">{it.value}</text></g>
+            : <g><ellipse cx={mx} cy={my} rx={vertical ? 6 : 8} ry={vertical ? 8 : 6} class="cer" /><text x={mx} y={my - 11} class="ptxt">{it.value}</text></g>}
+        </g>);
+      }
+      if (it.kind === 'trimmer') {
+        const [a, m, c] = it.holes.map(at);
+        return (<g class={cls} {...data} tabindex="0">
+          <rect x={a[0] - 7} y={a[1] - 20} width={c[0] - a[0] + 14} height="20" rx="3" class="trim" />
+          <circle cx={m[0]} cy={m[1] - 10} r="6" class="knob" /><path d={`M${m[0] - 4} ${m[1] - 10} h8`} class="slot" />
+        </g>);
+      }
+      if (it.kind === 'bridge') {
+        const ps = Object.entries(it.pins).map(([s, h]) => [s, at(h)] as const);
+        return (<g class={cls} {...data} tabindex="0">
+          <rect x={X(56) - 8} y={ROW_Y.e - 8} width={X(58) - X(56) + 16} height={ROW_Y.f - ROW_Y.e + 16} rx="2" class="df" />
+          {ps.map(([s, [x, y]]) => <text x={x} y={y + 4} class="ptxt light">{s.startsWith('~') ? '~' : s === '-' ? '−' : '+'}</text>)}
+          <text x={X(57)} y={150} class="ptxt light small">DF04M</text>
+        </g>);
+      }
+      if (it.kind === 'tvs') {
+        const a = at(it.stripe), b = at(it.plain);
+        const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        return (<g class={cls} {...data} tabindex="0">
+          <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} class="lead" />
+          <rect x={mx - 6} y={my - 14} width="12" height="28" rx="3" class="tvs" transform={`rotate(${(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI - 90} ${mx} ${my})`} />
+          <rect x={mx - 6} y={my - 14} width="12" height="6" class="tvs-stripe" transform={`rotate(${(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI - 90} ${mx} ${my})`} />
+        </g>);
+      }
+      if (it.kind === 'socket') return (
+        <g class={cls} {...data} tabindex="0">
+          <rect x={X(26)} y="300" width={X(39) - X(26)} height="46" rx="6" class="tae" />
+          {[1, 2, 3, 4, 5, 6].map((t) => <g><circle cx={X(26 + t * 2)} cy="318" r="4" class="screw" /><text x={X(26 + t * 2)} y="336" class="pinno">{t}</text></g>)}
+          <text x={X(40)} y="322" class="ptxt left">TAE socket (outside the box)</text>
+          <text x={X(40)} y="336" class="ptxt left muted">phone plugs into its F opening</text>
+        </g>
+      );
+      if (it.kind === 'plug') {
+        const [x, y] = at(it.at);
+        return (<g class={cls} {...data} tabindex="0">
+          <rect x={x - 34} y={y - 14} width="68" height="20" rx="4" class="plug" />
+          <rect x={x - 34} y={y - 14} width="8" height="20" fill={it.colour} />
+          <text x={x + 4} y={y} class="ptxt light">{it.name}</text>
+          <text x={x - 10} y={y + 26} class="pinno">tip</text><text x={x + 14} y={y + 26} class="pinno">sl.</text>
+        </g>);
+      }
+      return null;
+    })}
+
+    {current.filter((it, k, all) => it.n > 0 && all.findIndex((o) => o.n === it.n) === k).map((it) => {
+      const [x, y] = anchor(it);
+      return <g class="badge" aria-hidden="true"><circle cx={x} cy={y} r="8" /><text x={x} y={y + 3.5}>{it.n}</text></g>;
+    })}
+  </svg>
+  <div class="board-bar">
+    <p class="readout board-out" aria-live="polite">Tap a part or a wire to see what it is.</p>
+    <button type="button" class="ghost zoom">Show the whole board</button>
+  </div>
+  {caption && <figcaption class="caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+  .board-bar { display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 0.5rem; }
+  .board-bar .readout { margin: 0; flex: 1; min-width: 14rem; }
+  .pi { fill: #2f7a3e; stroke: #1d4d27; }
+  .pi-t { font: 600 11px var(--sl-font-system, sans-serif); fill: #fff; text-anchor: middle; }
+  .ribbon { stroke: #9a9a9a; stroke-width: 10; fill: none; }
+  .bb { fill: #f3f1ea; stroke: #d6d1c2; }
+  .channel { fill: #dcd7c8; }
+  .rail-p { stroke: #d63a3a; stroke-width: 1; }
+  .rail-m { stroke: #3d6fb6; stroke-width: 1; }
+  .hole { fill: #7d7b74; }
+  .pinno.light { fill: #e6e6e6; }
+  .num, .pinno { font: 7px var(--sl-font-mono, monospace); fill: #8a867a; text-anchor: middle; }
+  .sign { font: 9px var(--sl-font-mono, monospace); fill: #8a867a; text-anchor: middle; }
+  .item { cursor: pointer; }
+  .item:focus-visible { outline: none; }
+  .item:focus-visible > *, .item:hover > * { filter: drop-shadow(0 0 3px var(--sl-color-accent)); }
+  .done { opacity: 0.32; }
+  .pcb { fill: #1f2a38; }
+  .idc { fill: #111; }
+  .cl { font: 5px var(--sl-font-mono, monospace); fill: #c9d1da; text-anchor: middle; }
+  .cl.key { fill: #ffd76a; font-weight: 700; font-size: 7px; }
+  .reg { fill: #222; }
+  .leg, .pin { fill: #c8a24a; }
+  .ag { fill: color-mix(in srgb, #3a3f45 78%, transparent); stroke: #222; }
+  .ptxt { font: 8px var(--sl-font-mono, monospace); fill: #333; text-anchor: middle; }
+  .ptxt.left { text-anchor: start; }
+  .ptxt.light { fill: #f2f2f2; }
+  .ptxt.big { font-size: 13px; font-weight: 700; }
+  .ptxt.small { font-size: 6px; }
+  .ptxt.muted { fill: #888; }
+  .wire { fill: none; stroke-width: 3.2; stroke-linecap: round; }
+  .wire-hit { fill: none; stroke: transparent; stroke-width: 12; }
+  .lead { stroke: #9b9b9b; stroke-width: 1.6; }
+  .cer { fill: #e9a23b; stroke: #a8701d; }
+  .elec { fill: #2c5aa0; stroke: #1b3b6d; }
+  .stripe { fill: #cfd8e6; }
+  .trim { fill: #2c5aa0; stroke: #1b3b6d; }
+  .knob { fill: #f0f0f0; stroke: #888; }
+  .slot { stroke: #555; stroke-width: 1.5; }
+  .df { fill: #222; }
+  .tvs { fill: #1d1d1d; }
+  .tvs-stripe { fill: #cfcfcf; }
+  .tae { fill: #fbfbf8; stroke: #bdb8a8; }
+  .screw { fill: #c9c9c9; stroke: #777; }
+  .plug { fill: #2b2b2b; }
+  .badge circle { fill: var(--sl-color-accent); stroke: #fff; stroke-width: 1.5; }
+  .badge text { font: 700 9px var(--sl-font-system, sans-serif); fill: #fff; text-anchor: middle; pointer-events: none; }
+  .badge { pointer-events: none; }
+</style>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('figure.board')) {
+    const out = fig.querySelector<HTMLElement>('.board-out')!;
+    const svg = fig.querySelector<SVGSVGElement>('svg')!;
+    const zoom = fig.querySelector<HTMLButtonElement>('.zoom')!;
+    zoom.addEventListener('click', () => {
+      const whole = svg.getAttribute('viewBox') === svg.dataset.zoom;
+      svg.setAttribute('viewBox', whole ? svg.dataset.whole! : svg.dataset.zoom!);
+      zoom.textContent = whole ? 'Zoom to this step' : 'Show the whole board';
+    });
+    for (const g of fig.querySelectorAll<SVGGElement>('.item')) {
+      const show = () => (out.textContent = g.dataset.label ?? '');
+      g.addEventListener('click', show);
+      g.addEventListener('focus', show);
+      g.addEventListener('mouseenter', show);
+    }
+  }
+</script>

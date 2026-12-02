@@ -1,0 +1,99 @@
+---
+title: 5. Pi control and the phone
+description: Three GPIO wires, the phone socket, and the first time the bell rings.
+---
+import Fritz from '../../../components/Fritz.astro';
+import Check from '../../../components/Check.astro';
+import RotaryDial from '../../../components/RotaryDial.astro';
+import RingCadence from '../../../components/RingCadence.astro';
+import BoardLayout from '../../../components/BoardLayout.astro';
+
+<div class="new-words">
+
+**New words**
+
+- **SHK (switch hook).** The AG1171 pin that tells the Pi the line is closed. *Example:* handset lifted, SHK high.
+- **Pulse dialling.** The rotary dial opens the line briefly once per count. *Example:* dialling 4 opens it 4 times; 0 opens it 10 times.
+- **RM (ring mode) and F/R (forward/reverse).** RM turns the ringer on; flipping F/R 25 times a second makes the AC that rings the bell.
+- **Ring trip.** Lifting the handset while it rings: the Pi sees SHK go high and stops ringing.
+
+</div>
+
+## Try it before you build it
+
+The dial below works like the real one: lift the handset, then tap a digit.
+
+<RotaryDial />
+
+And this is how the Pi rings the bell. Press **Lift the handset** mid-ring to see ring trip.
+
+<RingCadence />
+
+## Check the phone first (optional)
+
+Before you connect anything, you can check the phone's hook switch and dial on their own with the multimeter in resistance (Ω) mode, on the two line contacts of the phone's plug (or, once it's wired, terminals 1 and 2 of the socket with the phone plugged in):
+
+- **Handset down:** open circuit, no reading.
+- **Handset lifted:** a few hundred ohms.
+- **Lifted, then dial a number:** the reading flickers once per pulse as the dial returns. Dialling 0 gives 10 pulses.
+
+## Wire it
+
+<BoardLayout step={3} caption="After this step. The new wires cross the channel from the T-Cobbler's labelled columns to the AG1171's control pins." />
+
+1. **Jumpers from the T-Cobbler**, into **row f**: the **GPIO17 column → pin 5 (SHK), column 34**; **GPIO27 → pin 4 (RM), column 33**; **GPIO22 → pin 3 (F/R), column 32**.
+2. **Phone line:** a jumper from **f31 (pin 2, TIP)** and one from **f30 (pin 1, RING)** to the two line terminals of the phone socket: on a TAE socket, terminals **1 and 2**. Leave terminals 3–6 empty.
+3. Plug the phone into the socket's **F** opening. Keep the other openings empty: on a TAE socket, a plug in a socket further up the chain cuts the phone off.
+
+:::tip[If the jumper won't stay under the screw]
+TAE terminals are made to clamp bare wire. A male jumper's pin is short, so tighten it well and give it a gentle tug. If it slips out, use a pre-cut solid-core breadboard wire instead: they come already stripped.
+:::
+
+<div class="check">
+
+**Check, on the Pi:**
+
+```sh
+python3 scripts/linetest.py hook    # lift → "lifted", replace → "on hook"
+python3 scripts/linetest.py ring    # the real bell rings 3 times; lift the handset to stop it
+python3 scripts/linetest.py dial    # lift, dial 4 → "digit 4"
+```
+
+</div>
+
+:::caution[Ringing voltage]
+While ringing, the phone wires carry about 60 V AC: low current, but it stings. Don't touch the pin 1 and 2 columns or the socket while it rings, and **never connect the line board to a real phone line**.
+:::
+
+Nothing happens? See [Troubleshooting](../../troubleshooting/).
+
+<div class="milestone">
+<Fritz face="happy" size={64} />
+
+**Milestone: the bell rings.** A 1970s phone, untouched, rings because your Pi told it to.
+
+</div>
+
+## Check your understanding
+
+<Check questions={[
+  { q: 'You dial 0. How many times does the line open?', options: [
+    { text: 'None: 0 means nothing to send', why: 'every digit sends pulses; a digit with none could not be told apart from no dialling at all.' },
+    { text: 'Ten', right: true, why: 'the dial runs back furthest from 0 and sends 10 pulses. The Pi counts 10 and reports digit 0.' },
+    { text: 'One, held longer', why: 'pulse dialling never uses length, only the count.' },
+  ]},
+  { q: 'During a dial pulse, what does the Pi see on GPIO17?', options: [
+    { text: 'SHK goes low for about 60 ms', right: true, why: 'each pulse opens the line, which looks like a very short hang-up.' },
+    { text: 'SHK goes high for about 60 ms', why: 'SHK is already high while the handset is lifted. Pulses are dips, not bumps.' },
+    { text: 'Nothing: the dial talks to the Pi over audio', why: 'that is tone dialling, on newer phones. A rotary dial only opens and closes the line.' },
+  ]},
+  { q: 'Why does the Pi ring 1 s on and 4 s off instead of ringing all the time?', options: [
+    { text: 'Only to sound like a Dutch phone', why: 'the cadence is Dutch, but there is a harder reason too.' },
+    { text: 'The AG1171 may have RM high at most a third of the time', right: true, why: 'its datasheet sets 33% as an absolute maximum; 1 s in 5 is 20%.' },
+    { text: 'The bell needs 4 s to cool down', why: 'the mechanical bell is fine; the limit is the chip that makes the ringing voltage.' },
+  ]},
+]} />
+
+## What you have
+
+The Pi can see the handset, count dialled digits and ring the real bell. Next, the voice: [audio](../audio/) connects the earpiece and microphone to the Pi.

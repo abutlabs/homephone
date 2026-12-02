@@ -1,0 +1,87 @@
+---
+// "Check your understanding": a few multiple-choice questions. Every option, wrong ones
+// too, says why it's right or wrong, because a wrong answer teaches most when it's explained.
+// Rules (checked at build time): 2 to 5 options, exactly one right, a reason for each.
+import Fritz from './Fritz.astro';
+
+interface Option { text: string; right?: boolean; why: string }
+interface Question { q: string; options: Option[] }
+interface Props { questions: Question[] }
+const { questions } = Astro.props;
+
+for (const { q, options } of questions) {
+  const right = options.filter((o) => o.right).length;
+  if (options.length < 2 || options.length > 5) throw new Error(`Check "${q}": ${options.length} options, not 2 to 5`);
+  if (right !== 1) throw new Error(`Check "${q}": ${right} right answers, not 1`);
+  for (const o of options) if (!o.why) throw new Error(`Check "${q}": "${o.text}" says nothing about why`);
+}
+---
+<section class="quiz not-content" aria-label="Check your understanding">
+  <div class="check-head">
+    <Fritz face="wow" size={56} />
+    <p>Tap an answer. Every option explains itself, so the wrong ones are worth a look too.</p>
+  </div>
+  <ol>
+    {questions.map(({ q, options }) => (
+      <li class="question">
+        <p class="q">{q}</p>
+        <ul class="options">
+          {options.map((o) => (
+            <li>
+              <button type="button" class="option" data-right={o.right ? 'yes' : 'no'}>
+                <span class="mark" aria-hidden="true"></span>{o.text}
+              </button>
+              <p class="why" hidden>{o.right ? 'Yes: ' : 'No: '}{o.why}</p>
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ol>
+  <p class="score" aria-live="polite"></p>
+</section>
+
+<style>
+  .quiz { clear: both; margin-block: 2rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.75rem; padding: 1rem 1.25rem; background: var(--sl-color-bg-nav); }
+  .check-head { display: flex; align-items: center; gap: 0.75rem; }
+  .check-head :global(.fritz) { margin: 0; }
+  .check-head p { margin: 0; color: var(--sl-color-gray-2); font-size: 0.9rem; }
+  ol { padding-left: 1.25rem; margin: 1rem 0 0; }
+  .question { margin-bottom: 1.25rem; }
+  .q { font-weight: 600; margin: 0 0 0.5rem; }
+  .options { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+  .option {
+    all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+    display: flex; gap: 0.6rem; align-items: baseline;
+    padding: 0.5rem 0.75rem; min-height: 2.25rem;
+    border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem;
+    background: var(--sl-color-bg); color: var(--sl-color-white); font-size: 0.95rem;
+  }
+  .option:hover, .option:focus-visible { border-color: var(--sl-color-accent); }
+  .mark { width: 1.1rem; flex: none; font-weight: 700; }
+  .option.picked[data-right='yes'] { border-color: #3c9a4b; background: color-mix(in srgb, #3c9a4b 14%, transparent); }
+  .option.picked[data-right='yes'] .mark::before { content: '✓'; color: #3c9a4b; }
+  .option.picked[data-right='no'] { border-color: #c0533f; background: color-mix(in srgb, #c0533f 12%, transparent); }
+  .option.picked[data-right='no'] .mark::before { content: '✗'; color: #c0533f; }
+  .why { margin: 0.3rem 0 0.2rem 2.1rem; font-size: 0.92rem; color: var(--sl-color-gray-2); }
+</style>
+
+<script>
+  for (const check of document.querySelectorAll<HTMLElement>('section.quiz')) {
+    const questions = [...check.querySelectorAll<HTMLElement>('.question')];
+    const score = check.querySelector<HTMLElement>('.score')!;
+    const solved = new Set<HTMLElement>();
+    for (const question of questions) {
+      for (const option of question.querySelectorAll<HTMLButtonElement>('.option')) {
+        option.addEventListener('click', () => {
+          option.classList.add('picked');
+          (option.nextElementSibling as HTMLElement).hidden = false;
+          if (option.dataset.right === 'yes') solved.add(question);
+          score.textContent = solved.size === questions.length
+            ? `All ${questions.length} right. On to the next step!`
+            : `${solved.size} of ${questions.length} answered right`;
+        });
+      }
+    }
+  }
+</script>

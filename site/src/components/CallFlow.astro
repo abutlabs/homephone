@@ -1,0 +1,106 @@
+---
+// One call, step by step: what travels where when someone calls the house.
+const nodes = [
+  { id: 'app', x: 70, label: 'Polkadot App', sub: "caller's phone" },
+  { id: 'dot', x: 250, label: 'Polkadot', sub: 'call setup' },
+  { id: 'pi', x: 430, label: 'Raspberry Pi', sub: 'answers as the house' },
+  { id: 'board', x: 610, label: 'Line board', sub: 'AG1171' },
+  { id: 'phone', x: 790, label: 'FeTAp 611', sub: 'the real bell' },
+];
+const steps = [
+  { name: '1. Call', text: 'Someone presses Call on the house\'s contact (say landline.01). The App sends the call offer over Polkadot, and the Pi, listening as the house, receives it.' },
+  { name: '2. Ring', text: 'The Pi tells the line board to ring. The AG1171 puts about 60 V AC on the phone cord, and the FeTAp\'s own mechanical bell rings.' },
+  { name: '3. Answer', text: 'Lifting the handset closes the line. The AG1171 tells the Pi (SHK goes high), and the Pi sends the answer back over Polkadot.' },
+  { name: '4. Talk', text: 'Voice goes directly between the caller\'s phone and the Pi (WebRTC, encrypted). It never goes through the chain. The line board carries it to and from the handset.' },
+];
+---
+<div class="widget flow-widget not-content" data-step="0">
+  <svg viewBox="-12 0 884 250" role="img" aria-label="Polkadot App, Polkadot, Raspberry Pi, line board and FeTAp 611 in a row, with what travels between them at each step of a call">
+    <path id="flow-top" class="wire" d="M70 90 H790" />
+    <path class="wire voice" d="M70 120 C70 230 430 230 430 120" />
+    <path class="wire voice local" d="M430 90 H790" />
+    {nodes.map((n) => (
+      <g class={`node node-${n.id}`}>
+        <rect x={n.x - 72} y="62" width="144" height="56" rx="10" />
+        <text x={n.x} y="86" class="label">{n.label}</text>
+        <text x={n.x} y="104" class="sub">{n.sub}</text>
+      </g>
+    ))}
+    <text x="250" y="222" class="voice-label">voice: direct, peer to peer</text>
+    <g class="bellmark"><text x="790" y="46" class="emoji">🔔</text></g>
+    <circle class="dot d1" r="7" />
+    <circle class="dot d2" r="7" />
+  </svg>
+  <div class="controls">
+    {steps.map((s, i) => <button type="button" class="ghost stepbtn" data-i={i}>{s.name}</button>)}
+    <button type="button" class="play">▶ Play the call</button>
+  </div>
+  {steps.map((s, i) => <p class="readout steptext" data-i={i} hidden={i !== 0}>{s.text}</p>)}
+</div>
+
+<style>
+  svg { width: 100%; height: auto; display: block; }
+  .wire { fill: none; stroke: var(--sl-color-gray-4); stroke-width: 3; }
+  .voice { stroke-dasharray: 6 6; opacity: 0.35; }
+  .voice.local { opacity: 0; }
+  .node rect { fill: var(--sl-color-bg); stroke: var(--sl-color-gray-4); stroke-width: 2; transition: stroke 0.3s, fill 0.3s; }
+  .node.on rect { stroke: var(--sl-color-accent); fill: var(--sl-color-accent-low); }
+  .label { font: 600 14px var(--sl-font-system, sans-serif); text-anchor: middle; fill: var(--sl-color-white); }
+  .sub { font: 11px var(--sl-font-system, sans-serif); text-anchor: middle; fill: var(--sl-color-gray-3); }
+  .voice-label { font: 11px var(--sl-font-mono, monospace); text-anchor: middle; fill: var(--sl-color-gray-3); }
+  .emoji { font-size: 26px; text-anchor: middle; opacity: 0; }
+  .dot { fill: var(--sl-color-accent); opacity: 0; }
+  .flow-widget[data-step='1'] .bellmark .emoji { opacity: 1; animation: jiggle 0.1s linear infinite alternate; }
+  .flow-widget[data-step='3'] .voice { opacity: 1; stroke: var(--sl-color-accent); animation: flowdash 0.6s linear infinite; }
+  @keyframes jiggle { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
+  @keyframes flowdash { to { stroke-dashoffset: -12; } }
+  @media (prefers-reduced-motion: reduce) { .emoji, .voice { animation: none !important; } }
+  .controls { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+  .stepbtn.active { background: var(--sl-color-accent); color: var(--sl-color-black); }
+  .readout { margin-top: 0.75rem; font-family: inherit; }
+</style>
+
+<script>
+  // Where the dots travel in each step: [from x, to x] along the top wire (y = 90).
+  const ROUTES: [number, number][][] = [
+    [[70, 430]],
+    [[430, 790]],
+    [[790, 430], [430, 70]],
+    [],
+  ];
+  const ON: string[][] = [['app', 'dot', 'pi'], ['pi', 'board', 'phone'], ['phone', 'board', 'pi', 'dot', 'app'], ['app', 'pi', 'board', 'phone']];
+  for (const w of document.querySelectorAll<HTMLElement>('.flow-widget')) {
+    const dots = [...w.querySelectorAll<SVGCircleElement>('.dot')];
+    const btns = [...w.querySelectorAll<HTMLButtonElement>('.stepbtn')];
+    const texts = [...w.querySelectorAll<HTMLElement>('.steptext')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let anim: Animation[] = [], timer = 0;
+    const show = (i: number) => {
+      w.dataset.step = String(i);
+      btns.forEach((b, j) => b.classList.toggle('active', j === i));
+      texts.forEach((t, j) => (t.hidden = j !== i));
+      for (const n of w.querySelectorAll<SVGGElement>('.node')) n.classList.toggle('on', ON[i].some((id) => n.classList.contains(`node-${id}`)));
+      anim.forEach((a) => a.cancel()); anim = [];
+      dots.forEach((d) => (d.style.opacity = '0'));
+      const legs = ROUTES[i];
+      if (!legs.length || reduced) return;
+      const frames = legs.flatMap(([a, b], k) => [
+        { cx: a, offset: k / legs.length },
+        { cx: b, offset: (k + 1) / legs.length },
+      ]);
+      dots.forEach((d, k) => {
+        d.setAttribute('cx', '0');
+        d.setAttribute('cy', '90');
+        d.style.opacity = '1';
+        anim.push(d.animate(frames.map((f) => ({ transform: `translateX(${f.cx}px)`, offset: f.offset })), { duration: 1400 * legs.length, iterations: Infinity, delay: k * 700, fill: 'both' }));
+      });
+    };
+    btns.forEach((b, i) => b.addEventListener('click', () => { clearInterval(timer); show(i); }));
+    w.querySelector<HTMLButtonElement>('.play')!.addEventListener('click', () => {
+      clearInterval(timer);
+      let i = 0; show(i);
+      timer = window.setInterval(() => { i += 1; if (i > 3) return clearInterval(timer); show(i); }, 3500);
+    });
+    show(0);
+  }
+</script>
