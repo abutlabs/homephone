@@ -49,7 +49,7 @@ Prove the phone hardware and the Pi Zero 2 W with the code already in this repo,
 
 * **Done:** a call from `abutlabs.01` to `landline.01` rang the house phone program. It answered, and audio went both ways through the phone's relay, with no Homephone server and no LiveKit.
   * Pieces: `packages/linked-device` (pairing, chat, MinimalSetup, sending); `bin/daemon.ts` (`homephone-dot`); `phone/appcall.py` and `appbridge.py` (aiortc, hook, ringer, handset).
-* **Now:** remove the extra phone. Today the Pi is a *linked device* of the house account, which still needs the house account's phone (Android Private Space for the test) to renew its allowance. **Next, the Pi restores the house account from its recovery phrase** and signs as the account itself, which has its own permanent allowance (50 statements). A phone is then needed only once, to create the account.
+* **Now:** remove the extra phone. **Done 20 Nov:** the daemon restores the house account from its recovery phrase and signs as the account itself (`--account`), with its own permanent allowance (50 statements), so no phone has to keep renewing anything. **Left:** it still starts from a pairing session; it should need only the phrase, so a phone is needed only once, to create the account.
 * **Then:** outgoing calls (speed dial), our own TURN server (coturn) for hard NATs, and running it on the Pi Zero 2 W (memory).
 * `homephone.dot` (route B) stays as the fallback, and as a later setup page.
 
