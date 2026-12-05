@@ -42,16 +42,27 @@ The phone stays **completely original**. You build a tiny telephone exchange, a 
 
 The line board is built around the **Silvertel AG1171**, a 14-pin module that does what the wall socket and the exchange used to do. It puts about 48 V on the phone line, makes the ~60 V AC that rings the mechanical bell, tells the Pi when the handset is lifted and which digit was dialled, and passes the voice both ways.
 
-**No soldering.** Everything pushes into a breadboard. The Pi and line board fit in a box next to the phone (a cigar box works: at least 18 × 13 × 4.5 cm inside). One power cord goes to the wall; the phone plugs into a TAE socket on the side of the box.
+**Two stages: prove it, then make it permanent.**
+
+- **Stage 1, on a breadboard, no soldering.** Everything pushes in, on a Raspberry Pi 3. Every part of the circuit gets checked, ending with a real Polkadot App call, while mistakes still cost seconds to fix.
+- **Stage 2, soldered on a Pi Zero 2 W.** The same circuit, copied onto a small board that plugs onto the Zero, so nothing can come loose. The software doesn't change.
+
+The finished Pi and line board fit in a low stand under the phone (inside at least 18 × 13 × 4.5 cm). One power cord goes to the wall; the phone plugs into a TAE socket on the back.
 
 ## How you'll build it
 
 Each step adds one part of the circuit and ends with a check, so if something fails you know which part it is.
 
+**Stage 1: prove it on a breadboard**
+
 1. [Get the parts](../parts/): the phone, a Pi, and one DigiKey order.
 2. [Set up the Pi](../pi-setup/) so you can log in to it from your laptop.
 3. Wire the line board: [power](../power/), [the AG1171](../ag1171/), [Pi control and the phone](../control-and-phone/), [audio](../audio/) and [protection](../protection/).
-4. [Install the software](../software/) and make it ring.
-5. [Put it in a box](../box/).
+4. [Install the software](../software/) and make a real App call.
+
+**Stage 2: solder it on a Pi Zero**
+
+5. [Solder the final board](../solder/) onto a Pi Zero 2 W, repeating every check.
+6. [Put it in the stand](../box/).
 
 Why this design, and what we tried first: [hardware design notes](https://github.com/abutlabs/homephone/blob/main/docs/hardware.md).

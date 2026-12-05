@@ -37,7 +37,7 @@ The phone stays **completely original**. You build a tiny telephone exchange, a 
                                          reads hook & dial
 ```
 
-**No soldering.** Everything pushes into a breadboard. The Pi and line board fit in a box next to the phone (a cigar box works: at least 18 × 13 × 4.5 cm inside). One power cord goes to the wall; the phone plugs into a TAE socket on the side of the box.
+**Two stages.** First prove everything on a breadboard with a Pi 3: no soldering, a check after every step, ending with a real App call. Then solder the same circuit onto a board on a Pi Zero 2 W, so nothing can come loose. The Pi and line board fit in a low stand under the phone (at least 18 × 13 × 4.5 cm inside). One power cord goes to the wall; the phone plugs into a TAE socket on the back.
 
 ## What you need, and how to build it
 
@@ -45,7 +45,7 @@ The [build guide](https://abutlabs.github.io/homephone/build/how-it-works/) has 
 
 * **The phone:** a FeTAp 611, restored or second-hand, and a surface-mount TAE socket with screw terminals.
 * **The Pi:** a Raspberry Pi 3 Model B for the prototype, a Pi Zero 2 W for the final phone.
-* **The line board:** a Silvertel AG1171 and about a dozen small parts on a breadboard. Tools: a multimeter and a small screwdriver.
+* **The line board:** a Silvertel AG1171 and about a dozen small parts, first on a breadboard (tools: a multimeter and a small screwdriver), then soldered onto a Perma-Proto HAT (add a soldering iron).
 
 The guide's source is in [`site/`](site/). Fix a step there, not here.
 

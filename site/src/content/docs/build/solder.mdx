@@ -1,0 +1,126 @@
+---
+title: 9. Solder the final board
+description: Once the breadboard passes every check, solder the same circuit onto a board that sits on a Pi Zero 2 W.
+---
+import Fritz from '../../../components/Fritz.astro';
+import Check from '../../../components/Check.astro';
+
+The breadboard proved the circuit; this step makes it permanent and small: the same parts, soldered onto a board that plugs straight onto a Pi Zero 2 W, so nothing can wiggle loose inside the box.
+
+:::note[Plan, not yet built]
+We're still proving the breadboard. This page is the plan; the hole-by-hole drawings and photos come once the first soldered board works. The shopping list below gets exact part numbers when we order.
+:::
+
+<div class="new-words">
+
+**New words**
+
+- **Solder joint.** A blob of melted metal that holds a part's leg to the board and connects it. *Example:* a good joint is shiny and shaped like a small volcano around the leg.
+- **Pad.** The copper ring around a hole on a circuit board, where the solder sticks. *Example:* heat the pad and the leg together, then feed in the solder.
+- **Flux.** A cleaner that helps solder flow onto the metal. *Example:* most solder wire has flux inside; a flux pen adds more when a joint won't take.
+- **Solder bridge.** Solder that runs between two pads that shouldn't touch, making a short. *Example:* the multimeter beeps between two neighbouring pins.
+- **Perma-Proto HAT.** A board with holes joined in strips like a breadboard, made to plug onto a Pi's 40-pin header. *Example:* the final line board is built on one.
+- **Pin socket.** A strip of small sockets soldered to the board, so a part plugs in instead of being soldered. *Example:* the AG1171 sits in a 14-pin socket.
+
+</div>
+
+## Why two stages
+
+A breadboard is for finding out. A part moves in seconds, so mistakes are cheap. But its spring contacts loosen, jumpers pull out when the box is moved, and the AG1171's ringing bursts through a loose contact make faults that come and go. Solder doesn't move.
+
+Desoldering is slow and can lift a pad off the board, so **every question gets answered on the breadboard first.** Soldering only copies a circuit you already know works.
+
+## Start only when
+
+The breadboard has passed every check in steps 3–8:
+
+- `linetest.py hook`, `ring` and `dial`: every digit 0–9 dialled **20 times without a miss**, and lifting the handset mid-ring stops the bell within half a second.
+- The audio check, with the trimmer set so your voice isn't distorted.
+- The Pi doesn't restart while the bell rings.
+- A **5-minute Polkadot App call**, with both sides clear and no echo.
+
+**Keep the breadboard built** until the soldered board passes the same checks. If something goes wrong, you can measure the same point on both.
+
+## What to get
+
+| | What it's for |
+|---|---|
+| **Board** | |
+| Raspberry Pi Zero 2 W **with header** | The final Pi. The same 40 pins as the Pi 3, so the software doesn't change |
+| USB OTG cable | Plugs the USB sound card into the Zero's micro-USB port |
+| Adafruit Perma-Proto HAT for Pi | The board everything is soldered to. It plugs onto the Zero's header |
+| 14-pin single-row pin socket, 2.54 mm | The AG1171 plugs into this and is never soldered |
+| A second set of the small parts | The regulator, capacitors, DF04M, P6KE82A and trimmer from the [parts list](../parts/), so the breadboard stays complete. The AG1171 moves over |
+| 2-pin screw terminals, 5 mm (×3) | Phone line, earpiece and mic wires, so the board lifts out without cutting anything |
+| Solid-core wire, 0.6 mm (22 AWG) | The links between parts on the board |
+| **Tools** | |
+| Temperature-controlled soldering iron | Set it to about 330 °C for leaded solder or 360 °C for lead-free |
+| Solder wire with flux inside, 0.6–0.8 mm | Leaded (60/40) flows more easily; lead-free is safer. Wash your hands either way |
+| Brass tip cleaner, flux pen, desoldering braid | Keep the tip clean, help a stubborn joint, take solder off |
+| Flush cutters | Trim the legs after soldering |
+| Board holder ("helping hands") and safety glasses | Clipped legs fly |
+| An open window or a small fan | Blow the flux smoke away from your face |
+
+The multimeter from stage 1 does all the checks.
+
+## Build it
+
+The order is the same as on the breadboard, and each part ends with the same check. **Unplug the Pi** before you solder anything.
+
+1. **Practise first.** Solder ten joints on a spare corner of perfboard. Heat the pad and the leg together for a second, feed solder into the joint (not onto the iron), take the solder away, then the iron. Shiny volcano: good. Dull ball: heat it again.
+2. **Plan the layout on paper.** Phone line, protection and AG1171 pins 1–2 along **one edge**, away from the Pi's pins. The 470 µF and 100 nF as close to the AG1171's power pins as they'll go. Leave room around the trimmer for the screwdriver.
+3. **Power:** the regulator, 470 µF (stripe to ground) and 100 nF, wired to the header's **5V** and **GND**.
+   **Check:** before plugging in, the multimeter's beep mode between 3.3 V and ground must **not** beep (a short chirp as the 470 µF charges is fine). Then power the Pi: **3.2–3.4 V**, as in [step 3](../power/).
+4. **The AG1171 socket and the Pi wires:** solder the 14-pin socket, then pin 13 to 3.3 V, pin 12 to ground, **SHK → GPIO17, RM → GPIO27, F/R → GPIO22**. Pin 14 stays unconnected. Then push in the AG1171.
+   **Check:** power up. Still 3.2–3.4 V and nothing warm, as in [step 4](../ag1171/).
+5. **The phone line and protection:** the DF04M and P6KE82A (**stripe to the bridge's +**) as in [step 7](../protection/), and a screw terminal for the two wires from the TAE socket.
+   **Check:** `linetest.py hook`, `ring` and `dial`, as in [step 5](../control-and-phone/).
+6. **Audio:** the 10 nF, 100 nF, trimmer and 1 µF as in [step 6](../audio/), with screw terminals for the two plugs. Plug the sound card in through the OTG cable.
+   **Check:** the tone and record tests from step 6. Set the trimmer again.
+7. **Inspect.** Clean off flux with isopropyl alcohol and an old toothbrush. Look at every joint under a bright light. Beep-test each pair of neighbouring header pins you soldered near: nothing should beep that isn't meant to.
+
+<div class="check">
+
+**Check:** every check from "Start only when" above passes on the soldered board, including the 5-minute App call. Then the **wiggle test**: during a call, tap the board and flex the wires gently. Nothing crackles, and the call doesn't drop.
+
+</div>
+
+<div class="milestone">
+<Fritz face="wow" size={64} />
+
+**Milestone: it's permanent.** The whole line board fits on top of a Pi Zero, and nothing on it can come loose.
+
+</div>
+
+## Check your understanding
+
+<Check questions={[
+  {
+    q: "Why prove everything on the breadboard before soldering anything?",
+    options: [
+      { text: "Soldering only works on circuits that have been on a breadboard", why: "you can solder any circuit straight away; it's just expensive to change afterwards." },
+      { text: "A breadboard part moves in seconds; a soldered one takes minutes and can lift a pad", right: true, why: "so you make your mistakes where they're cheap, and solder only what you know works." },
+      { text: "The breadboard tests the parts for faults", why: "it tests the circuit, not the parts; a soldered board can still have a bad joint." },
+    ],
+  },
+  {
+    q: "Why does the AG1171 plug into a socket instead of being soldered in?",
+    options: [
+      { text: "The socket makes the audio cleaner", why: "the audio doesn't change; the socket is just a connector." },
+      { text: "It needs air underneath to stay cool", why: "it gets barely warm; the socket isn't for cooling." },
+      { text: "It's the most expensive part: no soldering heat on it, and it can move between boards", right: true, why: "and you can pull it out to test the board around it on its own." },
+    ],
+  },
+  {
+    q: "Why does the software not change when you move from the Pi 3 to the Pi Zero 2 W?",
+    options: [
+      { text: "The Zero runs a special Homephone version of Raspberry Pi OS", why: "it runs the same Raspberry Pi OS Lite as the Pi 3." },
+      { text: "Same 40-pin header, same GPIO numbers, same USB sound card", right: true, why: "the program finds SHK on GPIO17 and the sound card over USB, whichever Pi it's on." },
+      { text: "The line board does all the work, so the Pi barely matters", why: "the line board only does the electrical part; the Pi still runs Polkadot and the calls." },
+    ],
+  },
+]} />
+
+## What you have
+
+The final line board: the same circuit as the breadboard, soldered onto a Pi Zero 2 W, passing the same checks. Next, [into the box](../box/), where it lifts in as one piece.

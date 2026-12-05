@@ -17,11 +17,19 @@ Every word the build guide introduces, in plain English. Each one links to the s
 
 **Electrolytic capacitor.** A large capacitor with a + and a − leg; the stripe marks −. *Example:* the 470 µF. *([4. The AG1171](../build/ag1171/))*
 
-**Grommet.** A rubber ring that lines a hole so a cable can't chafe on the edge. *Example:* the power cord's hole. *([9. Into the box](../build/box/))*
+**Flux.** A cleaner that helps solder flow onto the metal. *Example:* most solder wire has flux inside; a flux pen adds more when a joint won't take. *([9. Solder the final board](../build/solder/))*
+
+**Grommet.** A rubber ring that lines a hole so a cable can't chafe on the edge. *Example:* the power cord's hole. *([10. Into the box](../build/box/))*
 
 **Headless.** A computer with no screen or keyboard of its own. *Example:* the Pi, once set up. *([2. Set up the Pi](../build/pi-setup/))*
 
 **Hostname.** The name a computer gives itself on your network. *Example:* `homephone-1`, found as `homephone-1.local`. *([2. Set up the Pi](../build/pi-setup/))*
+
+**Pad.** The copper ring around a hole on a circuit board, where the solder sticks. *Example:* heat the pad and the leg together, then feed in the solder. *([9. Solder the final board](../build/solder/))*
+
+**Perma-Proto HAT.** A board with holes joined in strips like a breadboard, made to plug onto a Pi's 40-pin header. *Example:* the final line board is built on one. *([9. Solder the final board](../build/solder/))*
+
+**Pin socket.** A strip of small sockets soldered to the board, so a part plugs in instead of being soldered. *Example:* the AG1171 sits in a 14-pin socket. *([9. Solder the final board](../build/solder/))*
 
 **Pulse dialling.** The rotary dial opens the line briefly once per count. *Example:* dialling 4 opens it 4 times; 0 opens it 10 times. *([5. Pi control and the phone](../build/control-and-phone/))*
 
@@ -33,11 +41,15 @@ Every word the build guide introduces, in plain English. Each one links to the s
 
 **SLIC.** Subscriber line interface circuit: the part of a telephone exchange that powers and rings one phone. *Example:* the AG1171. *([4. The AG1171](../build/ag1171/))*
 
+**Solder bridge.** Solder that runs between two pads that shouldn't touch, making a short. *Example:* the multimeter beeps between two neighbouring pins. *([9. Solder the final board](../build/solder/))*
+
+**Solder joint.** A blob of melted metal that holds a part's leg to the board and connects it. *Example:* a good joint is shiny and shaped like a small volcano around the leg. *([9. Solder the final board](../build/solder/))*
+
 **SSH.** Typing commands on the Pi from your laptop, over the network. *Example:* `ssh pi@homephone-1.local`. *([2. Set up the Pi](../build/pi-setup/))*
 
-**Standoff.** A small spacer post that holds a circuit board above whatever it's screwed to. *Example:* the Pi sits on four 10 mm nylon standoffs. *([9. Into the box](../build/box/))*
+**Standoff.** A small spacer post that holds a circuit board above whatever it's screwed to. *Example:* the Pi sits on four 10 mm nylon standoffs. *([10. Into the box](../build/box/))*
 
-**Surface-mount socket (Aufputz).** A socket made to screw onto a flat surface, not into a hole. *Example:* the BIGtec TAE socket on the back of the stand. *([9. Into the box](../build/box/))*
+**Surface-mount socket (Aufputz).** A socket made to screw onto a flat surface, not into a hole. *Example:* the BIGtec TAE socket on the back of the stand. *([10. Into the box](../build/box/))*
 
 **Surge.** A short burst of high voltage. *Example:* static from your finger on the phone cord. *([7. Protection](../build/protection/))*
 

@@ -39,6 +39,8 @@ Prove the phone hardware and the Pi Zero 2 W with the code already in this repo,
 * Left: the parts arrive after 24 Nov. Build the bench phone ([docs/pi-setup.md](docs/pi-setup.md)) and measure the Zero's memory and CPU.
 * **Line board prototype** ([docs/hardware.md](docs/hardware.md)): build the AG1171 board on prototype board, plug in a restored FeTAp 611, and work through the prototype checklist: hook, rotary dial, real bell ringing, audio levels, power, echo. Add `Hook` and `Ringer` implementations for the line board behind the phone program's existing interfaces.
 
+* **Then solder it (stage 2).** Only once the breadboard passes the whole checklist: the same circuit soldered onto a Perma-Proto HAT on the Pi Zero 2 W, passing the same checks ([build guide, step 9](https://abutlabs.github.io/homephone/build/solder/)). Waiting on the multimeter and soldering kit.
+
 **Done when:** an unmodified FeTAp 611 plugged into the line board rings a laptop when its handset is lifted, the laptop rings the FeTAp's real bell, and both sides hear each other clearly, without echo, for 5 minutes.
 
 ### M2. The house answers Polkadot App calls *(working on a laptop, 20 Nov 2026)*
@@ -97,6 +99,15 @@ An open-source SD-card image built on Raspberry Pi OS Lite. A new phone needs no
 * **Public line.** Let a household opt in to calls from anyone with the Polkadot App.
 * **The Homephone board.** One small board on the Pi Zero's header: AG1171, regulator, protection, phone jack and a sound codec, replacing the prototype board, USB adapter and sound card. Then a small case, aiming well under €100 a unit including the phone.
 * **Power cuts.** A battery HAT so the phone keeps working in an outage.
+
+## Side quest: the operator
+
+Decided 6 Dec 2026. Dial the operator, ask for anyone (Einstein, the president, a lighthouse keeper in 1890), and an AI persona with a cloned voice comes on the line after an authentic 1950s hold. It lives in its own repo, **[abutlabs/homephone-operator](https://github.com/abutlabs/homephone-operator)** (private for now): local speech-to-text, LLM and voice models on a bigger machine. To Homephone it is just a Polkadot contact. Never ahead of the milestones.
+
+Homephone owes it two things, both useful on their own:
+
+* **A reusable call client.** `packages/linked-device` and the Python call engine expose plain "audio frames in, audio frames out", so the handset is one user and the operator another, importing a pinned version instead of copying the protocol. Split it into its own repo only if the two users start pulling versions apart.
+* **A generic dial note on speed dial.** An entry is a Polkadot account plus an optional short note, sent as a chat message just before the call. Homephone sends it and never interprets it; the operator reads "Einstein".
 
 ## Open questions
 

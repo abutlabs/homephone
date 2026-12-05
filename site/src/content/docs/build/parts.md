@@ -5,6 +5,8 @@ description: The phone, the Pi, and one DigiKey order for the line board.
 
 Prices include VAT unless noted, checked 23 Nov 2026.
 
+This page is everything for **stage 1**, the breadboard. Stage 2 adds a Pi Zero 2 W, a soldering kit and a board to solder onto; that list is on [step 9](../solder/#what-to-get), and you don't need any of it until the breadboard passes every check.
+
 ## The phone: FeTAp 611
 
 The German Bundespost rotary phone of the 1970s. Every Homephone uses this model, so they're all the same inside ([why](https://github.com/abutlabs/homephone/blob/main/docs/hardware.md#the-phone-fetap-611)).
@@ -70,4 +72,6 @@ Order at **[DigiKey NL](https://www.digikey.nl)** and choose **UPS or FedEx** at
 
 ## Tools
 
-A **multimeter** and a **small screwdriver**. Nothing needs stripping or soldering.
+**Stage 1:** a **multimeter** and a **small screwdriver**. Nothing needs stripping or soldering. The multimeter is not optional: every step ends with a measurement.
+
+**Stage 2:** a soldering iron and a few small tools, listed on [step 9](../solder/#what-to-get).

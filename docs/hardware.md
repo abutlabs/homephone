@@ -32,7 +32,7 @@ We first planned to open each phone and wire its handset, hook switch, dial and 
 | Microphone | Electret only; carbon mics sound poor | **Any**, including carbon |
 | Dial | Rotary only, wired per model | **Rotary** (pulses on one pin) **and push-button** (tones decoded in software) |
 | Works with | One model at a time | **Any analog landline phone** |
-| Cost | Solder-free modules | About 13 small parts on a breadboard; no soldering |
+| Cost | Solder-free modules | About 13 small parts: on a breadboard first, soldered once proven |
 
 ## The AG1171
 
@@ -119,9 +119,13 @@ The line board works with any analog phone, but we only design and test for the 
 6. Power: the Pi doesn't brown out while ringing, measured from a single 5V supply.
 7. Echo: on a test call, the far end hears no echo with echo cancellation on.
 
+## Stage 2: the soldered board
+
+Decided 5 Dec 2026. **Nothing gets soldered until the breadboard passes the whole prototype checklist above**, including a 5-minute App call. Then the same circuit is soldered onto an Adafruit Perma-Proto HAT on a Pi Zero 2 W, with the AG1171 in a 14-pin socket (no soldering heat on it, and it can move between boards) and screw terminals for the phone line and audio. The breadboard stays built until the soldered board passes the same checks. Steps: [build guide, step 9](https://abutlabs.github.io/homephone/build/solder/).
+
 ## Later: the Homephone board
 
-Once the prototype works, turn it into one small board that sits on the Pi Zero's header: AG1171, regulator, protection, phone jack and a sound codec. That would also replace the USB hub and sound card.
+Once the soldered board works, turn it into one small board that sits on the Pi Zero's header: AG1171, regulator, protection, phone jack and a sound codec. That would also replace the USB hub and sound card.
 
 ## Sources
 

@@ -11,7 +11,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Homephone',
-      description: 'Turn a 1970s rotary phone into a Polkadot housephone with a Raspberry Pi. No soldering.',
+      description: 'Turn a 1970s rotary phone into a Polkadot housephone with a Raspberry Pi. Prove it on a breadboard, then solder it small.',
       logo: { src: './src/assets/logo.svg', replacesTitle: false },
       customCss: ['./src/styles/custom.css'],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/abutlabs/homephone' }],
@@ -32,15 +32,26 @@ export default defineConfig({
           label: 'Build a Homephone',
           items: [
             { label: 'How it works', slug: 'build/how-it-works' },
-            { label: '1. Parts', slug: 'build/parts' },
-            { label: '2. Set up the Pi', slug: 'build/pi-setup' },
-            { label: '3. Power', slug: 'build/power' },
-            { label: '4. The AG1171', slug: 'build/ag1171' },
-            { label: '5. Pi control and the phone', slug: 'build/control-and-phone' },
-            { label: '6. Audio', slug: 'build/audio' },
-            { label: '7. Protection', slug: 'build/protection' },
-            { label: '8. Software', slug: 'build/software' },
-            { label: '9. Into the box', slug: 'build/box' },
+            {
+              label: 'Stage 1: prove it on a breadboard',
+              items: [
+                { label: '1. Parts', slug: 'build/parts' },
+                { label: '2. Set up the Pi', slug: 'build/pi-setup' },
+                { label: '3. Power', slug: 'build/power' },
+                { label: '4. The AG1171', slug: 'build/ag1171' },
+                { label: '5. Pi control and the phone', slug: 'build/control-and-phone' },
+                { label: '6. Audio', slug: 'build/audio' },
+                { label: '7. Protection', slug: 'build/protection' },
+                { label: '8. Software', slug: 'build/software' },
+              ],
+            },
+            {
+              label: 'Stage 2: solder it on a Pi Zero',
+              items: [
+                { label: '9. Solder the final board', slug: 'build/solder' },
+                { label: '10. Into the box', slug: 'build/box' },
+              ],
+            },
           ],
         },
         { label: 'Troubleshooting', slug: 'troubleshooting' },

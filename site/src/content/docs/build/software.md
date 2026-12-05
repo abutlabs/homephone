@@ -29,3 +29,7 @@ pip install -e ".[dev]"
 pytest                          # Python tests, incl. a call against headless Chrome if installed
 npm install && npm test         # Node tests (Node 22.18+)
 ```
+
+## The end of stage 1
+
+When a 5-minute Polkadot App call through the breadboard sounds clear, with no echo, and the hook, ring and dial tests pass every time, the circuit is proven. Leave the breadboard built and go on to [stage 2: solder the final board](../solder/) onto a Pi Zero 2 W.
