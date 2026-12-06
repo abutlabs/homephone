@@ -4,6 +4,7 @@ description: Breadboard basics, the whole circuit, and the 3.3 V supply for the 
 ---
 import Breadboard from '../../../components/Breadboard.astro';
 import BoardLayout from '../../../components/BoardLayout.astro';
+import MeterTest from '../../../components/MeterTest.astro';
 
 Unplug the Pi's power whenever you add or move parts. Do one step at a time, and do the check before going on.
 
@@ -118,6 +119,8 @@ The probe tips are too thick for breadboard holes. To measure a rail, push a **s
 
 Dial on **Ω 200**, touch the two probe tips together: it reads about **0.0–0.5**. If it stays on OL, a lead isn't pushed fully into its jack.
 
+<MeterTest caption="Dial on Ω 200, black lead in COM, red in V Ω, tips touching: about 0. Apart, touching nothing, it reads OL: air doesn't conduct." />
+
 ### 2. No short (power off)
 
 Still on **Ω 200**, Pi unplugged:
@@ -126,6 +129,10 @@ Still on **Ω 200**, Pi unplugged:
 - a probe on the **b26** jumper's pin and one on the **left + rail**: **OL**. Close to 0 means the 5 V wire's other end is in a rail instead of **j3**: the Pi's 5 V would go straight onto the 3.3 V rail.
 
 Make sure the two spare jumpers are in **different rows of holes**: one beside the red line, one beside the blue line, so they sit one above the other, not side by side. Two jumpers side by side in the **same** row read about 0. That isn't a short, just one strip of metal, but it's a good way to see what a connection looks like.
+
+<BoardLayout step={1} rows={[24, 44]} meter={{ red: 'T+40', black: 'T-40', spare: ['T+40', 'T-40'], dial: 'Ω 200', reading: 'OL', note: 'one in each row' }} caption="+ to −, power off: a spare jumper (grey) in each row of the left rail pair, one beside the red line and one beside the blue, a probe on each pin. OL: no short." />
+
+<BoardLayout step={1} rows={[24, 44]} meter={{ red: 'b26', black: 'T+40', spare: ['T+40'], dial: 'Ω 200', reading: 'OL' }} caption="The 5 V wire, power off: one probe on the pin of the orange wire's end in b26, the other on a spare jumper in the + rail. OL: the 5 V wire isn't touching the 3.3 V rail." />
 
 ### 3. The ribbon
 
@@ -147,6 +154,8 @@ Black probe on the **left − rail**, red on the **left + rail**:
 | about **5** | The 5 V wire is in a rail, not j3. |
 | **0** | No 5 V reaching the regulator, or it's in backwards: check j3 → b26, the legs in e26–e28, the printed side facing left, and the ribbon's stripe. |
 | **−3.3** | The probes are swapped. Harmless. |
+
+<BoardLayout step={1} rows={[24, 44]} meter={{ red: 'T+40', black: 'T-40', spare: ['T+40', 'T-40'], dial: 'V⎓ 20', reading: '3.30' }} caption="Power on: dial on V⎓ 20, black probe on the − rail, red on the + rail. 3.2 to 3.4 is right." />
 
 Optional: red probe on the **b26** jumper instead: about **5.0**, the Pi's 5 V arriving at the regulator.
 

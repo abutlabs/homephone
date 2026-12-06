@@ -1,0 +1,31 @@
+---
+// A multimeter drawn in plain SVG (screen coordinates): the dial setting and the reading to
+// expect. Black lead from COM, red from V/Ω; the parent draws the leads from `jacks(x, y)`.
+interface Props { x: number; y: number; dial: string; reading: string }
+const { x, y, dial, reading } = Astro.props;
+const volts = dial.startsWith('V');
+// Pointer as on the PM8xx-style meter in the guide: V⎓ 20 upper left, Ω 200 at the bottom.
+const angle = volts ? -140 : 100;
+---
+<g class="meter" aria-hidden="true">
+  <rect x={x} y={y} width="104" height="158" rx="12" class="m-body" />
+  <rect x={x + 10} y={y + 10} width="84" height="36" rx="4" class="m-lcd" />
+  <text x={x + 52} y={y + 36} class="m-read">{reading}</text>
+  <circle cx={x + 52} cy={y + 86} r="24" class="m-dial" />
+  <line x1={x + 52} y1={y + 86} x2={x + 52 + 20 * Math.cos((angle * Math.PI) / 180)} y2={y + 86 + 20 * Math.sin((angle * Math.PI) / 180)} class="m-ptr" />
+  <text x={x + 52} y={y + 122} class="m-dial-t">{dial}</text>
+  <circle cx={x + 30} cy={y + 142} r="6" class="m-jack" /><text x={x + 14} y={y + 145} class="m-jack-t">COM</text>
+  <circle cx={x + 74} cy={y + 142} r="6" class="m-jack red" /><text x={x + 92} y={y + 145} class="m-jack-t">VΩ</text>
+</g>
+
+<style>
+  .m-body { fill: #262a2e; }
+  .m-lcd { fill: #c7d3b4; }
+  .m-read { font: 700 22px var(--sl-font-mono, monospace); fill: #1c2416; text-anchor: middle; }
+  .m-dial { fill: #111; stroke: #555; stroke-width: 2; }
+  .m-ptr { stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+  .m-dial-t { font: 700 13px var(--sl-font-system, sans-serif); fill: #ffd76a; text-anchor: middle; }
+  .m-jack { fill: #000; stroke: #888; stroke-width: 1.5; }
+  .m-jack.red { stroke: #d63a3a; stroke-width: 2.5; }
+  .m-jack-t { font: 7px var(--sl-font-system, sans-serif); fill: #ccc; text-anchor: middle; }
+</style>

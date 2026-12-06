@@ -1,0 +1,26 @@
+---
+// Testing the meter itself: probe tips touching, dial on Ω 200, reads about 0.
+import Meter from './Meter.astro';
+interface Props { caption?: string }
+const { caption } = Astro.props;
+---
+<figure class="widget not-content meter-test">
+  <svg viewBox="0 0 360 220" role="img" aria-label="Multimeter on Ω 200 with its probe tips touching, reading 0.1">
+    <Meter x={14} y={16} dial="Ω 200" reading="0.1" />
+    <path d="M44 158 C 50 215, 210 210, 236 112" class="lead black" />
+    <path d="M88 158 C 110 205, 260 200, 262 112" class="lead red" />
+    <line x1="236" y1="112" x2="248" y2="70" class="probe" /><line x1="262" y1="112" x2="250" y2="70" class="probe" />
+    <line x1="248" y1="70" x2="249" y2="62" class="tip" /><line x1="250" y1="70" x2="249" y2="62" class="tip" />
+    <text x="262" y="58" class="note">tips touching</text>
+  </svg>
+  {caption && <figcaption class="caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  svg { width: 100%; max-width: 30rem; height: auto; display: block; }
+  .lead { fill: none; stroke-width: 3.5; stroke-linecap: round; }
+  .lead.black { stroke: #222; } .lead.red { stroke: #d63a3a; }
+  .probe { stroke: #333; stroke-width: 7; stroke-linecap: round; }
+  .tip { stroke: #bbb; stroke-width: 2.5; }
+  .note { font: 600 11px var(--sl-font-system, sans-serif); fill: var(--sl-color-gray-2, #555); }
+</style>

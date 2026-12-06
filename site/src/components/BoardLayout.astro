@@ -8,12 +8,16 @@
 // f–j on the right, a rail pair down each side (left: + outside, − inside; right: + inside,
 // − outside). The geometry below is laid out landscape (rows along x) and the whole drawing
 // is transposed on screen; `up()` keeps each label upright.
+import Meter from './Meter.astro';
 import { COBBLER_COVERS, COBBLER_PINS, COBBLER_ROWS, ITEMS, REG_BODY_MM, REG_COVERS, agColumn, type Hole, type Item, type Net } from './board-layout';
 
 /** `focus` draws a close-up of one numbered instruction: rows `rows[0]`–`rows[1]` across the
  * whole board width, every row and column named, the target holes ringed and labelled. */
-interface Props { step: number; caption?: string; focus?: number; rows?: [number, number] }
-const { step, caption, focus, rows } = Astro.props;
+/** `meter` draws a measurement: the step's parts quietly, spare jumpers in `spare`, the
+ * probes on `red` and `black`, and the meter beside the board with its dial and reading. */
+interface MeterProps { red: Hole; black: Hole; dial: string; reading: string; spare?: Hole[]; note?: string }
+interface Props { step: number; caption?: string; focus?: number; rows?: [number, number]; meter?: MeterProps }
+const { step, caption, focus, rows, meter } = Astro.props;
 
 // ---- geometry
 const P = 14;
@@ -124,7 +128,7 @@ let [x0, x1, y0, y1] = [Math.min(...xs) - 40, Math.max(...xs) + 40, Math.min(...
 if (y1 - y0 < 300) { const pad = (300 - (y1 - y0)) / 2; y0 -= pad; y1 += pad; }
 if (x1 - x0 < 380) { const pad = (380 - (x1 - x0)) / 2; x0 -= pad; x1 += pad; }
 // On screen x and y swap.
-if (rows) { [x0, x1, y0, y1] = [X(rows[0]) - 24, X(rows[1]) + 26, -14, 314]; }
+if (rows) { [x0, x1, y0, y1] = [X(rows[0]) - 24, X(rows[1]) + 26, -14, meter ? 470 : 314]; }
 const zoomBox = `${Math.round(y0)} ${Math.round(x0)} ${Math.round(y1 - y0)} ${Math.round(x1 - x0)}`;
 // Close-up: the holes this instruction uses, ringed and named.
 const MM = P / 2.54;
@@ -167,7 +171,7 @@ const wholeBox = '-120 -166 570 1116';
     </g>}
 
     {shown.map((it) => {
-      const cls = it.step !== step ? 'item done' : focus === undefined || it.n === focus ? 'item now' : 'item prev';
+      const cls = it.step !== step ? 'item done' : meter ? 'item prev' : focus === undefined || it.n === focus ? 'item now' : 'item prev';
       const data = { 'data-label': `${it.step === step ? `${it.n ? it.n + '. ' : ''}` : '(earlier step) '}${it.label}`,
                      'data-why': it.why ?? '', 'data-n': it.step === step && it.n ? String(it.n) : '' };
       if (it.kind === 'cobbler') return (
@@ -275,7 +279,10 @@ const wholeBox = '-120 -166 570 1116';
         ? <text {...T(x + 2.5, y - 8)} class="t-name end">{holeName(h)}</text>
         : <text {...T(x - 5, y + 8)} class="t-name start">{holeName(h)}</text>}</g>; })}
 
-    {current.filter((it, k, all) => it.n > 0 && (focus === undefined || it.n === focus) && all.findIndex((o) => o.n === it.n) === k).map((it) => {
+    {(meter?.spare ?? []).map((h) => { const [x, y] = at(h); return <g aria-hidden="true">
+      <rect x={x - 4} y={y - 4} width="8" height="8" rx="1" class="spare" /></g>; })}
+
+    {!meter && current.filter((it, k, all) => it.n > 0 && (focus === undefined || it.n === focus) && all.findIndex((o) => o.n === it.n) === k).map((it) => {
       const [x, y] = anchor(it);
       const same = current.filter((o) => o.n === it.n);
       const label = same.map((o) => o.label).join('\n');
@@ -284,6 +291,23 @@ const wholeBox = '-120 -166 570 1116';
         <circle cx={x} cy={y} r="8" /><text {...T(x + 3.5, y)}>{it.n}</text></g>;
     })}
    </g>
+   {meter && (() => {
+     // Screen coordinates: the drawing above is transposed, so a hole's (x, y) is (y, x) here.
+     const [rx, ry] = at(meter.red), [bx, by] = at(meter.black);
+     const red: [number, number] = [ry, rx], black: [number, number] = [by, bx];
+     const mx = 330, my = Math.round((x0 + x1) / 2 - 79);
+     const com: [number, number] = [mx + 30, my + 142], vo: [number, number] = [mx + 74, my + 142];
+     const lead = (from: [number, number], to: [number, number]) =>
+       `M${from[0]} ${from[1]} C ${from[0]} ${from[1] + 60}, ${to[0] + 60} ${to[1] + 70}, ${to[0] + 18} ${to[1] + 26}`;
+     return <g aria-hidden="true">
+       <Meter x={mx} y={my} dial={meter.dial} reading={meter.reading} />
+       <path d={lead(com, black)} class="m-lead black" /><path d={lead(vo, red)} class="m-lead red" />
+       {[[black, 'black'], [red, 'red']].map(([p, c]) => { const [px, py] = p as [number, number]; return <g>
+         <line x1={px + 18} y1={py + 26} x2={px + 3} y2={py + 5} class={`m-probe ${c}`} /><line x1={px + 3} y1={py + 5} x2={px} y2={py} class="m-pin" />
+         </g>; })}
+       <text x={(red[0] + black[0]) / 2} y={Math.min(red[1], black[1]) - 12} class="m-label">{meter.note ?? ''}</text>
+     </g>;
+   })()}
   </svg>
   <div class="board-bar">
     <p class="readout board-out" aria-live="polite">Tap a part, a wire or a numbered circle to see what it is.</p>
@@ -315,6 +339,14 @@ const wholeBox = '-120 -166 570 1116';
   .done { opacity: 0.32; }
   .prev { opacity: 0.6; }
   .bb-band { fill: #f3f1ea; }
+  .spare { fill: #555; stroke: #222; stroke-width: 0.8; }
+  .m-lead { fill: none; stroke-width: 2.6; stroke-linecap: round; opacity: 0.9; }
+  .m-lead.black { stroke: #1d1d1d; } .m-lead.red { stroke: #d63a3a; }
+  .m-probe { stroke-width: 7; stroke-linecap: round; }
+  .m-probe.black { stroke: #1d1d1d; } .m-probe.red { stroke: #c62828; }
+  .m-pin { stroke: #bdbdbd; stroke-width: 2; stroke-linecap: round; }
+  .m-label { font: 700 9px var(--sl-font-system, sans-serif); fill: #333; text-anchor: middle;
+             paint-order: stroke; stroke: #f3f1ea; stroke-width: 3px; }
   .reg-face { fill: #e8e8e8; }
   .target circle { fill: none; stroke: var(--sl-color-accent-high, #2f5d1f); stroke-width: 1.6; stroke-dasharray: 2.2 1.4; }
   .t-name { font: 700 6.5px var(--sl-font-system, sans-serif); fill: var(--sl-color-accent-high, #2f5d1f);
