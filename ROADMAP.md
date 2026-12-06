@@ -102,7 +102,12 @@ An open-source SD-card image built on Raspberry Pi OS Lite. A new phone needs no
 
 ## Side quest: the operator
 
-Decided 6 Dec 2026. Dial the operator, ask for anyone (Einstein, the president, a lighthouse keeper in 1890), and an AI persona with a cloned voice comes on the line after an authentic 1950s hold. It lives in its own repo, **[abutlabs/homephone-operator](https://github.com/abutlabs/homephone-operator)** (private for now): local speech-to-text, LLM and voice models on a bigger machine. To Homephone it is just a Polkadot contact. Never ahead of the milestones.
+Decided 6 Dec 2026. Dial the operator, ask for anyone (Einstein, the president, a lighthouse keeper in 1890), and an AI persona with a cloned voice comes on the line after an authentic 1950s hold. It lives in its own repo, **[abutlabs/homephone-operator](https://github.com/abutlabs/homephone-operator)** (private for now), checked out here as the submodule `operator/`. Never ahead of the milestones.
+
+* **How it's split:** the words come from an LLM API (Claude writes the personas; the live conversation still runs on a local model until a bake-off against Claude and cheaper APIs). Speech-to-text, turn detection and the voices are local models.
+* **Where it runs:** an operator node on a home server (an Intel NUC) with its own Polkadot account. The Homephone Pi stays the standard build: **dial 0** is a speed-dial entry for the operator, which answers like any Polkadot contact. Call audio stays in the house; only conversation text goes to the API, and family calls never touch it.
+* **Done:** the switchboard and the 1950s hold, turn-taking with Smart Turn, the server log, and Claude Opus 5.5 writing personas with the local model as fallback (runs on a Mac).
+* **Left, in order:** sign the Mac in to the Claude API and test the writer on real calls; the conversation bake-off; cloned voices (the owner's own first); move to the NUC; answer as a Polkadot contact (needs the call client below).
 
 Homephone owes it two things, both useful on their own:
 
