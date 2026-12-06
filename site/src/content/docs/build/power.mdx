@@ -88,6 +88,8 @@ At the **bottom end** of the board, two longer jumpers across its full width:
 - **left + rail → right + rail** (on the right side the + rail is the **inner** strip, red line);
 - **left − rail → right − rail** (the outer strip on the right, blue line).
 
+**The two links cross.** On the left the + rail is the outer strip; on the right it's the inner one. So the red link goes from the left **outer** strip to the right **inner** strip, and the black link from the left **inner** strip to the right **outer** strip. Joining outer to outer and inner to inner connects + straight to − (the short check below catches it). Follow the red and blue lines printed beside each strip, not the position.
+
 Now both sides of the board have 3.3 V and ground.
 
 <BoardLayout step={1} focus={3} rows={[54, 63]} caption="Close-up: the bottom end. Red joins the two + rails, black the two − rails." />
@@ -120,7 +122,7 @@ Dial on **Ω 200**, touch the two probe tips together: it reads about **0.0–0.
 
 Still on **Ω 200**, Pi unplugged:
 
-- one spare jumper in the **left + rail**, one in the **left − rail**, a probe on each: **OL**. Close to 0 is a short: don't power on, look for a wire or leg in the wrong rail.
+- one spare jumper in the **left + rail**, one in the **left − rail**, a probe on each: **OL**. Close to 0 is a short: don't power on. The usual cause is the rail links at the bottom joining outer to outer (see instruction 3); otherwise look for a jumper in the wrong strip.
 - a probe on the **b26** jumper's pin and one on the **left + rail**: **OL**. Close to 0 means the 5 V wire's other end is in a rail instead of **j3**: the Pi's 5 V would go straight onto the 3.3 V rail.
 
 Two jumpers in the **same** rail read about 0. That isn't a short, just one strip of metal, but it's a good way to see what a connection looks like.
