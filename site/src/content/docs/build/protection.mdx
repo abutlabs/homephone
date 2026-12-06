@@ -20,6 +20,11 @@ Add this before regular use. It protects the AG1171 from static and spikes on th
 
 <BoardLayout step={5} caption="The finished line board. The DF04M's markings here are an example: check which row each sign is in on yours." />
 
+**From the DigiKey box:**
+
+- the DF04M: `BRIDGE RECT 1PHASE 400V 1A DFM`
+- the P6KE82A: `TVS DIODE 70.1VWM 113VC DO15`. "TVS" is the type of diode; the numbers are its working voltage and its clamp voltage.
+
 1. Push the **DF04M** across the middle channel at **rows 56 and 58**, like a chip: two legs in column e, two in column f. Its top is printed **~ ~ + −**: note which row each sign is in.
 2. Jumper one **~** row → **g31** (pin 2, TIP), and the other **~** row → **g30** (pin 1, RING). Either way round works.
 3. Jumper the **−** row → the **right − rail** (past row 54).

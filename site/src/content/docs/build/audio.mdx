@@ -21,6 +21,15 @@ Now the voice: the USB sound card becomes the handset's line to the Pi, one plug
 
 <BoardLayout step={4} caption="After this step. The left half from row 38 to 55 is the audio: the headphone path at the top, the mic path and trimmer below it." />
 
+**From the DigiKey box:**
+
+- the sound card: `USB AUDIO ADAPTER - WORKS WITH R…`
+- two 3.5 mm plugs: `ADAPT 1/8" PLG TO TERM BLK 3POS`
+- the 10 nF: `CAP CER 10000PF 50V X7R RADIAL` (printed **103**)
+- the other 100 nF: `CAP CER 0.1UF 50V X7R RADIAL` (printed **104**)
+- the 1 µF: `CAP CER … RADIAL`, part 399-C322C105K5R5TA7301CT-ND (printed **105**)
+- the trimmer: `TRIMMER 10K OHM 0.5W PC PIN TOP`
+
 1. **Find the terminals:** each 3.5 mm plug has three screw terminals. With the multimeter's beep mode, find which terminal connects to the plug's **tip** (the very end of the plug) and which to its **sleeve** (the long part nearest the body). The third (ring) stays empty.
 2. **Your voice to the phone (headphone):** screw a male-male jumper into plug 1's **tip** terminal and push its other end into **row 40, left half**. Put the **10 nF** between **row 40** and **row 42**. Jumper **c42 → f42**, the pin 9 (VIN) row, across the channel. Jumper plug 1's **sleeve** terminal to the **left − rail**. Plug it into the sound card's **headphone** jack (green).
 3. **The caller's voice to the Pi (mic):** jumper **g43 (pin 10, VOUT) → e46**, across the channel. Put the **100 nF** between **row 46** and **row 48**. Push the **trimmer** into **rows 48, 49, 50**, middle leg in 49. Jumper **row 50 → left − rail**. Put the **1 µF** between **row 49** and **row 53**. Jumper plug 2's **tip** terminal to **row 53** and its **sleeve** terminal to the **left − rail**. Plug it into the sound card's **mic** jack (pink).

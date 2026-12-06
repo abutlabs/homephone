@@ -32,7 +32,7 @@ The phone plugs into a **surface-mount TAE socket with screw terminals**, screwe
 
 ## Everything else: one DigiKey order, ~€55 before VAT
 
-Order at **[DigiKey NL](https://www.digikey.nl)** and choose **UPS or FedEx** at checkout so duties are prepaid. Delivery is free from €75 before VAT. You can add the final Pi to the same order (`1, 2648-SC0721-ND`, €15.98, backordered to about March 2027); at checkout, ship in-stock items now and the Pi follows. Paste this into the cart's **Bulk Add** box:
+Order at **[DigiKey NL](https://www.digikey.nl)** and choose **UPS or FedEx** at checkout so duties are prepaid. Delivery is free from €75 before VAT. You can add the final Pi to the same order (`1, 2648-SC0721-ND`, €15.98, backordered to about March 2027); at checkout, ship in-stock items now and the Pi follows. Paste this into the cart's **Bulk Add** box. Each part arrives in its own bag, labelled with DigiKey's description rather than the part's name: the table below gives both.
 
 ```
 1, 5061-AG1171-ND
@@ -52,23 +52,23 @@ Order at **[DigiKey NL](https://www.digikey.nl)** and choose **UPS or FedEx** at
 2, 1528-2866-ND
 ```
 
-| Qty | Part | What it does |
-|---|---|---|
-| 1 | **Silvertel AG1171** | **The exchange on a chip.** Powers the phone line, makes the ~60 V that rings the bell, and tells the Pi when the handset is lifted or the dial turns |
-| 1 | Traco TSR 1-2433 regulator | Turns the Pi's 5 V into the clean 3.3 V the AG1171 needs |
-| 1 | 470 µF capacitor | A small power reservoir for the bursts the AG1171 draws while ringing |
-| 2 | 100 nF capacitor | One smooths the power; one passes the caller's voice from the AG1171 to the mic level knob |
-| 1 | 10 nF capacitor | Passes your voice from the Pi into the AG1171 |
-| 1 | 1 µF capacitor | Keeps the sound card's mic voltage away from the level knob |
-| 1 | DF04M bridge rectifier | Protection: four diodes in one chip that steer any surge on the phone wires into the clamp below |
-| 1 | P6KE82A protection diode | The clamp: absorbs anything on the phone wires above 82 V |
-| 1 | 10 kΩ trimmer | **The mic level knob**: how loud you sound to the other person. Set once with a screwdriver |
-| 1 | Breadboard | Everything pushes into it: no soldering |
-| 1 | **Pi T-Cobbler Plus** (assembled) | A ribbon cable that brings all 40 Pi pins onto the breadboard, **labelled** (5V, GND, GPIO17…) |
-| 1 | Jumper wires, male-male | Every link on the breadboard, plus the wires to the socket and audio plugs |
-| 1 | Official Pi power supply (micro-USB) | Powers the Pi and the line board |
-| 1 | USB sound card | Gives the Pi an earpiece output and a microphone input |
-| 2 | 3.5 mm plug with screw terminals | Plugs into the sound card; a jumper wire screws into each terminal |
+| Qty | Part | On the DigiKey bag | What it does |
+|---|---|---|---|
+| 1 | **Silvertel AG1171** | `LOW COST RINGING SLIC WITH DC-DC` | **The exchange on a chip.** Powers the phone line, makes the ~60 V that rings the bell, and tells the Pi when the handset is lifted or the dial turns |
+| 1 | Traco TSR 1-2433 regulator | `DC DC CONVERTER 3.3V 3.3W` | Turns the Pi's 5 V into the clean 3.3 V the AG1171 needs |
+| 1 | 470 µF capacitor | `CAP ALUM 470UF 20% 16V RADIAL TH` | A small power reservoir for the bursts the AG1171 draws while ringing |
+| 2 | 100 nF capacitor | `CAP CER 0.1UF 50V X7R RADIAL` | One smooths the power; one passes the caller's voice from the AG1171 to the mic level knob |
+| 1 | 10 nF capacitor | `CAP CER 10000PF 50V X7R RADIAL` | Passes your voice from the Pi into the AG1171 |
+| 1 | 1 µF capacitor | `CAP CER … RADIAL`, part 399-C322C105K5R5TA7301CT-ND | Keeps the sound card's mic voltage away from the level knob |
+| 1 | DF04M bridge rectifier | `BRIDGE RECT 1PHASE 400V 1A DFM` | Protection: four diodes in one chip that steer any surge on the phone wires into the clamp below |
+| 1 | P6KE82A protection diode | `TVS DIODE 70.1VWM 113VC DO15` | The clamp: absorbs anything on the phone wires above 82 V |
+| 1 | 10 kΩ trimmer | `TRIMMER 10K OHM 0.5W PC PIN TOP` | **The mic level knob**: how loud you sound to the other person. Set once with a screwdriver |
+| 1 | Breadboard | `BREADBRD TERM STRIP …` | Everything pushes into it: no soldering |
+| 1 | **Pi T-Cobbler Plus** (assembled) | `BREAKOUT T-COBBLER RPI 40PIN` | A ribbon cable that brings all 40 Pi pins onto the breadboard, **labelled** (5V, GND, GPIO17…) |
+| 1 | Jumper wires, male-male | `JUMPER M/M 5.91" 28AWG …` | Every link on the breadboard, plus the wires to the socket and audio plugs |
+| 1 | Official Pi power supply (micro-USB) | `AC/DC WALL MNT ADAPTER 5.1V 13W` | Powers the Pi and the line board |
+| 1 | USB sound card | `USB AUDIO ADAPTER - WORKS WITH R…` | Gives the Pi an earpiece output and a microphone input |
+| 2 | 3.5 mm plug with screw terminals | `ADAPT 1/8" PLG TO TERM BLK 3POS` | Plugs into the sound card; a jumper wire screws into each terminal |
 
 ## Tools
 

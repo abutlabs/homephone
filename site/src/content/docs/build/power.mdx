@@ -50,6 +50,8 @@ This is where the next five steps end up. You don't need to understand it all no
 
 <BoardLayout step={1} caption="After this step. Numbers match the steps below. The T-Cobbler is drawn with its pins in columns d and h and pin 1 in row 3: if yours sits a row lower, follow the labels printed on it." />
 
+**From the DigiKey box:** the regulator, in the bag labelled `DC DC CONVERTER 3.3V 3.3W`. It is a small black block with three legs in a row, printed TSR 1-2433.
+
 1. **Regulator:** push the TSR 1-2433 into **c26, c27, c28**: pin 1 (input) in **c26** at the top, pin 2 (ground) in c27, pin 3 (3.3 V out) in **c28**. The pins are numbered left to right as you read the print, so the **printed side faces left**, towards the edge of the board. Backwards, it swaps input and output.
 2. **Jumpers:** **a27 → left − rail**; **a28 → left + rail**.
 3. **Link the rails:** left + to right +, and left − to right −, at the bottom end.

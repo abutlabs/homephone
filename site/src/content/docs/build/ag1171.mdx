@@ -20,6 +20,12 @@ The AG1171 is the heart of the line board: it makes the line voltage, the ringin
 
 <BoardLayout step={2} caption="After this step: the AG1171's body (grey) covers columns h and i beside its pins, so everything else goes in columns f and g or on the rails past row 54." />
 
+**From the DigiKey box:**
+
+- the AG1171: `LOW COST RINGING SLIC WITH DC-DC`
+- the 470 µF: `CAP ALUM 470UF 20% 16V RADIAL TH`
+- a 100 nF: `CAP CER 0.1UF 50V X7R RADIAL` (printed **104**)
+
 1. Push the AG1171 into **column j**, pin 1 in **row 30**, its pins pointing down and its **label facing the middle of the board**. Its pins come in two groups: **pins 1–7 in rows 30–36**, then a gap of four holes, then **pins 8–14 in rows 41–47**. **Write each pin's row on a strip of masking tape** beside the board; the steps below say "the pin 13 row" and so on.
 2. **f46 (pin 13) → right + rail at row 56**, past the end of the module. **g45 (pin 12) → right − rail at row 55.**
 3. **470 µF** across the right rails at **row 59**: long leg (+) in the **+ rail**, short leg (stripe, −) in the **− rail**. The stripe side must go to −.
