@@ -8,10 +8,12 @@
 // f–j on the right, a rail pair down each side (left: + outside, − inside; right: + inside,
 // − outside). The geometry below is laid out landscape (rows along x) and the whole drawing
 // is transposed on screen; `up()` keeps each label upright.
-import { COBBLER_COVERS, COBBLER_PINS, COBBLER_ROWS, ITEMS, agColumn, type Hole, type Item, type Net } from './board-layout';
+import { COBBLER_COVERS, COBBLER_PINS, COBBLER_ROWS, ITEMS, REG_BODY_MM, REG_COVERS, agColumn, type Hole, type Item, type Net } from './board-layout';
 
-interface Props { step: number; caption?: string }
-const { step, caption } = Astro.props;
+/** `focus` draws a close-up of one numbered instruction: rows `rows[0]`–`rows[1]` across the
+ * whole board width, every row and column named, the target holes ringed and labelled. */
+interface Props { step: number; caption?: string; focus?: number; rows?: [number, number] }
+const { step, caption, focus, rows } = Astro.props;
 
 // ---- geometry
 const P = 14;
@@ -66,10 +68,13 @@ for (const it of ITEMS) {
     }
     if (m && it.kind !== 'cobbler' && Number(m[2]) <= COBBLER_ROWS[1] && COBBLER_COVERS.includes(m[1]))
       throw new Error(`BoardLayout: ${h} ("${it.label}") is under the T-Cobbler`);
+    if (m && it.kind !== 'regulator' && Number(m[2]) >= REG_COVERS.rows[0] && Number(m[2]) <= REG_COVERS.rows[1]
+        && (REG_COVERS.cols as readonly string[]).includes(m[1]))
+      throw new Error(`BoardLayout: ${h} ("${it.label}") is under the regulator's body`);
   }
 }
 
-const shown = ITEMS.filter((it) => it.step <= step);
+const shown = ITEMS.filter((it) => it.step < step || (it.step === step && (focus === undefined || it.n <= focus)));
 const NET: Record<Net, string> = {
   v5: '#e8833a', v33: '#d63a3a', gnd: '#2b2b2b', shk: '#e0b000', rm: '#2f9e44', fr: '#3b6fd6',
   tip: '#8e44ad', ring: '#b06fd8', audio: '#6c757d',
@@ -89,7 +94,8 @@ const anchor = (it: Item): [number, number] => {
       if (b[1] >= 240 || b[1] <= 60) return [b[0] + 13, (a[1] + b[1]) / 2];
       return [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - Math.min(46, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.22 + 6) / 2 - 8];
     }
-    case 'regulator': case 'trimmer': return [at(it.holes[1])[0], at(it.holes[1])[1] - 16];
+    case 'regulator': return [at(it.holes[2])[0] + 30, at(it.holes[1])[1] - 10];
+    case 'trimmer': return [at(it.holes[1])[0], at(it.holes[1])[1] - 16];
     case 'bridge': return [X(57), 112];
     case 'tvs': return [X(57.5), 214];
     case 'ag1171': return [X(33), 200];
@@ -118,7 +124,14 @@ let [x0, x1, y0, y1] = [Math.min(...xs) - 40, Math.max(...xs) + 40, Math.min(...
 if (y1 - y0 < 300) { const pad = (300 - (y1 - y0)) / 2; y0 -= pad; y1 += pad; }
 if (x1 - x0 < 380) { const pad = (380 - (x1 - x0)) / 2; x0 -= pad; x1 += pad; }
 // On screen x and y swap.
+if (rows) { [x0, x1, y0, y1] = [X(rows[0]) - 24, X(rows[1]) + 26, -14, 314]; }
 const zoomBox = `${Math.round(y0)} ${Math.round(x0)} ${Math.round(y1 - y0)} ${Math.round(x1 - x0)}`;
+// Close-up: the holes this instruction uses, ringed and named.
+const MM = P / 2.54;
+const targets = focus === undefined ? [] : current.filter((it) => it.n === focus)
+  .flatMap((it) => holesOf(it)).filter((h) => !h.startsWith('@'));
+const holeName = (h: Hole) => (/^[TB]/.test(h) ? `${h[1] === '+' ? '+' : '−'} rail` : h);
+const closeRows = rows ? Array.from({ length: rows[1] - rows[0] + 1 }, (_, k) => k + rows[0]) : [];
 const wholeBox = '-120 -166 570 1116';
 ---
 <figure class="widget board not-content">
@@ -146,9 +159,15 @@ const wholeBox = '-120 -166 570 1116';
       </g>
     ))}
     {Object.entries(ROW_Y).map(([r, y]) => <text {...T(30, y)} class="num">{r}</text>)}
+    {rows && <g class="close-labels">
+      {closeRows.filter((c) => !(c === 1 || c % 5 === 0)).map((c) => <><text {...T(X(c) + 2.5, 70)} class="num">{c}</text><text {...T(X(c) + 2.5, 236)} class="num">{c}</text></>)}
+      {rows[0] > 1 && <rect x={X(rows[0]) - 22} y="20" width="15" height="260" class="bb-band" />}
+      {rows[0] > 1 && Object.entries(ROW_Y).map(([r, y]) => <text {...T(X(rows[0]) - 12, y)} class="num">{r}</text>)}
+      {rows[0] > 1 && (['T+', 'T-', 'B-', 'B+'] as const).map((r) => <text {...T(X(rows[0]) - 12, RAIL_Y[r])} class="sign">{r.endsWith('+') ? '+' : '−'}</text>)}
+    </g>}
 
     {shown.map((it) => {
-      const cls = it.step === step ? 'item now' : 'item done';
+      const cls = it.step !== step ? 'item done' : focus === undefined || it.n === focus ? 'item now' : 'item prev';
       const data = { 'data-label': `${it.step === step ? `${it.n ? it.n + '. ' : ''}` : '(earlier step) '}${it.label}`,
                      'data-why': it.why ?? '', 'data-n': it.step === step && it.n ? String(it.n) : '' };
       if (it.kind === 'cobbler') return (
@@ -162,11 +181,16 @@ const wholeBox = '-120 -166 570 1116';
         </g>
       );
       if (it.kind === 'regulator') {
-        const [a, , c] = it.holes.map(at);
+        const [a, b, c] = it.holes.map(at);
+        const front = a[1] - REG_BODY_MM.front * MM, back = a[1] + REG_BODY_MM.back * MM;
+        const x0r = a[0] - REG_BODY_MM.along * MM, x1r = c[0] + REG_BODY_MM.along * MM;
         return (<g class={cls} {...data} tabindex="0">
-          <rect x={a[0] - 6} y={a[1] - 26} width={c[0] - a[0] + 12} height="24" rx="2" class="reg" />
-          <text {...T((a[0] + c[0]) / 2 + 3, a[1] - 14)} class="ptxt light">TSR</text>
-          {it.holes.map((h) => <circle cx={at(h)[0]} cy={at(h)[1]} r="2.6" class="leg" />)}
+          <rect x={x0r} y={front} width={x1r - x0r} height={back - front} rx="1.5" class="reg" />
+          <rect x={x0r} y={front} width={x1r - x0r} height="2.2" class="reg-face" />
+          <text x={b[0]} y={front + 9} transform={along(b[0], front + 9)} class="ptxt light small">TSR 1-2433</text>
+          {it.holes.map((h, k) => <g><circle cx={at(h)[0]} cy={at(h)[1]} r="2.6" class="leg" />
+            {rows && <text {...T(at(h)[0] + 2.5, at(h)[1] - 7)} class="ptxt light small end">{k + 1}</text>}</g>)}
+          {rows && <text {...T(x0r - 4, front - 2)} class="t-name end">printed side ←</text>}
         </g>);
       }
       if (it.kind === 'ag1171') return (
@@ -244,7 +268,14 @@ const wholeBox = '-120 -166 570 1116';
       return null;
     })}
 
-    {current.filter((it, k, all) => it.n > 0 && all.findIndex((o) => o.n === it.n) === k).map((it) => {
+    {targets.map((h) => { const [x, y] = at(h); return <g class="target" aria-hidden="true">
+      <circle cx={x} cy={y} r="6" />{h.startsWith('B')
+        ? <text {...T(x + 2.5, 282)} class="t-name start">{holeName(h)}</text>
+        : h.startsWith('T')
+        ? <text {...T(x + 2.5, y - 8)} class="t-name end">{holeName(h)}</text>
+        : <text {...T(x - 5, y + 8)} class="t-name start">{holeName(h)}</text>}</g>; })}
+
+    {current.filter((it, k, all) => it.n > 0 && (focus === undefined || it.n === focus) && all.findIndex((o) => o.n === it.n) === k).map((it) => {
       const [x, y] = anchor(it);
       const same = current.filter((o) => o.n === it.n);
       const label = same.map((o) => o.label).join('\n');
@@ -282,6 +313,12 @@ const wholeBox = '-120 -166 570 1116';
   .item:focus-visible { outline: none; }
   .item:focus-visible > *, .item:hover > * { filter: drop-shadow(0 0 3px var(--sl-color-accent)); }
   .done { opacity: 0.32; }
+  .prev { opacity: 0.6; }
+  .bb-band { fill: #f3f1ea; }
+  .reg-face { fill: #e8e8e8; }
+  .target circle { fill: none; stroke: var(--sl-color-accent-high, #2f5d1f); stroke-width: 1.6; stroke-dasharray: 2.2 1.4; }
+  .t-name { font: 700 6.5px var(--sl-font-system, sans-serif); fill: var(--sl-color-accent-high, #2f5d1f);
+            paint-order: stroke; stroke: #f3f1ea; stroke-width: 2.4px; stroke-linejoin: round; }
   .pcb { fill: #1f2a38; }
   .idc { fill: #111; }
   .cl { font: 5px var(--sl-font-mono, monospace); fill: #c9d1da; text-anchor: middle; }

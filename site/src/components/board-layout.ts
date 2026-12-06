@@ -40,10 +40,17 @@ export const COBBLER_ROWS = [3, 22] as const;
 export const COBBLER_PINS = { odd: 'd', even: 'h' } as const;
 export const COBBLER_COVERS = ['c', 'd', 'e', 'f', 'g', 'h', 'i'];
 
+/** The TSR 1-2433 to scale, from Traco's outline drawing: body 11.7 × 7.5 mm, legs 2.54 mm
+ * apart and 3.3 mm in from each end, the printed face 5.5 mm in front of the legs and the back
+ * 2.0 mm behind them. Legs in column e with the print facing left, the body covers columns
+ * c–e of rows 25–29 (one row past each end leg); a and b stay free for wires. */
+export const REG_BODY_MM = { along: 3.3, front: 5.5, back: 2.0 } as const;
+export const REG_COVERS = { rows: [25, 29], cols: ['c', 'd', 'e'] } as const;
+
 export const ITEMS: Item[] = [
   // Step 1: power (site/src/content/docs/build/power.mdx)
   { kind: 'cobbler', step: 1, n: 0, label: 'T-Cobbler Plus: pins in columns d and h, rows 3–22, connector at the top; ribbon to the Pi', why: 'It brings every Pi pin out to a labelled breadboard row, so wires plug in beside it instead of onto the Pi itself.' },
-  { kind: 'regulator', step: 1, n: 1, label: 'TSR 1-2433 in c26, c27, c28 (input, ground, 3.3 V out)', why: 'The regulator turns the Pi\'s 5 V into the steady 3.3 V the AG1171 runs on, without loading the Pi\'s own small 3.3 V supply.', holes: ['c26', 'c27', 'c28'] },
+  { kind: 'regulator', step: 1, n: 1, label: 'Regulator legs in e26, e27, e28 (input, ground, 3.3 V out), printed side facing left', why: 'The regulator turns the Pi\'s 5 V into the steady 3.3 V the AG1171 runs on, without loading the Pi\'s own small 3.3 V supply.', holes: ['e26', 'e27', 'e28'] },
   { kind: 'wire', step: 1, n: 2, label: 'a27 → left − rail (regulator ground)', why: 'The regulator measures its output against ground, so its middle pin must join the ground rail.', from: 'a27', to: 'T-27', net: 'gnd' },
   { kind: 'wire', step: 1, n: 2, label: 'a28 → left + rail (3.3 V out)', why: 'This puts the regulator\'s 3.3 V on the left + rail, where the rest of the circuit takes its power.', from: 'a28', to: 'T+28', net: 'v33' },
   { kind: 'wire', step: 1, n: 3, label: 'Left + rail → right + rail', why: 'The AG1171 sits on the right side, so the right rails need the same 3.3 V and ground as the left.', from: 'T+63', to: 'B+63', net: 'v33' },
