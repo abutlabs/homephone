@@ -50,7 +50,7 @@ This is where the next five steps end up. You don't need to understand it all no
 
 <BoardLayout step={1} caption="After this step. Numbers match the steps below. The T-Cobbler is drawn with its pins in columns d and h and pin 1 in row 3: if yours sits a row lower, follow the labels printed on it." />
 
-**Reading the plan.** Each hole has a name: its **column letter, then its row number**. **e26** is column e, row 26. The letters are printed along the top and bottom of the board, the numbers down both sides. The rails have no letters: "the left − rail" means **any hole** in that long strip, because the whole strip is connected. Its holes come in groups of five, so pick the nearest one to the row the step names.
+**Reading the plan.** Each hole has a name: its **column letter, then its row number**. **e26** is column e, row 26. The letters are printed along the top and bottom of the board, the numbers down both sides. The rails have no letters. Each edge of the board has a **pair** of rails: **two rows of holes**, each its own separate strip, with a red or blue line printed beside it to say which is which. "The left − rail" means **any hole in the row of holes beside the blue line** on the left: that whole row is connected, end to end. Its holes come in groups of five, so pick the nearest one to the row the step names. Two pins **side by side along the same row** of rail holes are joined; one in each row of a pair are not.
 
 **Pushing a leg in.** Line the leg up with the hole and press straight down until it stops, about 5 mm. It takes a firm push the first time. **Every coloured line in the drawings is one male-male jumper wire**: a wire with a metal pin at each end, from the bag labelled `JUMPER M/M 5.91" 28AWG`. Push one end into each hole the line joins, holding it by the plastic end, not the wire. They're 15 cm long, so short links will arch up off the board; that's fine. The wire colour doesn't matter electrically, but red for + and black for ground makes mistakes easier to spot.
 
@@ -125,7 +125,7 @@ Still on **Ω 200**, Pi unplugged:
 - one spare jumper in the **left + rail**, one in the **left − rail**, a probe on each: **OL**. Close to 0 is a short: don't power on. The usual cause is the rail links at the bottom joining outer to outer (see instruction 3); otherwise look for a jumper in the wrong strip.
 - a probe on the **b26** jumper's pin and one on the **left + rail**: **OL**. Close to 0 means the 5 V wire's other end is in a rail instead of **j3**: the Pi's 5 V would go straight onto the 3.3 V rail.
 
-Two jumpers in the **same** rail read about 0. That isn't a short, just one strip of metal, but it's a good way to see what a connection looks like.
+Make sure the two spare jumpers are in **different rows of holes**: one beside the red line, one beside the blue line, so they sit one above the other, not side by side. Two jumpers side by side in the **same** row read about 0. That isn't a short, just one strip of metal, but it's a good way to see what a connection looks like.
 
 ### 3. The ribbon
 
