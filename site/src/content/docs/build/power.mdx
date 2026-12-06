@@ -126,13 +126,13 @@ Dial on **Ω 200**, touch the two probe tips together: it reads about **0.0–0.
 Still on **Ω 200**, Pi unplugged:
 
 - one spare jumper in the **left + rail**, one in the **left − rail**, a probe on each: **OL**. Close to 0 is a short: don't power on. The usual cause is the rail links at the bottom joining outer to outer (see instruction 3); otherwise look for a jumper in the wrong strip.
-- a probe on the **b26** jumper's pin and one on the **left + rail**: **OL**. Close to 0 means the 5 V wire's other end is in a rail instead of **j3**: the Pi's 5 V would go straight onto the 3.3 V rail.
+- leave the orange wire in **b26**. Push a spare jumper into **a26**, the empty hole beside it: the five holes a–e of a row are joined, so it's the same point. A probe on that spare jumper and one on the **left + rail**: **OL**. Close to 0 means the 5 V wire's other end is in a rail instead of **j3**: the Pi's 5 V would go straight onto the 3.3 V rail.
 
 Make sure the two spare jumpers are in **different rows of holes**: one beside the red line, one beside the blue line, so they sit one above the other, not side by side. Two jumpers side by side in the **same** row read about 0. That isn't a short, just one strip of metal, but it's a good way to see what a connection looks like.
 
 <BoardLayout step={1} rows={[24, 44]} meter={{ red: 'T+40', black: 'T-40', spare: ['T+40', 'T-40'], dial: 'Ω 200', reading: 'OL', note: 'one in each row' }} caption="+ to −, power off: a spare jumper (grey) in each row of the left rail pair, one beside the red line and one beside the blue, a probe on each pin. OL: no short." />
 
-<BoardLayout step={1} rows={[24, 44]} meter={{ red: 'b26', black: 'T+40', spare: ['T+40'], dial: 'Ω 200', reading: 'OL' }} caption="The 5 V wire, power off: one probe on the pin of the orange wire's end in b26, the other on a spare jumper in the + rail. OL: the 5 V wire isn't touching the 3.3 V rail." />
+<BoardLayout step={1} rows={[24, 44]} meter={{ red: 'a26', black: 'T+40', spare: ['T+40', 'a26'], dial: 'Ω 200', reading: 'OL' }} caption="The 5 V wire, power off: the orange wire stays in b26. A spare jumper in a26 (same row, so the same point) and one in the + rail, a probe on each. OL: the 5 V wire isn't touching the 3.3 V rail." />
 
 ### 3. The ribbon
 
