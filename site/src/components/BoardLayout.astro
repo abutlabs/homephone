@@ -150,7 +150,7 @@ const wholeBox = '-120 -166 570 1116';
     {shown.map((it) => {
       const cls = it.step === step ? 'item now' : 'item done';
       const data = { 'data-label': `${it.step === step ? `${it.n ? it.n + '. ' : ''}` : '(earlier step) '}${it.label}`,
-                     'data-n': it.step === step && it.n ? String(it.n) : '' };
+                     'data-why': it.why ?? '', 'data-n': it.step === step && it.n ? String(it.n) : '' };
       if (it.kind === 'cobbler') return (
         <g class={cls} {...data} tabindex="0">
           <rect x={X(3) - 9} y={ROW_Y.c + 3} width={X(22) - X(3) + 18} height={ROW_Y.i - ROW_Y.c - 6} rx="3" class="pcb" />
@@ -246,8 +246,10 @@ const wholeBox = '-120 -166 570 1116';
 
     {current.filter((it, k, all) => it.n > 0 && all.findIndex((o) => o.n === it.n) === k).map((it) => {
       const [x, y] = anchor(it);
-      const label = current.filter((o) => o.n === it.n).map((o) => o.label).join('\n');
-      return <g class="badge" data-n={String(it.n)} data-label={`${it.n}. ${label}`} tabindex="0" role="button" aria-label={`Step ${it.n}: ${label}`}>
+      const same = current.filter((o) => o.n === it.n);
+      const label = same.map((o) => o.label).join('\n');
+      const why = [...new Set(same.map((o) => o.why).filter(Boolean))].join(' ');
+      return <g class="badge" data-n={String(it.n)} data-label={`${it.n}. ${label}`} data-why={why} tabindex="0" role="button" aria-label={`Step ${it.n}: ${label}. ${why}`}>
         <circle cx={x} cy={y} r="8" /><text {...T(x + 3.5, y)}>{it.n}</text></g>;
     })}
    </g>
@@ -320,6 +322,8 @@ const wholeBox = '-120 -166 570 1116';
          background: var(--sl-color-gray-6, #222); color: var(--sl-color-white, #fff); font-size: 0.85rem; line-height: 1.35;
          white-space: pre-line; box-shadow: 0 4px 14px rgb(0 0 0 / 0.25); pointer-events: none; }
   .tip[hidden] { display: none; }
+  .tip b { font-weight: 600; display: block; }
+  .tip .why { display: block; margin-top: 0.3rem; opacity: 0.85; }
 </style>
 
 <script>
@@ -349,9 +353,10 @@ const wholeBox = '-120 -166 570 1116';
       for (const b of badges) b.classList.toggle('on', !!n && b.dataset.n === n);
     };
     const show = (el: SVGGElement) => {
-      const text = el.dataset.label ?? '';
-      out.textContent = text.replace(/\n/g, '; ');
-      tip.textContent = text;
+      const text = el.dataset.label ?? '', why = el.dataset.why ?? '';
+      out.textContent = why ? `${text.replace(/\n/g, '; ')}. ${why}` : text.replace(/\n/g, '; ');
+      tip.replaceChildren(Object.assign(document.createElement('b'), { textContent: text }));
+      if (why) tip.append(Object.assign(document.createElement('span'), { className: 'why', textContent: why }));
       light(el.classList.contains('badge') ? el.dataset.n ?? '' : '');
       place(el);
     };
