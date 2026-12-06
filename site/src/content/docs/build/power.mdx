@@ -20,7 +20,7 @@ If a rail's red or blue line has a **gap in the middle** of the board, the two h
 **The Pi connects through the T-Cobbler Plus.**
 
 - **Open the Pi's case.** In the official red-and-white case, pop off the white lid to reach the 40-pin header; the ribbon comes out of the top.
-- **Ribbon to the Pi:** the cable's **stripe** (the coloured or lighter wire along one edge) goes to **pin 1**: the end of the header **farthest from the USB ports**, nearest the SD card. The Pi's header has no key, so this is the one to get right.
+- **Ribbon to the Pi:** the cable's **stripe** (the light grey wire along one edge) and the small **▼** on its plug go to **pin 1**: the end of the header **farthest from the USB ports**, above the white **GPIO** print and nearest the SD card. The Pi's header has no key, so this is the one to get right. The plug is stiff: to take it off, rock it gently end to end by the plug, never by the cable.
 - **Ribbon to the T-Cobbler:** its socket has a notch, so the plug only fits one way.
 - **The T-Cobbler into the breadboard:** connector at the **top**, overhanging the top end of the board. Its two rows of pins are six holes apart, so they don't sit either side of the channel like a chip: push them into **columns d and h**, with the pins nearest the connector (printed **3V3** and **5V**) in **row 3**. Its board then covers columns c to i down to row 22: you can still reach **a and b** on the left and **j** on the right.
 
@@ -99,9 +99,54 @@ Now both sides of the board have 3.3 V and ground.
 
 <BoardLayout step={1} focus={4} rows={[1, 30]} caption="Close-up: from the T-Cobbler's 5V and GND rows to the regulator and the ground rail." />
 
+## Check before you power on
+
+### Using the multimeter
+
+Two settings on the dial do everything in this guide:
+
+- **Ω (ohms), the 200 position**, usually in a coloured band of its own: **resistance**. The meter sends a tiny current from its own battery through whatever the probes touch, so it is for checks with the **power off**. 200 is the lowest, most sensitive range. **OL** ("over limit") means more than 200 Ω: no connection worth worrying about. Close to **0** means the probes are joined by metal.
+- **V⎓ (DC volts), the 20 position**: the V with a straight line, not the wavy **V~**, which is AC. The Pi supplies DC. 20 means it reads up to 20 V, enough for anything on this board.
+
+The **black lead goes in COM**, and the **red lead in the jack marked V or Ω**. Never use the **10A** jack: it is for measuring current and would short whatever you touch.
+
+The probe tips are too thick for breadboard holes. To measure a rail, push a **spare jumper** into an empty hole of it and touch the probe to the jumper's metal pin.
+
+### 1. Test the meter
+
+Dial on **Ω 200**, touch the two probe tips together: it reads about **0.0–0.5**. If it stays on OL, a lead isn't pushed fully into its jack.
+
+### 2. No short (power off)
+
+Still on **Ω 200**, Pi unplugged:
+
+- one spare jumper in the **left + rail**, one in the **left − rail**, a probe on each: **OL**. Close to 0 is a short: don't power on, look for a wire or leg in the wrong rail.
+- a probe on the **b26** jumper's pin and one on the **left + rail**: **OL**. Close to 0 means the 5 V wire's other end is in a rail instead of **j3**: the Pi's 5 V would go straight onto the 3.3 V rail.
+
+Two jumpers in the **same** rail read about 0. That isn't a short, just one strip of metal, but it's a good way to see what a connection looks like.
+
+### 3. The ribbon
+
+On a Pi 3, **pin 1** is the end of the 40-pin header above the small white **GPIO** print, on the SD card side, away from the USB ports. The ribbon's **light grey stripe**, and the small **▼** moulded on its plug, go at that end. The plug must cover **all 40 pins**, two rows of twenty, with none showing at either end.
+
+The plug is stiff. To take it off, hold the **plug**, not the cable, and **rock it gently end to end** while lifting, so it walks off the pins. Don't lever it against the board.
+
 <div class="check">
 
-**Check:** power the Pi. The multimeter (DC volts) between **left + and left −** reads **3.2–3.4 V**. Unplug again.
+### 4. Power on: 3.3 V
+
+Dial on **V⎓ 20**. Plug in the Pi's power. If its red light goes out, it keeps restarting, or anything gets warm, **unplug at once**.
+
+Black probe on the **left − rail**, red on the **left + rail**:
+
+| Reading | Means |
+|---|---|
+| **3.2 to 3.4** | Right. Unplug and go on. |
+| about **5** | The 5 V wire is in a rail, not j3. |
+| **0** | No 5 V reaching the regulator, or it's in backwards: check j3 → b26, the legs in e26–e28, the printed side facing left, and the ribbon's stripe. |
+| **−3.3** | The probes are swapped. Harmless. |
+
+Optional: red probe on the **b26** jumper instead: about **5.0**, the Pi's 5 V arriving at the regulator.
 
 </div>
 
