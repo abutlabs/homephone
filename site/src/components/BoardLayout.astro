@@ -9,7 +9,7 @@
 // − outside). The geometry below is laid out landscape (rows along x) and the whole drawing
 // is transposed on screen; `up()` keeps each label upright.
 import Meter from './Meter.astro';
-import { COBBLER_COVERS, COBBLER_PINS, COBBLER_ROWS, ITEMS, REG_BODY_MM, REG_COVERS, agColumn, type Hole, type Item, type Net } from './board-layout';
+import { COBBLER_COVERS, COBBLER_PINS, COBBLER_ROWS, ITEMS, REG_BODY_MM, REG_COVERS, TRIM_COVERS, agColumn, type Hole, type Item, type Net } from './board-layout';
 
 /** `focus` draws a close-up of one numbered instruction: rows `rows[0]`–`rows[1]` across the
  * whole board width, every row and column named, the target holes ringed and labelled. */
@@ -75,6 +75,9 @@ for (const it of ITEMS) {
     if (m && it.kind !== 'regulator' && Number(m[2]) >= REG_COVERS.rows[0] && Number(m[2]) <= REG_COVERS.rows[1]
         && (REG_COVERS.cols as readonly string[]).includes(m[1]))
       throw new Error(`BoardLayout: ${h} ("${it.label}") is under the regulator's body`);
+    if (m && it.kind !== 'trimmer' && Number(m[2]) >= TRIM_COVERS.rows[0] && Number(m[2]) <= TRIM_COVERS.rows[1]
+        && (TRIM_COVERS.cols as readonly string[]).includes(m[1]))
+      throw new Error(`BoardLayout: ${h} ("${it.label}") is under the trimmer's body`);
   }
 }
 
@@ -92,7 +95,7 @@ const wirePath = (a: [number, number], b: [number, number]) => {
 };
 const anchor = (it: Item): [number, number] => {
   switch (it.kind) {
-    case 'cap': { const a = at(it.from), b = at(it.to); return a[1] >= 240 ? [a[0], 288] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 22]; }
+    case 'cap': { const a = at(it.from), b = at(it.to); return a[1] >= 240 ? [a[0], 306] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 22]; }
     case 'wire': {
       const a = at(it.from), b = at(it.to);
       if (b[1] >= 240 || b[1] <= 60) return [b[0] + 13, (a[1] + b[1]) / 2];
@@ -115,20 +118,35 @@ const current = shown.filter((it) => it.step === step);
 
 // Zoom to what this step touches.
 const pts: [number, number][] = [];
-for (const it of current) {
-  for (const h of holesOf(it)) pts.push(at(h));
-  if (it.kind === 'cobbler') pts.push([-156, 40], [X(22) + 10, 260]);
-  if (it.kind === 'ag1171') pts.push([X(29.5), 187], [X(53.5), 257]);
-  if (it.kind === 'socket') pts.push([X(26), 296], [X(52), 420]);
-  if (it.kind === 'plug') { const [x, y] = at(it.at); pts.push([x - 26, y - 18], [x + 26, y + 30]); }
-  if (it.kind === 'bridge') pts.push([X(55), 120], [X(59), 180]);
-}
+const ptsOf = (it: Item): [number, number][] => {
+  const out = holesOf(it).map(at);
+  if (it.kind === 'cobbler') out.push([-156, 40], [X(22) + 10, 260]);
+  if (it.kind === 'ag1171') out.push([X(29.5), 187], [X(53.5), 257]);
+  if (it.kind === 'socket') out.push([X(26), 296], [X(52), 360]);
+  if (it.kind === 'plug') { const [x, y] = at(it.at); out.push([x - 26, y - 60], [x + 26, y + 30]); }
+  if (it.kind === 'bridge') out.push([X(55), 120], [X(59), 180]);
+  return out;
+};
+for (const it of current) pts.push(...ptsOf(it));
 const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
 let [x0, x1, y0, y1] = [Math.min(...xs) - 40, Math.max(...xs) + 40, Math.min(...ys) - 50, Math.max(...ys) + 40];
 if (y1 - y0 < 300) { const pad = (300 - (y1 - y0)) / 2; y0 -= pad; y1 += pad; }
 if (x1 - x0 < 380) { const pad = (380 - (x1 - x0)) / 2; x0 -= pad; x1 += pad; }
 // On screen x and y swap.
-if (rows) { [x0, x1, y0, y1] = [X(rows[0]) - 24, X(rows[1]) + 26, -14, meter ? 470 : 314]; }
+if (rows) {
+  // Across the whole board width, plus anything off the board (plugs, the socket) that the
+  // instruction or the measurement uses.
+  const extra = [...current.filter((it) => focus === undefined || it.n === focus).flatMap(ptsOf),
+                 ...(meter ? [meter.red, meter.black].map(at) : [])].map((p) => p[1]);
+  [x0, x1] = [X(rows[0]) - 24, X(rows[1]) + 26];
+  y0 = Math.min(-14, ...extra.map((y) => y - 30));
+  y1 = Math.max(meter ? 470 : 326, ...extra.map((y) => y + 30 + (meter ? 160 : 0)));
+}
+// Spare jumpers for a measurement must go in free holes.
+for (const h of meter?.spare ?? []) {
+  const clash = shown.find((it) => holesOf(it).includes(h));
+  if (clash) throw new Error(`BoardLayout: spare jumper in ${h} clashes with "${clash.label}"`);
+}
 const zoomBox = `${Math.round(y0)} ${Math.round(x0)} ${Math.round(y1 - y0)} ${Math.round(x1 - x0)}`;
 // Close-up: the holes this instruction uses, ringed and named.
 const MM = P / 2.54;
@@ -272,12 +290,20 @@ const wholeBox = '-120 -166 570 1116';
       return null;
     })}
 
-    {targets.map((h) => { const [x, y] = at(h); return <g class="target" aria-hidden="true">
+    {targets.map((h) => { const [x, y] = at(h);
+      // Name each ringed hole beside it: rails outside the board; on the board, to the right,
+      // or to the left when another ringed hole sits just right of it in the same row.
+      const crowded = targets.some((o) => o !== h && Math.abs(at(o)[0] - x) < 1 && at(o)[1] > y && at(o)[1] - y < 40);
+      const agPin = /^j(3\d|4[0-7])$/.test(h);
+      const label = agPin && !['j30', 'j36', 'j41', 'j47'].includes(h) ? '' : holeName(h);
+      return <g class="target" aria-hidden="true">
       <circle cx={x} cy={y} r="6" />{h.startsWith('B')
-        ? <text {...T(x + 2.5, 282)} class="t-name start">{holeName(h)}</text>
+        ? <text {...T(h[1] === '+' ? x - 4 : x + 9, 276)} class="t-name start">{label}</text>
         : h.startsWith('T')
-        ? <text {...T(x + 2.5, y - 8)} class="t-name end">{holeName(h)}</text>
-        : <text {...T(x - 5, y + 8)} class="t-name start">{holeName(h)}</text>}</g>; })}
+        ? <text {...T(x + 2.5, y - 8)} class="t-name end">{label}</text>
+        : crowded
+        ? <text {...T(x + 2.5, y - 8)} class="t-name end">{label}</text>
+        : <text {...T(x + 2.5, y + 8)} class="t-name start">{label}</text>}</g>; })}
 
     {(meter?.spare ?? []).map((h) => { const [x, y] = at(h); return <g aria-hidden="true">
       <rect x={x - 4} y={y - 4} width="8" height="8" rx="1" class="spare" /></g>; })}
@@ -295,7 +321,7 @@ const wholeBox = '-120 -166 570 1116';
      // Screen coordinates: the drawing above is transposed, so a hole's (x, y) is (y, x) here.
      const [rx, ry] = at(meter.red), [bx, by] = at(meter.black);
      const red: [number, number] = [ry, rx], black: [number, number] = [by, bx];
-     const mx = 330, my = Math.round((x0 + x1) / 2 - 79);
+     const mx = Math.round(y1 - 140), my = Math.round((x0 + x1) / 2 - 79);
      const com: [number, number] = [mx + 30, my + 142], vo: [number, number] = [mx + 74, my + 142];
      const lead = (from: [number, number], to: [number, number]) =>
        `M${from[0]} ${from[1]} C ${from[0]} ${from[1] + 60}, ${to[0] + 60} ${to[1] + 70}, ${to[0] + 18} ${to[1] + 26}`;

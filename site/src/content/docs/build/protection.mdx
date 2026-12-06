@@ -25,14 +25,58 @@ Add this before regular use. It protects the AG1171 from static and spikes on th
 - the DF04M: `BRIDGE RECT 1PHASE 400V 1A DFM`
 - the P6KE82A: `TVS DIODE 70.1VWM 113VC DO15`. "TVS" is the type of diode; the numbers are its working voltage and its clamp voltage.
 
-1. Push the **DF04M** across the middle channel at **rows 56 and 58**, like a chip: two legs in column e, two in column f. Its top is printed **~ ~ + −**: note which row each sign is in.
-2. Jumper one **~** row → **g31** (pin 2, TIP), and the other **~** row → **g30** (pin 1, RING). Either way round works.
-3. Jumper the **−** row → the **right − rail** (past row 54).
-4. **P6KE82A:** its **striped end** in the **+** row, the plain end in the **right − rail**. The stripe matters.
+Unplug the Pi's power before you start. Each instruction has a close-up: the holes to use are ringed and named. The drawings show the DF04M with its two **~** legs on the left and **+ / −** on the right; **go by the signs printed on yours**, and follow them through the instructions below.
+
+### 1. The DF04M bridge
+
+A small black square with **4 legs**, two on each side, printed **~ ~ + −** next to the legs.
+
+- **Push it across the middle channel** at **rows 56 and 58**: two legs in **column e** (e56, e58), two in **column f** (f56, f58), like a chip. The legs are two rows apart, so row 57 stays empty under its body.
+- **Write down which hole each sign landed in.** In the drawing: **~ in e56 and e58, + in f56, − in f58.** If yours differ, use your holes in the steps below: each sign's row on its own side of the channel.
+
+<BoardLayout step={5} focus={1} rows={[52, 62]} caption="Close-up: the DF04M straddling the channel at rows 56 and 58. The signs here are an example." />
+
+### 2. The bridge to the phone line
+
+- **d56 → g31.** Row 56 left is one **~** leg; row 31 right is **pin 2, TIP**.
+- **d58 → g30.** Row 58 left is the other **~** leg; row 30 right is **pin 1, RING**.
+
+The two ~ legs are interchangeable: either way round works.
+
+<BoardLayout step={5} focus={2} rows={[28, 60]} caption="Close-up: the two ~ rows up to the AG1171's TIP and RING rows, in column g." />
+
+### 3. The bridge's − to ground
+
+- **g58 → the right − rail**, at about row 58. Row 58 right is the **−** leg.
+
+<BoardLayout step={5} focus={3} rows={[52, 62]} caption="Close-up: the − row to the right − rail." />
+
+### 4. The P6KE82A clamp diode
+
+A black cylinder with a wire out of each end and a **light stripe** round one end.
+
+- **Striped end into g56**: row 56 right, the bridge's **+** leg.
+- **Plain end into the right − rail**, at about row 57.
+
+**The stripe matters**: backwards, it shorts the line. Bend the wires to fit.
+
+<BoardLayout step={5} focus={4} rows={[52, 62]} caption="Close-up: the clamp from the + row (striped end, g56) to the right − rail." />
+
+## Check it
+
+### 1. The clamp faces the right way (power off)
+
+Dial on the **diode** setting (**→|**, next to the 10A position). A spare jumper in the **right − rail** at about row 60, and one in **h56** (the + row). **Red probe on the − rail, black on h56**: about **500–800** (some meters show 0.500–0.800). That's the clamp diode conducting the easy way round, as it should with its stripe on +.
+
+**Above 1000, or OL:** the clamp is backwards. Turn it round.
+
+<BoardLayout step={5} rows={[52, 62]} meter={{ red: 'B-60', black: 'h56', spare: ['B-60', 'h56'], dial: '→|', reading: '650' }} caption="Diode setting, power off: red on the − rail, black on the + row. About 500 to 800." />
 
 <div class="check">
 
-**Check:** the hook, ring, dial and audio tests from the last two steps still work.
+### 2. Everything still works
+
+Power on and repeat the tests from the last two steps: `linetest.py hook`, `ring` and `dial` ([step 5](../control-and-phone/#check-it)) and the sound test ([step 6](../audio/#check-it)). They behave exactly as before: the protection does nothing until a spike arrives.
 
 </div>
 

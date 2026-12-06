@@ -29,43 +29,93 @@ And this is how the Pi rings the bell. Press **Lift the handset** mid-ring to se
 
 <RingCadence />
 
-## Check the phone first (optional)
-
-Before you connect anything, you can check the phone's hook switch and dial on their own with the multimeter in resistance (Ω) mode, on the two line contacts of the phone's plug (or, once it's wired, terminals 1 and 2 of the socket with the phone plugged in):
-
-- **Handset down:** open circuit, no reading.
-- **Handset lifted:** a few hundred ohms.
-- **Lifted, then dial a number:** the reading flickers once per pulse as the dial returns. Dialling 0 gives 10 pulses.
-
 ## Wire it
 
 <BoardLayout step={3} caption="After this step. The new wires cross the channel from the T-Cobbler's labelled rows to the AG1171's control pins." />
 
-1. **Jumpers from the T-Cobbler** (rows printed **#17, #27, #22**) into **column f**: **b8** (GPIO17) **→ f34**, pin 5 (SHK); **a9** (GPIO27) **→ f33**, pin 4 (RM); **b10** (GPIO22) **→ f32**, pin 3 (F/R).
-2. **Phone line:** a jumper from **f31 (pin 2, TIP)** and one from **f30 (pin 1, RING)** to the two line terminals of the phone socket: on a TAE socket, terminals **1 and 2**. Leave terminals 3–6 empty.
-3. Plug the phone into the socket's **F** opening. Keep the other openings empty: on a TAE socket, a plug in a socket further up the chain cuts the phone off.
+Unplug the Pi's power before you start. Each instruction has a close-up: the holes to use are ringed and named.
+
+### 1. Three control wires from the Pi
+
+Three jumpers from the T-Cobbler's left side across the channel to the AG1171's pin rows. Each Cobbler row's free holes are **a and b**, the pin rows' free holes **f and g**.
+
+- **b8 → f34.** Row 8 is printed **#17** (GPIO17) on the T-Cobbler; row 34 is **pin 5, SHK**: the AG1171 tells the Pi the handset is lifted.
+- **a9 → f33.** Row 9 is **#27**; row 33 is **pin 4, RM**: the Pi switches the ringer on.
+- **b10 → f32.** Row 10 is **#22**; row 32 is **pin 3, F/R**: the Pi flips it to make the ringing voltage.
+
+Check the printed labels beside rows 8, 9 and 10 on your T-Cobbler before you push each one in: if your Cobbler sits a row lower, follow the labels.
+
+<BoardLayout step={3} focus={1} rows={[6, 36]} caption="Close-up: #17, #27 and #22 to pins 5, 4 and 3 of the AG1171." />
+
+### 2. The phone socket
+
+**Test the phone first**, before anything is wired to the socket. Plug the phone into the socket's **F** opening. Dial on **Ω 2k**, a probe on screw terminal **1** and one on **2** (the screws are big enough to touch directly):
+
+- **Handset down:** **OL**. The phone's line is open.
+- **Handset lifted:** a number instead of OL, a few hundred ohms (on the 2k range, 0.35 means 350 Ω).
+- **Lifted, then dial 4:** the reading flickers to OL **4 times** as the dial runs back.
+
+If it stays OL with the handset lifted, the plug or the socket isn't making contact.
+
+<BoardLayout step={3} focus={2} rows={[26, 40]} meter={{ red: '@tae1', black: '@tae2', dial: 'Ω 2k', reading: '0.35', note: 'handset lifted' }} caption="The phone on its own, before the two jumpers go on: probes on socket terminals 1 and 2, handset lifted, a few hundred ohms." />
+
+Then two jumpers from the AG1171 to the socket's screw terminals:
+
+- **f31 → terminal 1.** Row 31 is **pin 2, TIP**.
+- **f30 → terminal 2.** Row 30 is **pin 1, RING**.
+
+Loosen each screw, push the jumper's pin under it, tighten well and give it a gentle tug. Leave terminals 3–6 empty, and the socket's other openings too: on a TAE socket, a plug in an opening further up the chain cuts the phone off.
+
+<BoardLayout step={3} focus={2} rows={[26, 40]} caption="Close-up: pin 2 (TIP) to terminal 1, pin 1 (RING) to terminal 2." />
 
 :::tip[If the jumper won't stay under the screw]
 TAE terminals are made to clamp bare wire. A male jumper's pin is short, so tighten it well and give it a gentle tug. If it slips out, use a pre-cut solid-core breadboard wire instead: they come already stripped.
 :::
 
+## Check it
+
+### 1. The wires reach the right pins (power off)
+
+Dial on **Ω 200**. A spare jumper in **a8** (the #17 row) and one in **g34** (pin 5's row): about **0**. Do the same for **b9 → g33** and **a10 → g32**: each about **0**. OL means that jumper missed its row.
+
+<BoardLayout step={3} rows={[6, 36]} meter={{ red: 'a8', black: 'g34', spare: ['a8', 'g34'], dial: 'Ω 200', reading: '0.3' }} caption="GPIO17's row to SHK's row, power off: about 0. Then the same for rows 9 → 33 and 10 → 32." />
+
 <div class="check">
 
-**Check, on the Pi:**
+### 2. The phone talks to the Pi
+
+Plug in the Pi's power and log in to it from your laptop ([step 2](../pi-setup/)):
 
 ```sh
-python3 scripts/linetest.py hook    # lift → "lifted", replace → "on hook"
-python3 scripts/linetest.py ring    # the real bell rings 3 times; lift the handset to stop it
-python3 scripts/linetest.py dial    # lift, dial 4 → "digit 4"
+ssh pi@homephone-1.local
+cd ~/homephone
 ```
+
+Then run the three tests. Each one prints what it sees; **Ctrl-C** stops it.
+
+```sh
+python3 scripts/linetest.py hook
+```
+
+Lift the handset: it prints **`lifted`**. Put it back: **`on hook`**. Nothing printed means GPIO17 → SHK.
+
+```sh
+python3 scripts/linetest.py ring
+```
+
+With the handset down, the bell rings **3 times** (`ring 1/3` … `done`). Lift the handset during a ring: **`answered: ringing stopped`**. Silent means RM or F/R, or the socket wires.
+
+```sh
+python3 scripts/linetest.py dial
+```
+
+Lift the handset (**`lifted: dial a number`**), dial **4**: **`digit 4`**. Dial **0**: **`digit 0`**. A wrong digit means pulses are being missed or doubled: see [Troubleshooting](../../troubleshooting/).
 
 </div>
 
 :::caution[Ringing voltage]
-While ringing, the phone wires carry about 60 V AC: low current, but it stings. Don't touch the pin 1 and 2 rows or the socket while it rings, and **never connect the line board to a real phone line**.
+While ringing, the phone wires carry about 60 V AC: low current, but it stings. Don't touch the pin 1 and 2 rows, the socket's screws or the probes on them while it rings, and **never connect the line board to a real phone line**.
 :::
-
-Nothing happens? See [Troubleshooting](../../troubleshooting/).
 
 <div class="milestone">
 <Fritz face="happy" size={64} />

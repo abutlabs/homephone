@@ -5,7 +5,8 @@ interface Props { x: number; y: number; dial: string; reading: string }
 const { x, y, dial, reading } = Astro.props;
 const volts = dial.startsWith('V');
 // Pointer as on the PM8xx-style meter in the guide: V⎓ 20 upper left, Ω 200 at the bottom.
-const angle = volts ? -140 : 100;
+const ANGLE: Record<string, number> = { 'V⎓ 20': -145, 'Ω 200': 100, 'Ω 2k': 113, 'Ω 20k': 126, '→|': 82 };
+const angle = ANGLE[dial] ?? (volts ? -145 : 100);
 ---
 <g class="meter" aria-hidden="true">
   <rect x={x} y={y} width="104" height="158" rx="12" class="m-body" />

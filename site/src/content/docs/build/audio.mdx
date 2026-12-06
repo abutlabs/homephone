@@ -30,14 +30,71 @@ Now the voice: the USB sound card becomes the handset's line to the Pi, one plug
 - the 1 µF: `CAP CER … RADIAL`, part 399-C322C105K5R5TA7301CT-ND (printed **105**)
 - the trimmer: `TRIMMER 10K OHM 0.5W PC PIN TOP`
 
-1. **Find the terminals:** each 3.5 mm plug has three screw terminals. With the multimeter's beep mode, find which terminal connects to the plug's **tip** (the very end of the plug) and which to its **sleeve** (the long part nearest the body). The third (ring) stays empty.
-2. **Your voice to the phone (headphone):** screw a male-male jumper into plug 1's **tip** terminal and push its other end into **row 40, left half**. Put the **10 nF** between **row 40** and **row 42**. Jumper **c42 → f42**, the pin 9 (VIN) row, across the channel. Jumper plug 1's **sleeve** terminal to the **left − rail**. Plug it into the sound card's **headphone** jack (green).
-3. **The caller's voice to the Pi (mic):** jumper **g43 (pin 10, VOUT) → e46**, across the channel. Put the **100 nF** between **row 46** and **row 48**. Push the **trimmer** into **rows 48, 49, 50**, middle leg in 49. Jumper **row 50 → left − rail**. Put the **1 µF** between **row 49** and **row 53**. Jumper plug 2's **tip** terminal to **row 53** and its **sleeve** terminal to the **left − rail**. Plug it into the sound card's **mic** jack (pink).
-4. Plug the sound card into one of the Pi's USB ports (on a Pi Zero 2 W, through the OTG cable).
+Unplug the Pi's power before you start. Each instruction has a close-up: the holes to use are ringed and named.
+
+### 1. Find each plug's terminals
+
+Each 3.5 mm plug has **three screw terminals**. Only two are used: the one joined to the plug's **tip** (the very end of the metal) and the one joined to its **sleeve** (the long metal part nearest the plastic). The third (ring) stays empty.
+
+Dial on **Ω 200**. Hold one probe on the plug's **tip** and touch the other to each screw in turn: the one that reads about **0** is the **tip terminal**. Then hold a probe on the **sleeve** and find its screw the same way. Mark both with a pen. Do the same for the second plug.
+
+Screw a jumper into each plug's tip and sleeve terminals: loosen the screw, push the jumper's pin under it, tighten, tug gently.
+
+### 2. Your voice to the phone: plug 1, the headphone
+
+- **Plug 1's tip jumper → a40.**
+- **The 10 nF** (printed **103**) **from b40 to b42**: one leg in each. Either way round. Bend its legs to reach two rows apart.
+- **c42 → f42**, across the channel. Row 42 on the right is **pin 9, VIN**: the AG1171's audio input.
+- **Plug 1's sleeve jumper → the left − rail**, at about row 38.
+- Plug 1 goes into the sound card's **green** (headphone) jack, later, in instruction 4.
+
+<BoardLayout step={4} focus={2} rows={[36, 45]} caption="Close-up: plug 1's tip to a40, the 10 nF from row 40 to row 42, and row 42 across to pin 9 (VIN)." />
+
+### 3. The caller's voice to the Pi: plug 2, the mic
+
+- **g43 → e46**, across the channel. Row 43 on the right is **pin 10, VOUT**: the AG1171's audio output.
+- **The 100 nF** (printed **104**) **from b46 to b48**. Either way round.
+- **The trimmer into d48, d49, d50**: its three legs in a line down column d, the **middle leg in d49**, the adjusting screw on top. Its body covers c and e of those rows: that's expected.
+- **a50 → the left − rail**: grounds the trimmer's bottom leg.
+- **The 1 µF** (printed **105**) **from b49 to b53**: row 49 is the trimmer's middle leg. Either way round.
+- **Plug 2's tip jumper → a53.**
+- **Plug 2's sleeve jumper → the left − rail**, at about row 55.
+
+<BoardLayout step={4} focus={3} rows={[41, 57]} caption="Close-up: pin 10 (VOUT) to row 46, the 100 nF to the trimmer's top leg, its middle leg through the 1 µF to plug 2's tip." />
+
+### 4. Plug in the sound card
+
+Plug 1 into the sound card's **green** jack, plug 2 into the **pink** jack, and the sound card into one of the Pi's USB ports (on a Pi Zero 2 W, through the OTG cable).
+
+## Check it
+
+Power off for checks 1 to 3. A spare jumper in each hole you measure, as before.
+
+### 1. The headphone path reaches VIN
+
+Dial on **Ω 200**. A spare jumper in **a42** and one in **g42** (pin 9's row): about **0**. OL means the c42 → f42 jumper missed a row.
+
+<BoardLayout step={4} rows={[36, 50]} meter={{ red: 'a42', black: 'g42', spare: ['a42', 'g42'], dial: 'Ω 200', reading: '0.3' }} caption="Row 42 left to row 42 right (pin 9, VIN), power off: about 0." />
+
+### 2. The mic path starts at VOUT
+
+A spare jumper in **f43** (pin 10's row) and one in **a46**: about **0**.
+
+<BoardLayout step={4} rows={[36, 50]} meter={{ red: 'f43', black: 'a46', spare: ['f43', 'a46'], dial: 'Ω 200', reading: '0.3' }} caption="Pin 10's row (VOUT) to row 46, power off: about 0." />
+
+### 3. Set the trimmer halfway
+
+Dial on **Ω 20k**. A spare jumper in **a49** (the trimmer's middle leg) and one in the **left − rail** at about row 52. Turn the trimmer's screw with the small screwdriver until it reads about **5** (5 kΩ, halfway). Hold the probes by their plastic: on 20k, your fingers on both change the reading.
+
+This is the starting point for your voice level; step 6's listening test fine-tunes it.
+
+<BoardLayout step={4} rows={[41, 57]} meter={{ red: 'a49', black: 'T-52', spare: ['a49', 'T-52'], dial: 'Ω 20k', reading: '5.00' }} caption="The trimmer's middle leg to ground, power off: turn the screw until about 5 (kΩ)." />
 
 <div class="check">
 
-**Check, on the Pi:**
+### 4. Sound, on the Pi
+
+Power on and log in to the Pi (`ssh pi@homephone-1.local`, then `cd ~/homephone`):
 
 ```sh
 aplay -l                                            # note the USB sound card's number, e.g. card 1

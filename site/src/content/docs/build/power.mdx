@@ -115,6 +115,13 @@ The **black lead goes in COM**, and the **red lead in the jack marked V or Ω**.
 
 The probe tips are too thick for breadboard holes. To measure a rail, push a **spare jumper** into an empty hole of it and touch the probe to the jumper's metal pin.
 
+**Holding things.** 3.3 V and 5 V are safe to touch: your skin won't even feel them, so hold metal pins with your fingers if that's easier. The easy way is to let the spare jumper's **loose end** lie on the table and pinch its metal pin against the probe tip; then nothing needs balancing. A pair of **crocodile-clip test leads** (a few euros) makes it easier still. Two cautions, neither about you:
+
+- **Ω readings:** don't pinch both probes at once on the higher ranges (20k and up). Your body conducts a little and changes the reading. On Ω 200 it doesn't matter.
+- **Power on:** keep the probe tip on one pin. If it slips across two neighbouring pins it can join 5 V to ground, which can reset or damage the Pi.
+
+The one place that does sting is the **phone line while it rings** (about 60 V AC, from step 5 on). Step 5 says when to keep your hands off.
+
 ### 1. Test the meter
 
 Dial on **Ω 200**, touch the two probe tips together: it reads about **0.0–0.5**. If it stays on OL, a lead isn't pushed fully into its jack.

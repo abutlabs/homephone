@@ -47,6 +47,10 @@ export const COBBLER_COVERS = ['c', 'd', 'e', 'f', 'g', 'h', 'i'];
 export const REG_BODY_MM = { along: 3.3, front: 5.5, back: 2.0 } as const;
 export const REG_COVERS = { rows: [25, 29], cols: ['c', 'd', 'e'] } as const;
 
+/** The 3362P trimmer, from Bourns' drawing: body 6.6 × 7.0 mm with the three legs in a line
+ * down its middle, 2.54 mm apart. In d48–d50 it covers c and e of rows 48–50 too. */
+export const TRIM_COVERS = { rows: [48, 50], cols: ['c', 'e'] } as const;
+
 export const ITEMS: Item[] = [
   // Step 1: power (site/src/content/docs/build/power.mdx)
   { kind: 'cobbler', step: 1, n: 0, label: 'T-Cobbler Plus: pins in columns d and h, rows 3–22, connector at the top; ribbon to the Pi', why: 'It brings every Pi pin out to a labelled breadboard row, so wires plug in beside it instead of onto the Pi itself.' },
@@ -81,7 +85,7 @@ export const ITEMS: Item[] = [
   { kind: 'wire', step: 4, n: 2, label: 'Plug 1 sleeve → left − rail', why: 'The plug\'s sleeve is the audio ground; it has to join the board\'s ground for the signal to make sense.', from: '@plug1sl', to: 'T-38', net: 'gnd' },
   { kind: 'plug', step: 4, n: 3, label: 'Plug 2 into the sound card\'s pink mic jack', why: 'The sound card\'s mic input records what you say into the handset, for the Pi to send to the caller.', at: '@plug2', name: 'mic', colour: '#d0679d' },
   { kind: 'wire', step: 4, n: 3, label: 'Pin 10, VOUT (g43) → e46', why: 'VOUT is the AG1171\'s audio out: your voice from the handset\'s microphone.', from: 'g43', to: 'e46', net: 'audio' },
-  { kind: 'cap', step: 4, n: 3, label: '100 nF between c46 and c48', why: 'It passes your voice on to the level knob but blocks the AG1171\'s DC level.', from: 'c46', to: 'c48', value: '100n' },
+  { kind: 'cap', step: 4, n: 3, label: '100 nF between b46 and b48', why: 'It passes your voice on to the level knob but blocks the AG1171\'s DC level.', from: 'b46', to: 'b48', value: '100n' },
   { kind: 'trimmer', step: 4, n: 3, label: 'Trimmer in d48, d49, d50: middle leg in 49', why: 'The line\'s voice is much louder than a mic input expects; the trimmer turns it down so it doesn\'t distort.', holes: ['d48', 'd49', 'd50'] },
   { kind: 'wire', step: 4, n: 3, label: 'a50 → left − rail', why: 'This grounds one end of the trimmer, so turning the knob sets how much of the voice gets through.', from: 'a50', to: 'T-50', net: 'gnd' },
   { kind: 'cap', step: 4, n: 3, label: '1 µF between b49 and b53', why: 'Mic inputs put a small DC bias on their tip; this capacitor keeps that bias off the trimmer while passing your voice.', from: 'b49', to: 'b53', value: '1µ' },

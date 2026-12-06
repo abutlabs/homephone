@@ -26,23 +26,97 @@ The AG1171 is the heart of the line board: it makes the line voltage, the ringin
 - the 470 µF: `CAP ALUM 470UF 20% 16V RADIAL TH`
 - a 100 nF: `CAP CER 0.1UF 50V X7R RADIAL` (printed **104**)
 
-1. Push the AG1171 into **column j**, pin 1 in **row 30**, its pins pointing down and its **label facing the middle of the board**. Its pins come in two groups: **pins 1–7 in rows 30–36**, then a gap of four holes, then **pins 8–14 in rows 41–47**. **Write each pin's row on a strip of masking tape** beside the board; the steps below say "the pin 13 row" and so on.
-2. **f46 (pin 13) → right + rail at row 56**, past the end of the module. **g45 (pin 12) → right − rail at row 55.**
-3. **470 µF** across the right rails at **row 59**: long leg (+) in the **+ rail**, short leg (stripe, −) in the **− rail**. The stripe side must go to −.
-4. **100 nF** across the right rails at **row 61**: one leg in each rail.
-5. Leave **pin 14** (PD, row 47) and pins 6, 7, 8, 11 **empty**.
+Unplug the Pi's power before you start. Each instruction has a close-up: the holes to use are ringed and named.
+
+### 1. The AG1171
+
+The AG1171 is a small board standing on its long edge, with **14 pins in one straight line** underneath: **pins 1–7**, then a **gap**, then **pins 8–14**.
+
+- **Find pin 1.** Hold it so you can read its label: pin 1 is the **left-most** pin. If yours has a pin 1 mark (a dot, a "1", or a square pad), go by that.
+- **Turn it** so the label faces the **middle channel** (to your left), standing upright. Pin 1 is now at the top.
+- **Push it into column j**: **pin 1 in j30**, pins 1–7 in **j30 to j36**, the gap over rows 37–40, pins 8–14 in **j41 to j47**. All 14 pins must be in column j. Press evenly along its length until it stops.
+- **Masking tape:** stick a strip on the board's edge beside rows 30–47 and write each pin number next to its row. The next steps say "the pin 13 row" and so on.
+
+Its body covers columns **h and i** beside its pins, and the right rails, from about row 29 to row 54. That's expected: those holes stay empty. Each pin's row is still reachable in **columns f and g**, because f–j of a row are joined inside the board.
+
+<BoardLayout step={2} focus={1} rows={[27, 50]} caption="Close-up: the AG1171's 14 pins in column j, pin 1 in j30. Its body (grey) covers h, i and the right rails beside it." />
+
+### 2. Power to the AG1171
+
+Two jumpers, from the pin rows out to the right rails below the module:
+
+- **f46 → the right + rail**, at about row 56. Row 46 is **pin 13 (+V)**, its power input.
+- **g45 → the right − rail**, at about row 55. Row 45 is **pin 12 (GND)**, its ground.
+
+On the right side the **+ rail is the inner strip** (red line) and the **− rail is the outer one** (blue line). The rail holes come in groups of five: use the nearest one below the module, past row 54.
+
+<BoardLayout step={2} focus={2} rows={[42, 58]} caption="Close-up: pin 13's row (f46) to the right + rail, pin 12's row (g45) to the right − rail." />
+
+### 3. The 470 µF capacitor
+
+A blue or black can with two legs. One leg is **longer**: that's **+**. A **stripe of − signs** runs down the side of the can over the shorter leg: that's **−**.
+
+- **Long leg (+) into the right + rail** (inner strip, red line) at about **row 59**.
+- **Short leg (−, under the stripe) into the right − rail** (outer strip, blue line), in the same row.
+- **Bend it outwards**, so the can leans over the **edge of the board** instead of covering the holes around it.
+
+**Backwards, it can fail.** Check: stripe towards the outer edge, the − rail.
+
+<BoardLayout step={2} focus={3} rows={[52, 63]} caption="Close-up: the 470 µF across the two right rails. The stripe (light band) is the − leg, in the outer rail." />
+
+### 4. The 100 nF capacitor
+
+A small yellow or orange blob with two legs, printed **104**. It goes either way round.
+
+- **One leg in the right + rail and one in the right − rail**, at about **row 61**.
+
+<BoardLayout step={2} focus={4} rows={[52, 63]} caption="Close-up: the 100 nF across the right rails, just below the 470 µF." />
+
+### 5. Leave these empty
+
+**Pins 6, 7, 8, 11 and 14** stay unconnected: their rows get nothing else.
 
 :::note[Why the capacitors go on the rails]
-The module is 61 mm long and up to 12 mm thick, so its body covers the holes beside its own pins: only columns **f and g** stay free from row 29 to 54. The right rails *are* pin 13 and pin 12 once step 2 is done, so the capacitors sit across the AG1171's supply just the same.
+The module is 61 mm long and up to 12 mm thick, so its body covers the holes beside its own pins: only columns **f and g** stay free from row 29 to 54. The right rails *are* pin 13 and pin 12 once instruction 2 is done, so the capacitors sit across the AG1171's supply just the same.
 :::
 
 :::danger[Never connect pin 14]
 Pin 14 (PD, power down) must stay unconnected. Driving it high can damage the module.
 :::
 
+## Check before you power on
+
+Pi unplugged, dial on **Ω 200**. As in [step 3](../power/#using-the-multimeter): a **spare jumper** in each hole you measure, a probe on each spare jumper's metal pin.
+
+### 1. Pin 12 is grounded
+
+A spare jumper in **f45** (pin 12's row) and one in the **right − rail** at about **row 56**. Reads about **0**: pin 12 reaches ground. OL means the g45 jumper isn't in pin 12's row, or isn't in the − rail.
+
+<BoardLayout step={2} rows={[40, 60]} meter={{ red: 'f45', black: 'B-56', spare: ['f45', 'B-56'], dial: 'Ω 200', reading: '0.3' }} caption="Pin 12 to ground, power off: about 0." />
+
+### 2. Pin 13 reaches the + rail
+
+A spare jumper in **g46** (pin 13's row) and one in the **right + rail** at about **row 57**. Reads about **0**.
+
+<BoardLayout step={2} rows={[40, 60]} meter={{ red: 'g46', black: 'B+57', spare: ['g46', 'B+57'], dial: 'Ω 200', reading: '0.3' }} caption="Pin 13 to the + rail, power off: about 0." />
+
+### 3. No short
+
+One spare jumper in each **right** rail (**+ at row 57, − at row 56**). The number **climbs for a few seconds, then shows OL**: that's the 470 µF filling up from the meter's own battery. If it **stays near 0**, something joins + to −: check the capacitor legs and the two jumpers.
+
+<BoardLayout step={2} rows={[40, 60]} meter={{ red: 'B+57', black: 'B-56', spare: ['B+57', 'B-56'], dial: 'Ω 200', reading: 'OL' }} caption="+ to − on the right rails, power off: climbs, then OL." />
+
 <div class="check">
 
-**Check:** power the Pi. Still 3.2–3.4 V on the rails, and nothing gets warm. Unplug.
+### 4. Power on: 3.3 V at pin 13
+
+Dial on **V⎓ 20**. Plug in the Pi. Red probe on the **g46** spare jumper (pin 13's row), black on the **right − rail**: **3.2–3.4**.
+
+After a minute, touch the AG1171 and the regulator: cool, or barely warm. **Hot means unplug at once**: look for a pin in the wrong row.
+
+Unplug again, and take the spare jumpers out.
+
+<BoardLayout step={2} rows={[40, 60]} meter={{ red: 'g46', black: 'B-56', spare: ['g46', 'B-56'], dial: 'V⎓ 20', reading: '3.30' }} caption="Power on: 3.2 to 3.4 between pin 13's row and the right − rail." />
 
 </div>
 
