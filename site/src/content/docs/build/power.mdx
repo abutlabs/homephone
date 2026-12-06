@@ -158,6 +158,7 @@ Black probe on the **left − rail**, red on the **left + rail**:
 | Reading | Means |
 |---|---|
 | **3.2 to 3.4** | Right. Unplug and go on. |
+| about **4.3 to 4.6** | **The regulator is in backwards.** Unplug at once. The Pi's 5 V is going into its output leg and leaking out of its input leg onto the + rail. Turn it round: printed side facing the left edge, leg 1 in e26. |
 | about **5** | The 5 V wire is in a rail, not j3. |
 | **0** | No 5 V reaching the regulator, or it's in backwards: check j3 → b26, the legs in e26–e28, the printed side facing left, and the ribbon's stripe. |
 | **−3.3** | The probes are swapped. Harmless. |
