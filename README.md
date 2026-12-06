@@ -77,7 +77,21 @@ src/homephone/phone/      The phone program: hook, ringer, audio, WebRTC
 scripts/linetest.py       Line-board tests (hook, ring, dial)
 docs/                     Design, hardware, Polkadot notes
 site/                     The build guide and build log (GitHub Pages)
+operator/                 The operator side quest (submodule, private: abutlabs/homephone-operator)
 ```
+
+### Preview the site locally
+
+Edit the guide and see it at once, without waiting for GitHub Pages. Needs Node 24 (`site/.nvmrc`):
+
+```sh
+cd site
+nvm use            # or any Node 24
+npm install        # first time only
+npm run dev        # http://localhost:4321/homephone/ — reloads as you save
+```
+
+`npm run build` does what GitHub does: it also fails if two parts share a breadboard hole, or a wire lands under the AG1171 or the T-Cobbler. Pushing to `main` publishes the site.
 
 ## Keys and secrets
 

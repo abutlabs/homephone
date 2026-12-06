@@ -19,11 +19,11 @@ Now the voice: the USB sound card becomes the handset's line to the Pi, one plug
 
 </div>
 
-<BoardLayout step={4} caption="After this step. The top half from column 38 to 55 is the audio: headphone path on the left, mic path and trimmer on the right." />
+<BoardLayout step={4} caption="After this step. The left half from row 38 to 55 is the audio: the headphone path at the top, the mic path and trimmer below it." />
 
 1. **Find the terminals:** each 3.5 mm plug has three screw terminals. With the multimeter's beep mode, find which terminal connects to the plug's **tip** (the very end of the plug) and which to its **sleeve** (the long part nearest the body). The third (ring) stays empty.
-2. **Your voice to the phone (headphone):** screw a male-male jumper into plug 1's **tip** terminal and push its other end into **column 40, top half**. Put the **10 nF** between **column 40** and **column 42**. Jumper **c42 → f42**, the pin 9 (VIN) column, across the channel. Jumper plug 1's **sleeve** terminal to the **top − rail**. Plug it into the sound card's **headphone** jack (green).
-3. **The caller's voice to the Pi (mic):** jumper **g43 (pin 10, VOUT) → e46**, across the channel. Put the **100 nF** between **column 46** and **column 48**. Push the **trimmer** into **columns 48, 49, 50**, middle leg in 49. Jumper **column 50 → top − rail**. Put the **1 µF** between **column 49** and **column 53**. Jumper plug 2's **tip** terminal to **column 53** and its **sleeve** terminal to the **top − rail**. Plug it into the sound card's **mic** jack (pink).
+2. **Your voice to the phone (headphone):** screw a male-male jumper into plug 1's **tip** terminal and push its other end into **row 40, left half**. Put the **10 nF** between **row 40** and **row 42**. Jumper **c42 → f42**, the pin 9 (VIN) row, across the channel. Jumper plug 1's **sleeve** terminal to the **left − rail**. Plug it into the sound card's **headphone** jack (green).
+3. **The caller's voice to the Pi (mic):** jumper **g43 (pin 10, VOUT) → e46**, across the channel. Put the **100 nF** between **row 46** and **row 48**. Push the **trimmer** into **rows 48, 49, 50**, middle leg in 49. Jumper **row 50 → left − rail**. Put the **1 µF** between **row 49** and **row 53**. Jumper plug 2's **tip** terminal to **row 53** and its **sleeve** terminal to the **left − rail**. Plug it into the sound card's **mic** jack (pink).
 4. Plug the sound card into one of the Pi's USB ports (on a Pi Zero 2 W, through the OTG cable).
 
 <div class="check">

@@ -39,9 +39,9 @@ Before you connect anything, you can check the phone's hook switch and dial on t
 
 ## Wire it
 
-<BoardLayout step={3} caption="After this step. The new wires cross the channel from the T-Cobbler's labelled columns to the AG1171's control pins." />
+<BoardLayout step={3} caption="After this step. The new wires cross the channel from the T-Cobbler's labelled rows to the AG1171's control pins." />
 
-1. **Jumpers from the T-Cobbler**, into **row f**: the **GPIO17 column → pin 5 (SHK), column 34**; **GPIO27 → pin 4 (RM), column 33**; **GPIO22 → pin 3 (F/R), column 32**.
+1. **Jumpers from the T-Cobbler** (rows printed **#17, #27, #22**) into **column f**: **b8** (GPIO17) **→ f34**, pin 5 (SHK); **a9** (GPIO27) **→ f33**, pin 4 (RM); **b10** (GPIO22) **→ f32**, pin 3 (F/R).
 2. **Phone line:** a jumper from **f31 (pin 2, TIP)** and one from **f30 (pin 1, RING)** to the two line terminals of the phone socket: on a TAE socket, terminals **1 and 2**. Leave terminals 3–6 empty.
 3. Plug the phone into the socket's **F** opening. Keep the other openings empty: on a TAE socket, a plug in a socket further up the chain cuts the phone off.
 
@@ -62,7 +62,7 @@ python3 scripts/linetest.py dial    # lift, dial 4 → "digit 4"
 </div>
 
 :::caution[Ringing voltage]
-While ringing, the phone wires carry about 60 V AC: low current, but it stings. Don't touch the pin 1 and 2 columns or the socket while it rings, and **never connect the line board to a real phone line**.
+While ringing, the phone wires carry about 60 V AC: low current, but it stings. Don't touch the pin 1 and 2 rows or the socket while it rings, and **never connect the line board to a real phone line**.
 :::
 
 Nothing happens? See [Troubleshooting](../../troubleshooting/).

@@ -18,12 +18,12 @@ Add this before regular use. It protects the AG1171 from static and spikes on th
 
 </div>
 
-<BoardLayout step={5} caption="The finished line board. The DF04M's markings here are an example: check which column each sign is in on yours." />
+<BoardLayout step={5} caption="The finished line board. The DF04M's markings here are an example: check which row each sign is in on yours." />
 
-1. Push the **DF04M** across the middle channel at **columns 56 and 58**, like a chip: two legs in row e, two in row f. Its top is printed **~ ~ + −**: note which column each sign is in.
-2. Jumper one **~** column → **g31** (pin 2, TIP), and the other **~** column → **g30** (pin 1, RING). Either way round works.
-3. Jumper the **−** column → the **bottom − rail** (past column 54).
-4. **P6KE82A:** its **striped end** in the **+** column, the plain end in the **bottom − rail**. The stripe matters.
+1. Push the **DF04M** across the middle channel at **rows 56 and 58**, like a chip: two legs in column e, two in column f. Its top is printed **~ ~ + −**: note which row each sign is in.
+2. Jumper one **~** row → **g31** (pin 2, TIP), and the other **~** row → **g30** (pin 1, RING). Either way round works.
+3. Jumper the **−** row → the **right − rail** (past row 54).
+4. **P6KE82A:** its **striped end** in the **+** row, the plain end in the **right − rail**. The stripe matters.
 
 <div class="check">
 
@@ -47,7 +47,7 @@ Add this before regular use. It protects the AG1171 from static and spikes on th
     { text: 'The bridge turns the ringing AC into DC', why: 'the ringing goes to the phone untouched; the bridge only matters above 82 V.' },
   ]},
   { q: 'Which way round does the P6KE82A go?', options: [
-    { text: "Striped end in the bridge's + column, plain end in a − rail", right: true, why: 'the stripe matters: reversed, it conducts all the time.' },
+    { text: "Striped end in the bridge's + row, plain end in a − rail", right: true, why: 'the stripe matters: reversed, it conducts all the time.' },
     { text: 'Either way works', why: "that's true for the DF04M's two ~ legs, not for the clamp." },
     { text: 'Striped end in the − rail', why: 'reversed, it would conduct in normal use instead of only on a surge.' },
   ]},

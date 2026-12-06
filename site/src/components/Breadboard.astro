@@ -1,7 +1,9 @@
 ---
 // Which holes are joined? Tap any hole on this small breadboard to light up everything
-// connected to it: a column's five holes on one side of the channel, or a whole rail.
-const COLS = 24;
+// connected to it: a row's five holes on one side of the channel, or a whole rail.
+// Drawn portrait like the board on the bench (row 1 at the top, a–e left, f–j right): the
+// geometry is laid out landscape and transposed on screen; up() keeps the labels upright.
+const COLS = 12;
 const x = (c: number) => 30 + c * 22;
 const rowsTop = ['a', 'b', 'c', 'd', 'e'];
 const rowsBottom = ['f', 'g', 'h', 'i', 'j'];
@@ -12,33 +14,36 @@ const rails = [
   { id: 'bot-plus', y: 286, sign: '+' }, { id: 'bot-minus', y: 304, sign: '−' },
 ];
 const width = x(COLS) + 10;
+const up = (tx: number, ty: number) => `matrix(0 1 1 0 ${tx - ty} ${ty - tx})`;
 ---
 <div class="widget bb-widget not-content">
-  <svg viewBox={`0 0 ${width} 320`} role="img" aria-label="A small breadboard. Tap a hole to see which holes it connects to.">
+  <svg viewBox={`0 0 320 ${width}`} role="img" aria-label="A small breadboard. Tap a hole to see which holes it connects to.">
+   <g transform="matrix(0 1 1 0 0 0)">
     <rect x="4" y="4" width={width - 8} height="312" rx="10" class="board" />
     <rect x="16" y="166" width={width - 32} height="8" rx="3" class="channel" />
     {rails.map((r) => (
       <g>
         <line x1="20" x2={width - 20} y1={r.y} y2={r.y} class={`rail-line ${r.sign === '+' ? 'plus' : 'minus'}`} />
-        <text x="10" y={r.y + 4} class="sign">{r.sign}</text>
+        <text x="12" y={r.y} transform={up(12, r.y)} class="sign">{r.sign}</text>
         {Array.from({ length: COLS }, (_, c) => <rect x={x(c) - 4} y={r.y - 4} width="8" height="8" rx="1.5" class="hole" data-group={r.id} />)}
       </g>
     ))}
     {Array.from({ length: COLS }, (_, c) => (
       <g>
-        <text x={x(c)} y="62" class="colnum">{c + 1}</text>
+        <text x={x(c) + 3} y="58" transform={up(x(c) + 3, 58)} class="colnum">{c + 1}</text>
         {rowsTop.map((_, r) => <rect x={x(c) - 4} y={yTop(r) - 4} width="8" height="8" rx="1.5" class="hole" data-group={`t${c}`} />)}
         {rowsBottom.map((_, r) => <rect x={x(c) - 4} y={yBottom(r) - 4} width="8" height="8" rx="1.5" class="hole" data-group={`b${c}`} />)}
       </g>
     ))}
-    {rowsTop.map((l, r) => <text x="14" y={yTop(r) + 4} class="rowl">{l}</text>)}
-    {rowsBottom.map((l, r) => <text x="14" y={yBottom(r) + 4} class="rowl">{l}</text>)}
+    {rowsTop.map((l, r) => <text x="14" y={yTop(r)} transform={up(14, yTop(r))} class="rowl">{l}</text>)}
+    {rowsBottom.map((l, r) => <text x="14" y={yBottom(r)} transform={up(14, yBottom(r))} class="rowl">{l}</text>)}
+   </g>
   </svg>
   <p class="readout bb-out">Tap any hole.</p>
 </div>
 
 <style>
-  svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+  svg { width: 100%; height: auto; max-height: 62vh; display: block; touch-action: manipulation; }
   .board { fill: #f3f1ea; stroke: #d6d1c2; }
   .channel { fill: #dcd7c8; }
   .rail-line { stroke-width: 1.5; }
@@ -59,8 +64,8 @@ const width = x(COLS) + 10;
       if (g.includes('minus')) return 'A − rail: joined along its whole length. We use the − rails for ground.';
       const col = Number(g.slice(1)) + 1;
       return g[0] === 't'
-        ? `Column ${col}, rows a–e: these five holes are one connection. Rows f–j of the same column are not: the channel splits them.`
-        : `Column ${col}, rows f–j: these five holes are one connection, separate from a–e above the channel.`;
+        ? `Row ${col}, columns a–e: these five holes are one connection. Columns f–j of the same row are not: the channel splits them.`
+        : `Row ${col}, columns f–j: these five holes are one connection, separate from a–e left of the channel.`;
     };
     for (const h of holes) {
       h.addEventListener('click', () => {

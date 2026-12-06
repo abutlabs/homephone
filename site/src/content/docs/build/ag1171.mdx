@@ -18,16 +18,16 @@ The AG1171 is the heart of the line board: it makes the line voltage, the ringin
 
 </div>
 
-<BoardLayout step={2} caption="After this step: the AG1171's body (grey) covers rows h and i beside its pins, so everything else goes in rows f and g or on the rails past column 54." />
+<BoardLayout step={2} caption="After this step: the AG1171's body (grey) covers columns h and i beside its pins, so everything else goes in columns f and g or on the rails past row 54." />
 
-1. Push the AG1171 into **row j**, pin 1 in **column 30**, its pins pointing down and its **label facing the middle of the board**. Its pins come in two groups: **pins 1–7 in columns 30–36**, then a gap of four holes, then **pins 8–14 in columns 41–47**. **Write each pin's column on a strip of masking tape** below the board; the steps below say "the pin 13 column" and so on.
-2. **f46 (pin 13) → bottom + rail at column 56**, past the end of the module. **g45 (pin 12) → bottom − rail at column 55.**
-3. **470 µF** across the bottom rails at **column 59**: long leg (+) in the **+ rail**, short leg (stripe, −) in the **− rail**. The stripe side must go to −.
-4. **100 nF** across the bottom rails at **column 61**: one leg in each rail.
-5. Leave **pin 14** (PD, column 47) and pins 6, 7, 8, 11 **empty**.
+1. Push the AG1171 into **column j**, pin 1 in **row 30**, its pins pointing down and its **label facing the middle of the board**. Its pins come in two groups: **pins 1–7 in rows 30–36**, then a gap of four holes, then **pins 8–14 in rows 41–47**. **Write each pin's row on a strip of masking tape** beside the board; the steps below say "the pin 13 row" and so on.
+2. **f46 (pin 13) → right + rail at row 56**, past the end of the module. **g45 (pin 12) → right − rail at row 55.**
+3. **470 µF** across the right rails at **row 59**: long leg (+) in the **+ rail**, short leg (stripe, −) in the **− rail**. The stripe side must go to −.
+4. **100 nF** across the right rails at **row 61**: one leg in each rail.
+5. Leave **pin 14** (PD, row 47) and pins 6, 7, 8, 11 **empty**.
 
 :::note[Why the capacitors go on the rails]
-The module is 61 mm long and up to 12 mm thick, so its body covers the holes beside its own pins: only rows **f and g** stay free from column 29 to 54. The bottom rails *are* pin 13 and pin 12 once step 2 is done, so the capacitors sit across the AG1171's supply just the same.
+The module is 61 mm long and up to 12 mm thick, so its body covers the holes beside its own pins: only columns **f and g** stay free from row 29 to 54. The right rails *are* pin 13 and pin 12 once step 2 is done, so the capacitors sit across the AG1171's supply just the same.
 :::
 
 :::danger[Never connect pin 14]
@@ -45,8 +45,8 @@ Pin 14 (PD, power down) must stay unconnected. Driving it high can damage the mo
 <Check questions={[
   { q: 'Which way round does the 470 µF capacitor go?', options: [
     { text: 'Either way: capacitors have no direction', why: "small ceramic ones don't, but an electrolytic does, and it can fail if reversed." },
-    { text: 'Long leg in the pin 13 column, striped short leg in the − rail', right: true, why: 'the stripe marks −, so it goes to ground.' },
-    { text: 'Striped leg in the pin 13 column', why: 'that puts it backwards: + must face the 3.3 V supply.' },
+    { text: 'Long leg in the pin 13 row, striped short leg in the − rail', right: true, why: 'the stripe marks −, so it goes to ground.' },
+    { text: 'Striped leg in the pin 13 row', why: 'that puts it backwards: + must face the 3.3 V supply.' },
   ]},
   { q: 'Why do the 470 µF and the 100 nF both sit on pin 13?', options: [
     { text: 'One is a spare', why: 'both do a job, just at different speeds.' },

@@ -9,7 +9,7 @@ Unplug the Pi's power whenever you add or move parts. Do one step at a time, and
 
 ## The breadboard
 
-The long numbered **columns** (1–63) each connect the 5 holes in their half (rows a–e, or f–j). The **rails** along the top and bottom edges connect along their whole length: we use **+ for 3.3 V** and **− for ground**.
+Stand the board **upright**, row 1 at the top, as in the drawings: the numbered **rows** (1–63) run down the board, and the lettered **columns** run across it, **a–e** on the left of the middle channel and **f–j** on the right. Each row connects the 5 holes on its side of the channel (a–e, or f–j). The **rails** down the left and right edges connect along their whole length: we use **+ for 3.3 V** and **− for ground**. On the left pair the + rail is the outer one; on the right pair it's the inner one: follow the red line.
 
 Tap any hole to see what it's joined to:
 
@@ -17,7 +17,14 @@ Tap any hole to see what it's joined to:
 
 If a rail's red or blue line has a **gap in the middle** of the board, the two halves aren't connected: bridge each gap with a short jumper.
 
-**The Pi connects through the T-Cobbler.** Push the T-Cobbler into the **left end** of the breadboard, straddling the middle channel (it takes about columns 1–22). Connect its ribbon cable to the Pi's 40-pin header with the cable's **coloured stripe at pin 1**, the corner of the header nearest the SD card. Every Pi pin now has a **labelled column** on the breadboard: **5V, GND, GPIO17, GPIO27, GPIO22**. The steps say "the 5V column" and so on.
+**The Pi connects through the T-Cobbler Plus.**
+
+- **Open the Pi's case.** In the official red-and-white case, pop off the white lid to reach the 40-pin header; the ribbon comes out of the top.
+- **Ribbon to the Pi:** the cable's **stripe** (the coloured or lighter wire along one edge) goes to **pin 1**: the end of the header **farthest from the USB ports**, nearest the SD card. The Pi's header has no key, so this is the one to get right.
+- **Ribbon to the T-Cobbler:** its socket has a notch, so the plug only fits one way.
+- **The T-Cobbler into the breadboard:** connector at the **top**, overhanging the top end of the board. Its two rows of pins are six holes apart, so they don't sit either side of the channel like a chip: push them into **columns d and h**, with the pins nearest the connector (printed **3V3** and **5V**) in **row 3**. Its board then covers columns c to i down to row 22: you can still reach **a and b** on the left and **j** on the right.
+
+Every Pi pin now has a **labelled row**, printed on the T-Cobbler (GPIO17 is printed **#17**): the odd pins (3V3, #17, #27, #22, GND…) on the left, the even pins (5V, GND…) on the right. The steps say "the 5V row" and so on, and the drawings show the holes we use.
 
 ## The whole circuit
 
@@ -41,16 +48,16 @@ This is where the next five steps end up. You don't need to understand it all no
 
 ## Wire the power
 
-<BoardLayout step={1} caption="After this step. Numbers match the steps below; the T-Cobbler is drawn with pin 1 at column 3, so follow the labels printed on yours." />
+<BoardLayout step={1} caption="After this step. Numbers match the steps below. The T-Cobbler is drawn with its pins in columns d and h and pin 1 in row 3: if yours sits a row lower, follow the labels printed on it." />
 
-1. **Regulator:** push the TSR 1-2433 into **c26, c27, c28**, printed side facing you (pin 1 = input on the left, pin 2 = ground, pin 3 = 3.3 V out).
-2. **Jumpers:** **a27 → top − rail**; **a28 → top + rail**.
-3. **Link the rails:** top + to bottom +, and top − to bottom −, at the right end.
-4. **From the T-Cobbler:** the **5V column → b26**; a **GND column → top − rail**.
+1. **Regulator:** push the TSR 1-2433 into **c26, c27, c28**: pin 1 (input) in **c26** at the top, pin 2 (ground) in c27, pin 3 (3.3 V out) in **c28**. The pins are numbered left to right as you read the print, so the **printed side faces left**, towards the edge of the board. Backwards, it swaps input and output.
+2. **Jumpers:** **a27 → left − rail**; **a28 → left + rail**.
+3. **Link the rails:** left + to right +, and left − to right −, at the bottom end.
+4. **From the T-Cobbler:** **j3** (the 5V row) **→ b26**, and **a7** (a GND row, on the left) **→ the left − rail**.
 
 <div class="check">
 
-**Check:** power the Pi. The multimeter (DC volts) between **top + and top −** reads **3.2–3.4 V**. Unplug again.
+**Check:** power the Pi. The multimeter (DC volts) between **left + and left −** reads **3.2–3.4 V**. Unplug again.
 
 </div>
 
