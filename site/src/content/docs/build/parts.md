@@ -34,6 +34,8 @@ The phone plugs into a **surface-mount TAE socket with screw terminals**, screwe
 
 Order at **[DigiKey NL](https://www.digikey.nl)** and choose **UPS or FedEx** at checkout so duties are prepaid. Delivery is free from €75 before VAT. You can add the final Pi to the same order (`1, 2648-SC0721-ND`, €15.98, backordered to about March 2027); at checkout, ship in-stock items now and the Pi follows. Paste this into the cart's **Bulk Add** box. Each part arrives in its own bag, labelled with DigiKey's description rather than the part's name: the table below gives both.
 
+**The AG1171 can be backordered.** If it is, DigiKey ships everything else first and sends the AG1171 later in a second package with its own "has shipped" email. To check, look at the order acknowledgement PDF DigiKey emails you: an AG1171 line with **Available 0, Backordered 1** means it isn't in the first box. Steps 1–3 (board, Pi, power) don't need it, so you can build and check those while you wait.
+
 ```
 1, 5061-AG1171-ND
 1, 1951-2742-ND
