@@ -52,14 +52,24 @@ The breadboard has passed every check in steps 3–8:
 | 14-pin single-row pin socket, 2.54 mm | The AG1171 plugs into this and is never soldered |
 | A second set of the small parts | The regulator, capacitors, DF04M, P6KE82A and trimmer from the [parts list](../parts/), so the breadboard stays complete. The AG1171 moves over |
 | 2-pin screw terminals, 5 mm (×3) | Phone line, earpiece and mic wires, so the board lifts out without cutting anything |
-| Solid-core wire, 0.6 mm (22 AWG) | The links between parts on the board |
+| Solid-core hookup wire, 22 AWG (0.6 mm), in a few colours | The short links on the board. One stiff copper core: it bends once, stays put, and pushes straight into a hole. Replaces the breadboard jumpers |
+| Stranded hookup wire, 22–24 AWG | Anything that leaves the board: phone socket and the two audio plugs to the screw terminals. Many fine strands, so it survives being bent when the board lifts out |
 | **Tools** | |
 | Temperature-controlled soldering iron | Set it to about 330 °C for leaded solder or 360 °C for lead-free |
 | Solder wire with flux inside, 0.6–0.8 mm | Leaded (60/40) flows more easily; lead-free is safer. Wash your hands either way |
 | Brass tip cleaner, flux pen, desoldering braid | Keep the tip clean, help a stubborn joint, take solder off |
 | Flush cutters | Trim the legs after soldering |
+| Wire stripper for 22 AWG | Takes 5 mm of insulation off a wire end without nicking the copper |
 | Board holder ("helping hands") and safety glasses | Clipped legs fly |
 | An open window or a small fan | Blow the flux smoke away from your face |
+
+### Why so few wires
+
+The Perma-Proto HAT's holes are joined in short strips, like breadboard rows. Two parts whose legs share a strip are already connected, with no wire at all. Most of the board is wired that way. A wire is only needed where two points can't share a strip, and each one is cut to length: a few centimetres at most, not the breadboard's 15 cm jumpers.
+
+**Colours.** Red for 3.3 V and 5 V, black for ground, any other colour for signals. You'll thank yourself when you check it with the meter.
+
+**Cutting a link.** Measure the hole-to-hole distance on the board, add about 1 cm, cut, and strip 5 mm off each end. Bend the ends down at right angles, push them through, and solder. The wire should lie flat against the board.
 
 The multimeter from stage 1 does all the checks.
 
