@@ -4,11 +4,12 @@ description: Once the breadboard passes every check, solder the same circuit ont
 ---
 import Fritz from '../../../components/Fritz.astro';
 import Check from '../../../components/Check.astro';
+import HatLayout from '../../../components/HatLayout.astro';
 
 The breadboard proved the circuit; this step makes it permanent and small: the same parts, soldered onto a board that plugs straight onto the Pi's 40 pins, so nothing can wiggle loose inside the box. No ribbon and no T-Cobbler: those stay with the breadboard, which you keep as a test bench.
 
 :::note[Plan, not yet built]
-The shopping list is final. The hole-by-hole drawings and meter checks for each step are being added; solder nothing until the breadboard passes every check.
+The shopping list is final, and the hole-by-hole drawings and meter checks for each step are below. **Solder nothing until the breadboard passes every check**: nobody has built this layout yet, so treat it as the plan you test against.
 :::
 
 <div class="new-words">
@@ -126,19 +127,203 @@ The multimeter from stage 1 does all the checks.
 
 ## Build it
 
-The order is the same as on the breadboard, and each part ends with the same check. **Unplug the Pi** before you solder anything.
+The order is the same as on the breadboard, and each step ends with the same kind of check. **Unplug the Pi** before you solder anything, and take the HAT off the Pi to solder it.
+
+### Finding a hole
+
+The board prints names for its rails and for the Pi signals along the top (**#17**, **#27**, **#22** …), but none for the rows or columns. These drawings use ours:
+
+- **Columns 1–23**, left to right, with the Pi's 40 pins at the top.
+- **Rows A–E** in the upper block (A nearest the pins) and **F–J** in the lower block (J along the bottom edge). So **F2** is column 2, the top row of the lower block.
+- Each column's five holes in a block are joined underneath, like one row of a breadboard: **A7 to E7** are one strip, **F7 to J7** another. The gap between E and F joins nothing.
+- **GND 8** means the GND rail's hole in column 8, the second row from the top. The **+5V** and lower **GND** rails run along the bottom edge, columns 3–15 only.
+- Column 16 has no lower holes: that's the slot for a camera cable.
+
+With a fine marker, put a dot between rows E and F at columns 5, 10, 15 and 20. Counting from a dot is much easier than counting from the edge.
+
+<HatLayout step={4} caption="The finished board, every part in place. Tap anything to see what it is and why it's there." />
+
+:::danger[Never touch the +3V rail]
+The top rail, nearest the Pi's pins (**+3V**, its holes drawn reddish), is the **Pi's own** 3.3 V. Our 3.3 V comes from the regulator, and the two must never meet: joined, they fight, and either can damage the other. Nothing on this board goes into the +3V rail. The checks below test for it twice.
+:::
+
+Every link is **solid hookup wire with its insulation on**, stripped only 5 mm at each end. Several links lie across holes that belong to other strips; the insulation is what keeps them apart.
+
+### 0. Practise, then the 40-pin socket
 
 1. **Practise first.** Solder ten joints on a corner of the spare HAT. Heat the pad and the leg together for a second, feed solder into the joint (not onto the iron), take the solder away, then the iron. Shiny volcano: good. Dull ball: heat it again.
-2. **Plan the layout on paper.** Phone line, protection and AG1171 pins 1–2 along **one edge**, away from the Pi's pins. The 470 µF and 100 nF as close to the AG1171's power pins as they'll go. Leave room around the trimmer for the screwdriver.
-3. **Power:** the regulator, 470 µF (stripe to ground) and 100 nF, wired to the header's **5V** and **GND**.
-   **Check:** before plugging in, the multimeter's beep mode between 3.3 V and ground must **not** beep (a short chirp as the 470 µF charges is fine). Then power the Pi: **3.2–3.4 V**, as in [step 3](../power/).
-4. **The AG1171 socket and the Pi wires:** solder the 14-pin socket, then pin 13 to 3.3 V, pin 12 to ground, **SHK → GPIO17, RM → GPIO27, F/R → GPIO22**. Pin 14 stays unconnected. Then push in the AG1171.
-   **Check:** power up. Still 3.2–3.4 V and nothing warm, as in [step 4](../ag1171/).
-5. **The phone line and protection:** the DF04M and P6KE82A (**stripe to the bridge's +**) as in [step 7](../protection/), and a screw terminal for the two wires from the TAE socket.
-   **Check:** `linetest.py hook`, `ring` and `dial`, as in [step 5](../control-and-phone/).
-6. **Audio:** the 10 nF, 100 nF, trimmer and 1 µF as in [step 6](../audio/), with screw terminals for the two plugs. Plug the sound card in through the OTG cable.
-   **Check:** the tone and record tests from step 6. Set the trimmer again.
-7. **Inspect.** Clean off flux with isopropyl alcohol and an old toothbrush. Look at every joint under a bright light. Beep-test each pair of neighbouring header pins you soldered near: nothing should beep that isn't meant to.
+2. **Solder the 2×20 socket** from the kit, as Adafruit's guide shows: the socket goes **underneath**, and you solder its 40 pins on the top. Solder one corner pin, check the socket sits flat and square, then the opposite corner, then the rest.
+
+**Check:** with the meter on **Ω 200**, touch each neighbouring pair of pins you just soldered: **OL** every time. Then push the HAT onto the Pi (unplugged) to check it fits, and take it off again.
+
+### 1. Power
+
+The regulator goes in the lower left, and its 3.3 V runs along row G to where the AG1171's power pin will be. The capacitors go in the upper block.
+
+<HatLayout step={1} caption="After step 1. The yellow dashes show where the AG1171 will stand: only the two flat links go under it." />
+
+1. **The two links under the AG1171's spot, first.** A short link from **+5V 4** to **J4**, and one from **GND 3** (the bottom GND rail) to **J3**. The GND link crosses the +5V rail's hole in column 3: keep its insulation on there. Both lie flat; the AG1171 will stand over them.
+
+<HatLayout step={1} focus={1} caption="Close-up: +5V 4 to J4, and GND 3 to J3. The second crosses the +5V hole in column 3, insulated." />
+
+2. **The regulator:** legs in **F2, F3, F4** (3.3 V out, ground, input), the **printed side toward the Pi's pins**. Its body leans out over the gap between the blocks.
+
+<HatLayout step={1} focus={2} caption="Close-up: the regulator's legs in F2, F3, F4. Printed side up toward the header, as on the breadboard." />
+
+3. **3.3 V along row G:** a link from **G2 to G7**, then **F7 to E7** across the gap.
+
+<HatLayout step={1} focus={3} caption="Close-up: G2 → G7 carries the 3.3 V to column 7, where AG1171 pin 13 will sit; F7 → E7 takes it up to the capacitors." />
+
+4. **Ground for the AG1171:** **F8 to E8** across the gap, and **A8 to GND 8**.
+
+<HatLayout step={1} focus={4} caption="Close-up: column 8 (AG1171 pin 12) joined to the GND rail." />
+
+5. **The 470 µF:** long leg in **C5**, striped leg in **C4**. Its legs are 3.5 mm apart and the holes 2.54 mm, so squeeze them together a little. Then a link from **A5 to B7** (3.3 V to its long leg) and **A4 to GND 4**.
+
+<HatLayout step={1} focus={5} caption="Close-up: the 470 µF in C5 (+) and C4 (stripe). Its round body covers the holes around it, so its links start in row A." />
+
+6. **The 100 nF:** from **A7** to **GND 7**.
+
+<HatLayout step={1} focus={6} caption="Close-up: the 100 nF between A7 (3.3 V) and GND 7." />
+
+**Check, power off.** Meter on **Ω 200**, HAT off the Pi. You touch the probes to the solder joints; no jumpers needed.
+
+<HatLayout step={1} meter={{ red: 'G7', black: 'T-8', dial: 'Ω 200', reading: 'OL' }} caption="3.3 V to ground, power off: climbs for a moment as the 470 µF charges, then OL." />
+
+- **G7 to GND 8: OL.** A number that stays low means 3.3 V is shorted to ground: look for a solder bridge.
+- **F4 to F3: OL**, or a number that keeps climbing. The same for 5 V.
+- **F8 to GND 8: about 0.** Column 8 is grounded.
+
+<HatLayout step={1} meter={{ red: 'G7', black: 'T+5', dial: 'Ω 200', reading: 'OL' }} caption="Our 3.3 V (G7) to the Pi's +3V rail (+3V 5), power off: must be OL." />
+
+- **G7 to the +3V rail (any hole, say column 5): OL.** If it isn't, something touches the Pi's rail. Find it before you power up.
+
+**Check, power on.** Push the HAT onto the Pi and power it. Meter on **V⎓ 20**.
+
+<HatLayout step={1} meter={{ red: 'F4', black: 'F3', dial: 'V⎓ 20', reading: '5.05' }} caption="The regulator's input, power on: 4.9 to 5.2." />
+<HatLayout step={1} meter={{ red: 'G7', black: 'T-8', dial: 'V⎓ 20', reading: '3.30' }} caption="3.3 V at column 7, where AG1171 pin 13 will go, power on: 3.2 to 3.4, as in step 3." />
+
+Unplug the Pi again.
+
+### 2. The AG1171 socket and the Pi wires
+
+<HatLayout step={2} caption="After step 2: the socket, the three Pi wires and the AG1171 in place." />
+
+1. **The socket, in two pieces.** The AG1171's pins come as two groups of seven with a gap. Cut a **7-pin piece from each of the two 14-pin sockets**: cut through the 8th position with the flush cutters (that position is lost; file the cut end smooth). Solder one piece in **J17–J23** and the other in **J6–J12**. Columns 13–16 stay empty.
+
+<HatLayout step={2} focus={1} caption="Close-up: the socket pieces in J17–J23 and J6–J12. The board's copper joins each socket pin to its own column." />
+
+2. **Three links across the gap**, each moving two columns left: **F19 to E17** (SHK, pin 5), **F20 to E18** (RM, pin 4), **F21 to E19** (F/R, pin 3).
+
+<HatLayout step={2} focus={2} caption="Close-up: F19 → E17, F20 → E18, F21 → E19. They lie side by side and don't cross." />
+
+3. **Three wires to the Pi:** **A17 to the hole printed #17**, **A18 to #27**, **A19 to #22**. Run each straight up, then left along the board just under the printed names.
+
+<HatLayout step={2} focus={3} caption="Close-up: A17 → #17 (GPIO17), A18 → #27 (GPIO27), A19 → #22 (GPIO22). The breakout holes are joined to those pins by the board." />
+
+4. **Do the checks below first, then push in the AG1171**: pin 1 in **J23**, the printed label facing the **bottom edge**. Backwards also fits, so check the printed 1 is over J23.
+
+<HatLayout step={2} focus={4} caption="Close-up: the AG1171 standing in its socket. Pin 1 (RING) is on the right, in J23; pin 14 (PD) on the left, in J6, with nothing else in its column." />
+
+**Check, power off, AG1171 not in yet.** Meter on **Ω 200**.
+
+<HatLayout step={2} meter={{ red: 'F19', black: '#17', dial: 'Ω 200', reading: '0.3' }} caption="SHK's column (F19) to the #17 hole, power off: about 0. Then F20 to #27 and F21 to #22." />
+
+- **F19 to #17, F20 to #27, F21 to #22: about 0** each.
+- **F19 to F20, F20 to F21, #27 to #22: OL.** Neighbours mustn't be bridged.
+
+**Check, power on**, with the AG1171 in: **G7 to GND 8 still 3.2–3.4 V**, and nothing gets warm, as in [step 4](../ag1171/).
+
+### 3. The phone line and protection
+
+<HatLayout step={3} caption="After step 3: the screw terminal in the top-right corner, the bridge across the gap, and the protection diode beside it." />
+
+1. **TIP and RING across the gap:** **F22 to E21** (TIP, pin 2) and **F23 to E23** (RING, pin 1).
+
+<HatLayout step={3} focus={1} caption="Close-up: F22 → E21 and F23 → E23. TIP moves one column left, so the two line wires end up 5.08 mm apart." />
+
+2. **The screw terminal:** legs in **A21** (TIP) and **A23** (RING), the wire openings facing the Pi's pins. Later, the stranded wire from the TAE socket's **terminal 1** goes in the TIP side, **terminal 2** in the RING side.
+
+<HatLayout step={3} focus={2} caption="Close-up: the terminal's legs in A21 and A23. Its body covers the holes around them, which stay empty." />
+
+3. **The DF04M** across the gap: **− in E13, + in E15**, the two **~** legs in **F13 and F15**. The **+** is printed on the body; it goes in E15, toward the Pi's pins and on the right.
+
+<HatLayout step={3} focus={3} caption="Close-up: the DF04M across the gap, + and − on top, ~ below. Like a chip across a breadboard's middle channel." />
+
+4. **Protection:** a link from **A13 to GND 13**, then the **P6KE82A** standing up: plain end in **C13**, the striped end's lead bent over and down into **C15**. **Stripe to the bridge's +**, as on the breadboard.
+
+<HatLayout step={3} focus={4} caption="Close-up: the P6KE82A standing in C13, its striped end looped over to C15. Column 15 is the bridge's +, column 13 its − and ground." />
+
+5. **The bridge to the line:** **G22 to G15** (TIP to one ~ leg), and **D23 to G13** (RING to the other): along row D to column 12, then straight down past the bridge's left side and into G13.
+
+<HatLayout step={3} focus={5} caption="Close-up: G22 → G15 along row G, and D23 → G13 round the bridge. Both lie over holes that stay empty." />
+
+**Check, power off.** Lift the AG1171 out of its socket, so the meter only sees what you soldered. Meter on **Ω 200**.
+
+<HatLayout step={3} meter={{ red: 'A21', black: 'F15', dial: 'Ω 200', reading: '0.3' }} caption="The terminal's TIP leg to the bridge's ~ (F15), power off: about 0." />
+
+- **A21 to F22 and A21 to F15: about 0** (TIP reaches pin 2 and the bridge).
+- **A23 to F23 and A23 to F13: about 0** (RING the same).
+- **A21 to A23: OL.** TIP and RING mustn't touch.
+
+<HatLayout step={3} meter={{ red: 'C13', black: 'C15', dial: '→|', reading: '650' }} caption="Diode setting, power off: red on C13 (ground), black on C15 (the bridge's +). About 500 to 800, as in step 7." />
+
+- **Diode setting, red C13, black C15: 500–800.** Swap the probes: **OL**. If it's the other way round, the P6KE82A is in backwards.
+
+**Check, power on.** Push the AG1171 back in (pin 1 in J23), screw the two wires from the TAE socket into the terminal, plug the phone in and power up. Then `linetest.py hook`, `ring` and `dial`, as in [step 5](../control-and-phone/#check-it). They behave exactly as on the breadboard.
+
+### 4. Audio
+
+<HatLayout step={4} caption="After step 4: the audio parts in the middle, and the two audio cables soldered straight in." />
+
+Only the phone line gets a screw terminal: there's no room for two more beside the audio parts, and the audio cables don't need one, because their plugs already pull out of the sound card. Keep the other three terminals as spares.
+
+1. **The 100 nF** across the gap, from **F10** (pin 10, VOUT) to **E10**. Bend its legs so the body sits low.
+
+<HatLayout step={4} focus={1} caption="Close-up: the 100 nF from F10 to E10." />
+
+2. **The trimmer:** legs in **C8, C9, C10**, adjusting screw up. The C8 leg is in the ground strip; the middle leg is the wiper.
+
+<HatLayout step={4} focus={2} caption="Close-up: the trimmer in C8, C9, C10. Its body covers the holes above and below, so those stay empty." />
+
+3. **The 1 µF** from **A9 to A12**, lying flat along row A.
+
+<HatLayout step={4} focus={3} caption="Close-up: the 1 µF from A9 (the wiper's strip) to A12." />
+
+4. **The mic cable:** strip 5 mm off the cable that ends in the **pink** plug. Its centre wire (tip) goes in **B12**, the outer braid or bare wire (sleeve) in **GND 12**. Not sure which is which? Meter on **Ω 200**, one probe on the plug's tip: about 0 on the tip wire.
+
+<HatLayout step={4} focus={4} caption="Close-up: the mic cable's tip in B12 and its sleeve in GND 12." />
+
+5. **The 10 nF** across the gap, from **F11** (pin 9, VIN) to **E11**.
+
+<HatLayout step={4} focus={5} caption="Close-up: the 10 nF from F11 to E11." />
+
+6. **The headphone cable** (the **green** plug): tip in **B11**, sleeve in **GND 11**. Tie the two cables to each other with a cable tie just above the board, so a pull lands on the tie and not on the joints.
+
+<HatLayout step={4} focus={6} caption="Close-up: the headphone cable's tip in B11, its sleeve in GND 11." />
+
+**Check, power off, AG1171 out.** Meter on **Ω 200** unless it says otherwise.
+
+<HatLayout step={4} meter={{ red: 'C8', black: 'T-8', dial: 'Ω 200', reading: '0.3' }} caption="The trimmer's ground leg (C8) to GND 8, power off: about 0." />
+
+- **C8 to GND 8: about 0.**
+- **B12 to GND 12 and B11 to GND 11: OL.** Tip and sleeve mustn't touch.
+- **F10 to E10 and F11 to E11: OL.** The capacitors block DC; a low reading is a solder bridge.
+
+<HatLayout step={4} meter={{ red: 'C9', black: 'C8', dial: 'Ω 20k', reading: '5.00' }} caption="The trimmer's middle leg (C9) to its ground leg (C8), power off: turn the screw until about 5 (kΩ), as in step 6." />
+
+**Check, power on.** AG1171 in, the two plugs in the sound card, the sound card in the Pi. Then the tone and record tests from [step 6](../audio/#check-it), and set the trimmer again by ear.
+
+### 5. Inspect
+
+1. **Clean** off the flux with isopropyl alcohol and an old toothbrush, and let it dry.
+2. **Look at every joint** under the magnifier: shiny and cone-shaped, no blobs joining two pads.
+3. **Beep-test neighbours.** Meter on **Ω 200**, power off. Touch every pair of side-by-side joints that belong to different columns: they must read **OL**. The ones that matter most are the regulator's legs (**F2, F3, F4**), the socket pins (**J6–J12, J17–J23**), **#27 and #22**, and **B11 and B12**.
+
+<HatLayout step={5} side="solder" caption="The solder side, turned over left to right: column 1 is now on the right. Every grey dot is a joint." />
+
+4. **The two checks that protect the Pi,** power off, once more: **F4 to GND 8: OL** (5 V not shorted), and **G7 to +3V 5: OL** (our 3.3 V not on the Pi's rail).
+
 
 <div class="check">
 

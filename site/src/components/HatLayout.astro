@@ -1,0 +1,452 @@
+---
+// The soldered line board (Perma-Proto HAT) after a build step, to scale, drawn from
+// hat-layout.ts: what this step adds is in full colour with its instruction number; earlier
+// steps are faded; later ones aren't drawn yet. Tap any part, wire or number to read what it
+// is and why. The build fails if the layout breaks a rule (two leads in a hole, a lead under a
+// part, anything in the Pi's +3V rail) or if the copper doesn't trace to the breadboard's circuit.
+//
+// Drawn as the board sits on the bench, component side up, the Pi's 40-pin header at the top.
+// `side="solder"` turns it over left to right, to show the joints.
+import Meter from './Meter.astro';
+import { BOARD, BREAKOUT, BREAKOUT_Y, HEADER_Y, MOUNT, NOTCH, RAIL_Y, ROW_Y, SLOT, breakoutX, colX, exists, headerX, pos, type Hole } from './hat-geometry.ts';
+import { AG_ROW, ITEMS, agColumn, bodiesOf, checkNetlist, legsOf, validate, wirePoints, type Body, type Item, type Net } from './hat-layout.ts';
+
+interface MeterProps { red: Hole; black: Hole; dial: string; reading: string; note?: string }
+interface Props {
+  step: number; caption?: string; focus?: number;
+  /** Close-up area in mm, [x0, y0, x1, y1]; by default it fits what `focus` or `meter` touches. */
+  box?: [number, number, number, number];
+  meter?: MeterProps; side?: 'parts' | 'solder';
+  /** Extra holes to ring and name. */
+  mark?: Hole[];
+}
+const { step, caption, focus, meter, side = 'parts', mark = [] } = Astro.props;
+
+validate();
+checkNetlist();
+
+// ---- geometry: mm on the board → px on screen
+const S = 10;
+const mirror = side === 'solder';
+const sx = (x: number) => (mirror ? BOARD.w - x : x) * S;
+const sy = (y: number) => (BOARD.h - y) * S;
+const P = (h: Hole): [number, number] => { const [x, y] = pos(h); return [sx(x), sy(y)]; };
+const rectOf = (b: Body) => b.kind === 'rect'
+  ? { x: Math.min(sx(b.x0), sx(b.x1)), y: sy(b.y1), w: (b.x1 - b.x0) * S, h: (b.y1 - b.y0) * S }
+  : { x: sx(b.cx) - b.r * S, y: sy(b.cy) - b.r * S, w: 2 * b.r * S, h: 2 * b.r * S };
+
+const shown = ITEMS.filter((it) => it.step < step || (it.step === step && (focus === undefined || it.n <= focus)));
+const current = shown.filter((it) => it.step === step);
+const inspect = current.length === 0;
+const NET: Record<Net, string> = {
+  v5: '#e8833a', v33: '#d63a3a', gnd: '#2b2b2b', shk: '#e0b000', rm: '#2f9e44', fr: '#3b6fd6',
+  tip: '#8e44ad', ring: '#b06fd8', audio: '#6c757d', bp: '#c0392b',
+};
+const Z: Record<Item['kind'], number> = { wire: 3, socket: 1, regulator: 2, cap: 2, trimmer: 2, bridge: 2, tvs: 2, terminal: 2, ag1171: 4, cable: 5 };
+const z = (it: Item) => (it.kind === 'wire' && it.under ? 0 : Z[it.kind]);
+const drawn = [...shown].sort((a, b) => z(a) - z(b));
+
+// ---- what this figure is about: the focused instruction's holes, or the probed ones
+const focused = focus === undefined ? [] : current.filter((it) => it.n === focus);
+const targets: Hole[] = meter ? [meter.red, meter.black] : [...new Set([...focused.flatMap((it) =>
+  legsOf(it).map((l) => l.hole).filter((h, k) => it.kind !== 'ag1171' || [0, 6, 7, 13].includes(k))), ...mark])];
+for (const h of targets) if (!exists(h)) throw new Error(`HatLayout: no hole ${h}`);
+
+// Close-up box, in mm.
+let box = Astro.props.box;
+if (!box && (focus !== undefined || meter)) {
+  const pts: [number, number][] = targets.map(pos);
+  for (const it of focused) for (const b of bodiesOf(it)) {
+    if (it.kind === 'ag1171') continue;
+    if (b.kind === 'rect') pts.push([b.x0, b.y0], [b.x1, b.y1]); else pts.push([b.cx - b.r, b.cy - b.r], [b.cx + b.r, b.cy + b.r]);
+  }
+  for (const it of focused) if (it.kind === 'wire') pts.push(...wirePoints(it));
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  let [x0, x1, y0, y1] = [Math.min(...xs) - 5, Math.max(...xs) + 5, Math.min(...ys) - (meter ? 9 : 5), Math.max(...ys) + 5];
+  if (x1 - x0 < 30) { const p = (30 - (x1 - x0)) / 2; x0 -= p; x1 += p; }
+  if (y1 - y0 < 20) { const p = (20 - (y1 - y0)) / 2; y0 -= p; y1 += p; }
+  box = [x0, y0, x1, y1];
+}
+const vbFor = (b: [number, number, number, number] | undefined) => {
+  // Screen box: x across, y down. Whole board plus its labels when no box.
+  let [X0, Y0, X1, Y1] = b ? [Math.min(sx(b[0]), sx(b[2])), sy(b[3]), Math.max(sx(b[0]), sx(b[2])), sy(b[1])] : [-70, -110, BOARD.w * S + 40, BOARD.h * S + 50];
+  if (b) { X0 -= 16; Y0 -= 18; } // room for the column and row names
+  if (meter) X1 += 150;
+  return [X0, Y0, X1, Y1].map(Math.round);
+};
+const [X0, Y0, X1, Y1] = vbFor(box);
+const W0 = vbFor(undefined);
+const zoomBox = `${X0} ${Y0} ${X1 - X0} ${Y1 - Y0}`;
+const wholeBox = `${W0[0]} ${W0[1]} ${W0[2] - W0[0]} ${W0[3] - W0[1]}`;
+const k = Math.max(0.55, Math.min(1.25, (X1 - X0) / 640)); // text scale for this view
+
+// Board outline, with the display notch cut from the left edge (right edge when turned over).
+const nx = (x: number) => sx(x);
+const outline = `M${nx(0)} ${sy(BOARD.h)} H${nx(BOARD.w)} V${sy(0)} H${nx(0)} V${sy(NOTCH.y0)} H${nx(NOTCH.x1)} V${sy(NOTCH.y1)} H${nx(0)} Z`;
+
+const COLS = Array.from({ length: 23 }, (_, c) => c + 1);
+const upper = ['A', 'B', 'C', 'D', 'E'], lower = ['F', 'G', 'H', 'I', 'J'];
+const holes: Hole[] = [
+  ...COLS.flatMap((c) => [...upper, ...lower].map((r) => `${r}${c}`)),
+  ...COLS.flatMap((c) => [`T+${c}`, `T-${c}`]), ...COLS.filter((c) => c >= 3 && c <= 15).flatMap((c) => [`B+${c}`, `B-${c}`]),
+  ...BREAKOUT,
+].filter(exists);
+const used = new Set(shown.flatMap((it) => legsOf(it).map((l) => l.hole)));
+
+// Where each instruction's number goes: beside what it adds.
+const BADGE: Record<string, [number, number]> = {
+  '1.1': [17.5, 10.5], '1.2': [2.2, 25.5], '1.3': [24.5, 15.2], '1.4': [26, 33.5], '1.5': [9.5, 27.5], '1.6': [25.5, 38.8],
+  '2.1': [40, 12.5], '2.2': [52.5, 23], '2.3': [10.5, 45], '2.4': [40, 2.5],
+  '3.1': [60.8, 22.0], '3.2': [55, 30], '3.3': [46, 22.9], '3.4': [43.5, 34], '3.5': [33, 25.5],
+  '4.1': [27.8, 21], '4.2': [22, 29.5], '4.3': [31, 39.4], '4.4': [37.5, 33.2], '4.5': [35.2, 24.5], '4.6': [31.4, 31.4],
+};
+const badgeAt = (it: Item): [number, number] => {
+  const o = BADGE[`${it.step}.${it.n}`];
+  if (o) return [sx(o[0]), sy(o[1])];
+  const ps = legsOf(it).map((l) => P(l.hole));
+  return [Math.max(...ps.map((p) => p[0])) + 12, Math.min(...ps.map((p) => p[1])) - 10];
+};
+const nameOf = (h: Hole) => (h.startsWith('T-') ? `GND ${h.slice(2)}` : h.startsWith('B+') ? `+5V ${h.slice(2)}` : h.startsWith('B-') ? `GND ${h.slice(2)}` : h);
+const wireD = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x)} ${sy(y)}`).join(' ');
+const capLeads = (it: Item & { kind: 'cap' }, b: Body) => {
+  const c: [number, number] = b.kind === 'rect' ? [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2] : [b.cx, b.cy];
+  return [it.from, it.to].map((h) => { const [x, y] = P(h); return `M${x} ${y} L${sx(c[0])} ${sy(c[1])}`; }).join(' ');
+};
+const agPinLabel = (p: number) => ({ 1: 'RING', 2: 'TIP', 3: 'F/R', 4: 'RM', 5: 'SHK', 9: 'VIN', 10: 'VOUT', 12: 'GND', 13: 'VPWR', 14: 'PD' } as Record<number, string>)[p] ?? 'nc';
+---
+<figure class="widget hat not-content">
+  <svg viewBox={zoomBox} data-zoom={zoomBox} data-whole={wholeBox} style={`--k:${k.toFixed(2)}`} role="img"
+       aria-label={`${mirror ? 'Solder side of the' : 'The'} soldered line board after step ${step}`}>
+    <path d={outline} class={`pcb ${mirror ? 'under' : ''}`} />
+    <rect x={Math.min(sx(SLOT.x0), sx(SLOT.x1))} y={sy(SLOT.y1)} width={(SLOT.x1 - SLOT.x0) * S} height={(SLOT.y1 - SLOT.y0) * S} rx="9" class="cut" />
+    {MOUNT.map(([x, y]) => <circle cx={sx(x)} cy={sy(y)} r={13.5} class="cut ring" />)}
+
+    <!-- what the board's own copper joins: each column of five, and the rails -->
+    {COLS.map((c) => <g class="strip">
+      <line x1={sx(colX(c))} x2={sx(colX(c))} y1={sy(ROW_Y.A)} y2={sy(ROW_Y.E)} />
+      {c !== 16 && <line x1={sx(colX(c))} x2={sx(colX(c))} y1={sy(ROW_Y.F)} y2={sy(ROW_Y.J)} />}
+    </g>)}
+    <line x1={sx(colX(1))} x2={sx(colX(23))} y1={sy(RAIL_Y['T+'])} y2={sy(RAIL_Y['T+'])} class="rail plus" />
+    <line x1={sx(colX(1))} x2={sx(colX(23))} y1={sy(RAIL_Y['T-'])} y2={sy(RAIL_Y['T-'])} class="rail minus" />
+    <line x1={sx(colX(3))} x2={sx(colX(15))} y1={sy(RAIL_Y['B+'])} y2={sy(RAIL_Y['B+'])} class="rail plus" />
+    <line x1={sx(colX(3))} x2={sx(colX(15))} y1={sy(RAIL_Y['B-'])} y2={sy(RAIL_Y['B-'])} class="rail minus" />
+    {holes.map((h) => { const [x, y] = P(h); return <circle cx={x} cy={y} r={7.5} class={`pad ${h.startsWith('T+') ? 'forbid' : ''}`} />; })}
+    {holes.map((h) => { const [x, y] = P(h); return <circle cx={x} cy={y} r={3.6} class="hole" />; })}
+
+    <!-- the board's printing -->
+    <text x={sx(2.9)} y={sy(RAIL_Y['T+']) + 3} class={`silk ${mirror ? 'lt' : 'rl'}`}>+3V</text>
+    <text x={sx(2.9)} y={sy(RAIL_Y['T-']) + 3} class={`silk ${mirror ? 'lt' : 'rl'}`}>GND</text>
+    <text x={sx(colX(3) - 2)} y={sy(RAIL_Y['B+']) + 3} class={`silk ${mirror ? 'lt' : 'rl'}`}>+5V</text>
+    <text x={sx(colX(3) - 2)} y={sy(RAIL_Y['B-']) + 3} class={`silk ${mirror ? 'lt' : 'rl'}`}>GND</text>
+    {BREAKOUT.map((n, i) => <text x={sx(breakoutX(i))} y={sy(BREAKOUT_Y + 1.9)} class={`silk bo ${['#17', '#27', '#22'].includes(n) ? 'key' : ''}`}>{n}</text>)}
+    {mirror && <rect x={Math.min(sx(headerX(1)), sx(headerX(40))) - 16} y={sy(HEADER_Y.even) - 16} width={(headerX(40) - headerX(1)) * S + 32} height={(HEADER_Y.even - HEADER_Y.odd) * S + 32} rx="3" class="sock" />}
+    {Array.from({ length: 40 }, (_, i) => i + 1).map((p) => <g><rect x={sx(headerX(p)) - 6.5} y={sy(p % 2 ? HEADER_Y.odd : HEADER_Y.even) - 6.5} width="13" height="13" class="hpad" />
+      {!mirror && <circle cx={sx(headerX(p))} cy={sy(p % 2 ? HEADER_Y.odd : HEADER_Y.even)} r="4.5" class="joint" />}</g>)}
+    {!box && <text x={sx(8)} y={sy(BOARD.h) - 8} class={`note ${mirror ? 'rl' : ''}`}>{mirror ? 'the Pi’s 40 pins: the socket is on this side' : 'the Pi’s 40 pins (the socket is underneath)'}</text>}
+
+    <!-- our names for the holes (the board prints none) -->
+    {!box && <g class="names">
+      {COLS.map((c) => <text x={sx(colX(c))} y={sy(0) + 16}>{c}</text>)}
+      {[...upper, ...lower].map((r) => <text x={sx(mirror ? -2.6 : -1.6)} y={sy(ROW_Y[r]) + 3}>{r}</text>)}
+    </g>}
+
+    {step < 2 && !mirror && (() => { const b = bodiesOf(ITEMS.find((it) => it.kind === 'ag1171')!)[0]; const r = rectOf(b); return <g class="later" aria-hidden="true">
+      <rect x={r.x} y={r.y} width={r.w} height={r.h} rx="6" />{!box && <text x={r.x + r.w / 2} y={r.y + r.h - 12}>the AG1171 stands here in step 2: only the two flat links go under it</text>}</g>; })()}
+
+    {mirror
+      ? shown.map((it) => {
+          const cls = it.step !== step ? (inspect ? 'item' : 'item done') : focus === undefined || it.n === focus ? 'item now' : 'item prev';
+          const legs = it.kind === 'ag1171' || it.kind === 'socket' ? (it.kind === 'socket' ? Array.from({ length: it.cols[1] - it.cols[0] + 1 }, (_, i) => ({ hole: `${AG_ROW}${it.cols[0] + i}`, pin: '' })) : []) : legsOf(it);
+          return <g class={cls} data-label={`${it.step === step && it.n ? it.n + '. ' : ''}${it.label}`} data-why={it.why} data-n={it.step === step ? String(it.n) : ''} tabindex="0">
+            {legs.map((l) => { const [x, y] = P(l.hole); return <circle cx={x} cy={y} r={7} class="joint" />; })}
+          </g>;
+        })
+      : drawn.map((it) => {
+      const cls = it.step !== step ? (inspect ? 'item' : 'item done') : meter ? 'item prev' : focus === undefined || it.n === focus ? 'item now' : 'item prev';
+      const data = { 'data-label': `${it.step === step ? `${it.n ? it.n + '. ' : ''}` : '(earlier step) '}${it.label}`, 'data-why': it.why, 'data-n': it.step === step ? String(it.n) : '' };
+      const [b] = bodiesOf(it);
+      const r = b ? rectOf(b) : undefined;
+      if (it.kind === 'wire') {
+        const d = wireD(wirePoints(it));
+        const [a, e] = [P(it.from), P(it.to)];
+        return <g class={cls} {...data} tabindex="0">
+          <path d={d} class="wire-hit" /><path d={d} class="wire-case" /><path d={d} class="wire" stroke={NET[it.net]} />
+          <circle cx={a[0]} cy={a[1]} r="4.5" class="bare" /><circle cx={e[0]} cy={e[1]} r="4.5" class="bare" />
+        </g>;
+      }
+      if (it.kind === 'socket') return <g class={cls} {...data} tabindex="0">
+        <rect x={r!.x} y={r!.y} width={r!.w} height={r!.h} rx="2" class="sock" />
+        {Array.from({ length: it.cols[1] - it.cols[0] + 1 }, (_, i) => { const [x, y] = P(`${AG_ROW}${it.cols[0] + i}`); return <circle cx={x} cy={y} r="4" class="sock-hole" />; })}
+      </g>;
+      if (it.kind === 'regulator') {
+        const ps = it.holes.map(P);
+        return <g class={cls} {...data} tabindex="0">
+          <rect x={r!.x} y={r!.y} width={r!.w} height={r!.h} rx="4" class="reg" />
+          <rect x={r!.x} y={r!.y} width={r!.w} height="9" rx="3" class="reg-face" />
+          <text x={r!.x + r!.w / 2} y={r!.y + 22} class="ptxt light">TSR 1-2433</text>
+          <text x={r!.x + r!.w / 2} y={r!.y + 34} class="ptxt light small">printed side ↑</text>
+          {ps.map(([x, y]) => <circle cx={x} cy={y} r="5" class="leg" />)}
+        </g>;
+      }
+      if (it.kind === 'cap') {
+        const [a, e] = [P(it.from), P(it.to)];
+        if (it.polar && b.kind === 'circ') {
+          const cx = sx(b.cx), cy = sy(b.cy), R = b.r * S;
+          const ang = Math.atan2(e[1] - cy, e[0] - cx);
+          const arc = (t: number) => [cx + R * Math.cos(ang + t), cy + R * Math.sin(ang + t)];
+          const [p1, p2] = [arc(-0.85), arc(0.85)];
+          return <g class={cls} {...data} tabindex="0">
+            <circle cx={cx} cy={cy} r={R} class="elec" />
+            <path d={`M${p1[0]} ${p1[1]} A${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z`} class="stripe" />
+            <circle cx={cx} cy={cy} r={R * 0.55} class="elec-top" />
+            <text x={cx} y={cy + 4} class="ptxt light">470µF</text>
+            <text x={a[0]} y={a[1] - 9} class="ptxt light">+</text>
+            <circle cx={a[0]} cy={a[1]} r="4" class="leg" /><circle cx={e[0]} cy={e[1]} r="4" class="leg" />
+          </g>;
+        }
+        return <g class={cls} {...data} tabindex="0">
+          <path d={capLeads(it, b)} class="lead" />
+          <rect x={r!.x} y={r!.y} width={r!.w} height={r!.h} rx="10" class={it.value === '1µ' ? 'cer blue' : 'cer'} />
+          <text x={r!.x + r!.w / 2} y={r!.y + r!.h / 2 + 3} class="ptxt tiny dark">{it.value}</text>
+          <circle cx={a[0]} cy={a[1]} r="4" class="leg" /><circle cx={e[0]} cy={e[1]} r="4" class="leg" />
+        </g>;
+      }
+      if (it.kind === 'trimmer') {
+        const m = P(it.holes[1]);
+        return <g class={cls} {...data} tabindex="0">
+          <rect x={r!.x} y={r!.y} width={r!.w} height={r!.h} rx="4" class="trim" />
+          <circle cx={m[0]} cy={m[1] - 13} r="17" class="knob" /><path d={`M${m[0] - 10} ${m[1] - 13} h20`} class="slot" />
+          {it.holes.map((h) => { const [x, y] = P(h); return <circle cx={x} cy={y} r="4" class="leg" />; })}
+        </g>;
+      }
+      if (it.kind === 'bridge') return <g class={cls} {...data} tabindex="0">
+        <rect x={r!.x} y={r!.y} width={r!.w} height={r!.h} rx="3" class="df" />
+        <text x={r!.x + r!.w / 2} y={r!.y + r!.h / 2 + 4} class="ptxt light">DF04M</text>
+        {Object.entries(it.pins).map(([s, h]) => { const [x, y] = P(h); return <g><circle cx={x} cy={y} r="4.5" class="leg" />
+          <text x={x} y={y + (s.startsWith('~') ? -9 : 15)} class="ptxt light">{s.startsWith('~') ? '~' : s === '-' ? '−' : '+'}</text></g>; })}
+      </g>;
+      if (it.kind === 'tvs') {
+        const [px, py] = P(it.plain), [qx, qy] = P(it.stripe);
+        return <g class={cls} {...data} tabindex="0">
+          <path d={`M${px} ${py} C ${px} ${py - 30}, ${qx} ${qy - 30}, ${qx} ${qy}`} class="lead thick" />
+          <circle cx={px} cy={py} r={18} class="tvs" /><circle cx={px} cy={py} r={11} class="tvs-stripe" /><circle cx={px} cy={py} r={4} class="leg" />
+          <circle cx={qx} cy={qy} r="4" class="leg" />
+          <text x={px} y={py + 31} class="ptxt">P6KE82A</text>
+        </g>;
+      }
+      if (it.kind === 'terminal') {
+        const ps = it.pins.map(P);
+        return <g class={cls} {...data} tabindex="0">
+          <rect x={r!.x} y={r!.y} width={r!.w} height={r!.h} rx="3" class="term" />
+          {ps.map(([x, y], i) => <g><rect x={x - 17} y={r!.y - 2} width="34" height="14" rx="2" class="term-mouth" />
+            <circle cx={x} cy={y} r="4.5" class="leg" /><circle cx={x} cy={y + 22} r="12" class="screw" /><path d={`M${x - 8} ${y + 22} h16`} class="slot" />
+            <text x={x} y={r!.y + r!.h - 8} class="ptxt light">{it.names[i]}</text></g>)}
+        </g>;
+      }
+      if (it.kind === 'cable') {
+        const [tx, ty] = P(it.tip), [gx, gy] = P(it.sleeve);
+        const jx = tx + (it.name === 'mic' ? 16 : -16), jy = sy(45.2), top = sy(BOARD.h) - 52;
+        return <g class={cls} {...data} tabindex="0">
+          <path d={`M${tx} ${ty} C ${tx} ${ty - 40}, ${jx} ${jy + 30}, ${jx} ${jy}`} class="cable-wire" stroke={it.colour} />
+          <path d={`M${gx} ${gy} C ${gx} ${gy - 20}, ${jx} ${jy + 18}, ${jx} ${jy}`} class="cable-wire braid" />
+          <path d={`M${jx} ${jy} L${jx} ${top}`} class="cable" />
+          <rect x={jx - 9} y={top - 30} width="18" height="30" rx="3" class="plug" /><rect x={jx - 9} y={top - 30} width="18" height="7" fill={it.colour} />
+          <text x={jx + (it.name === 'mic' ? 14 : -14)} y={top - 12} class={`ptxt off ${it.name === 'mic' ? 'lt' : 'rl'}`}>{it.name === 'mic' ? 'mic: pink jack' : 'headphone: green jack'}</text>
+          <circle cx={tx} cy={ty} r="4.5" class="bare" /><circle cx={gx} cy={gy} r="4.5" class="bare" />
+        </g>;
+      }
+      if (it.kind === 'ag1171') return <g class={cls} {...data} tabindex="0">
+        <rect x={r!.x} y={r!.y} width={r!.w} height={r!.h} rx="6" class="ag" />
+        <text x={r!.x + r!.w * 0.36} y={sy(13.2)} class="ptxt light big">AG1171</text>
+        <text x={r!.x + r!.w * 0.36} y={sy(2.9)} class="ptxt light">label faces this edge ↓</text>
+        {Array.from({ length: 14 }, (_, i) => i + 1).map((p) => { const [x, y] = P(`${AG_ROW}${agColumn(p)}`); return <g>
+          <circle cx={x} cy={y} r="4.5" class="pin" />
+          <text x={x} y={y - 9} class="ptxt light tiny">{p}</text><text x={x} y={y + 18} class="ptxt light tiny">{agPinLabel(p)}</text></g>; })}
+      </g>;
+      return null;
+    })}
+
+    {box && <g class="band" aria-hidden="true">
+      <rect x={X0} y={Y0} width={X1 - X0 - (meter ? 150 : 0)} height="15" /><rect x={X0} y={Y0} width="15" height={Y1 - Y0} />
+      {COLS.filter((c) => sx(colX(c)) > X0 + 14 && sx(colX(c)) < X1 - (meter ? 150 : 0)).map((c) => <text x={sx(colX(c))} y={Y0 + 11}>{c}</text>)}
+      {[...upper, ...lower].filter((r) => sy(ROW_Y[r]) > Y0 + 16 && sy(ROW_Y[r]) < Y1).map((r) => <text x={X0 + 7.5} y={sy(ROW_Y[r]) + 3.5}>{r}</text>)}
+      {(Object.keys(RAIL_Y) as (keyof typeof RAIL_Y)[]).filter((r) => sy(RAIL_Y[r]) > Y0 + 16 && sy(RAIL_Y[r]) < Y1).map((r) => <text x={X0 + 7.5} y={sy(RAIL_Y[r]) + 3.5} class="rail-n">{r.endsWith('+') ? '+' : '−'}</text>)}
+    </g>}
+
+    {targets.map((h) => { const [x, y] = P(h); return <g class="target" aria-hidden="true">
+      <circle cx={x} cy={y} r="10" />{!h.startsWith('#') && <text x={x} y={y - 13} class="t-name">{nameOf(h)}</text>}</g>; })}
+
+    {!meter && !mirror && current.filter((it, i, all) => it.n > 0 && (focus === undefined || it.n === focus) && all.findIndex((o) => o.n === it.n) === i).map((it) => {
+      const [x, y] = badgeAt(it);
+      const same = current.filter((o) => o.n === it.n);
+      const label = same.map((o) => o.label).join('\n');
+      const why = [...new Set(same.map((o) => o.why))].join(' ');
+      return <g class="badge" data-n={String(it.n)} data-label={`${it.n}. ${label}`} data-why={why} tabindex="0" role="button" aria-label={`Step ${it.n}: ${label}. ${why}`}>
+        <circle cx={x} cy={y} r="11" /><text x={x} y={y + 4.5}>{it.n}</text></g>;
+    })}
+
+    {meter && (() => {
+      const red = P(meter.red), black = P(meter.black);
+      const mx = X1 - 128, my = Math.round((Y0 + Y1) / 2 - 79);
+      const com: [number, number] = [mx + 30, my + 142], vo: [number, number] = [mx + 74, my + 142];
+      const tipOf = (p: [number, number], dx: number): [number, number] => [p[0] + dx, p[1] + 34];
+      const lead = (from: [number, number], to: [number, number]) =>
+        `M${from[0]} ${from[1]} C ${from[0]} ${from[1] + 50}, ${to[0] + 40} ${to[1] + 60}, ${to[0]} ${to[1]}`;
+      const rb = tipOf(black, 14), rr = tipOf(red, 22);
+      return <g aria-hidden="true">
+        <Meter x={mx} y={my} dial={meter.dial} reading={meter.reading} />
+        <path d={lead(com, rb)} class="m-lead black" /><path d={lead(vo, rr)} class="m-lead red" />
+        {[[black, rb, 'black'], [red, rr, 'red']].map(([p, t, c]) => { const [px, py] = p as [number, number], [tx, ty] = t as [number, number]; return <g>
+          <line x1={tx} y1={ty} x2={px + 3} y2={py + 7} class={`m-probe ${c}`} /><line x1={px + 3} y1={py + 7} x2={px} y2={py} class="m-pin" /></g>; })}
+        {meter.note && <text x={(red[0] + black[0]) / 2} y={Math.min(red[1], black[1]) - 20} class="m-label">{meter.note}</text>}
+      </g>;
+    })()}
+    {mirror && <text x={sx(BOARD.w / 2)} y={sy(0) + 34} class="note mid">{box ? 'solder side' : 'Solder side: the board turned over left to right, so column 1 is on the right'}</text>}
+  </svg>
+  <div class="board-bar">
+    <p class="readout board-out" aria-live="polite">Tap a part, a wire or a numbered circle to see what it is.</p>
+    <button type="button" class="ghost zoom">{box ? 'Show the whole board' : 'Zoom back'}</button>
+  </div>
+  <div class="tip" role="tooltip" hidden></div>
+  {caption && <figcaption class="caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  svg { width: 100%; height: auto; max-height: 80vh; display: block; touch-action: manipulation; }
+  .board-bar { display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 0.5rem; }
+  .board-bar .readout { margin: 0; flex: 1; min-width: 14rem; }
+  figure.hat { position: relative; }
+  .pcb { fill: #24313f; stroke: #15202b; stroke-width: 2; }
+  .pcb.under { fill: #2d3b4a; }
+  .cut { fill: var(--sl-color-bg, #fff); stroke: #15202b; stroke-width: 1.5; }
+  .strip line { stroke: #8a7440; stroke-width: 4; opacity: 0.45; }
+  .rail { stroke-width: 4; opacity: 0.8; }
+  .rail.plus { stroke: #d65a4a; } .rail.minus { stroke: #6f8fbf; }
+  .pad { fill: #c8a24a; }
+  .pad.forbid { fill: #b9675b; }
+  .hole { fill: #0f151c; }
+  .hpad { fill: #c8a24a; opacity: 0.8; }
+  .silk { font: calc(7px * var(--k)) var(--sl-font-mono, monospace); fill: #e8edf2; text-anchor: middle; }
+  .silk.rl, .rl { text-anchor: end; }
+  .silk.lt { text-anchor: start; }
+  .lt { text-anchor: start; }
+  .silk.bo { font-size: 6px; }
+  .silk.key { fill: #ffd76a; font-weight: 700; font-size: 7.5px; }
+  .note { font: calc(9px * var(--k)) var(--sl-font-system, sans-serif); fill: #6b7280; }
+  .note.mid { text-anchor: middle; }
+  .names text { font: 9px var(--sl-font-mono, monospace); fill: #6b7280; text-anchor: middle; }
+  .later rect { fill: none; stroke: #ffd76a; stroke-width: 2; stroke-dasharray: 8 6; }
+  .later text { font: 600 calc(9px * var(--k)) var(--sl-font-system, sans-serif); fill: #ffd76a; text-anchor: middle; }
+  .band rect { fill: var(--sl-color-bg, #fff); opacity: 0.92; }
+  .band text { font: 700 9px var(--sl-font-mono, monospace); fill: #4b5563; text-anchor: middle; }
+  .item { cursor: pointer; }
+  .item:focus-visible { outline: none; }
+  .item:focus-visible > *, .item:hover > * { filter: drop-shadow(0 0 3px var(--sl-color-accent)); }
+  .item.lit > * { filter: drop-shadow(0 0 4px var(--sl-color-accent)) drop-shadow(0 0 2px var(--sl-color-accent)); }
+  .done { opacity: 0.35; }
+  .prev { opacity: 0.6; }
+  .wire-case { fill: none; stroke: #e5e7eb; stroke-width: 10.5; stroke-linecap: round; stroke-linejoin: round; }
+  .wire { fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .wire-hit { fill: none; stroke: transparent; stroke-width: 18; }
+  .bare { fill: #d9d9d9; stroke: #777; stroke-width: 1; }
+  .joint { fill: #dcdcdc; stroke: #8a8a8a; stroke-width: 1.5; }
+  .leg, .pin { fill: #d9d9d9; stroke: #777; stroke-width: 1; }
+  .lead { stroke: #b5b5b5; stroke-width: 3; fill: none; }
+  .lead.thick { stroke-width: 4; }
+  .sock { fill: #151515; stroke: #000; }
+  .sock-hole { fill: #c8a24a; }
+  .reg { fill: #1b1b1b; stroke: #000; }
+  .reg-face { fill: #e8e8e8; }
+  .elec { fill: #2c5aa0; stroke: #1b3b6d; stroke-width: 2; }
+  .elec-top { fill: none; stroke: #9fb4d6; stroke-width: 1.5; }
+  .stripe { fill: #cfd8e6; }
+  .cer { fill: #e9a23b; stroke: #a8701d; stroke-width: 1.5; }
+  .cer.blue { fill: #4d8fd1; stroke: #2a5d91; }
+  .trim { fill: #2c5aa0; stroke: #1b3b6d; stroke-width: 1.5; }
+  .knob { fill: #f0f0f0; stroke: #888; }
+  .slot { stroke: #555; stroke-width: 3; }
+  .df { fill: #1b1b1b; stroke: #000; }
+  .tvs { fill: #1d1d1d; stroke: #000; }
+  .tvs-stripe { fill: none; stroke: #cfcfcf; stroke-width: 4; }
+  .term { fill: #2e8b57; stroke: #1d5c39; stroke-width: 1.5; }
+  .term-mouth { fill: #1d3b2a; }
+  .screw { fill: #c9c9c9; stroke: #777; }
+  .ag { fill: color-mix(in srgb, #59616b 72%, transparent); stroke: #222; stroke-width: 1.5; }
+  .cable-wire { fill: none; stroke-width: 4; stroke-linecap: round; }
+  .cable-wire.braid { stroke: #a9a9a9; stroke-dasharray: 3 2; }
+  .cable { stroke: #2b2b2b; stroke-width: 9; stroke-linecap: round; }
+  .plug { fill: #2b2b2b; }
+  .ptxt { font: calc(8px * var(--k)) var(--sl-font-mono, monospace); fill: #e8edf2; text-anchor: middle; }
+  .ptxt.dark, .ptxt.off { fill: #1f2937; }
+  .ptxt.lt { text-anchor: start; } .ptxt.rl { text-anchor: end; }
+  .ptxt.light { fill: #f2f2f2; }
+  .ptxt.big { font-size: 26px; font-weight: 700; }
+  .ptxt.small { font-size: 7px; }
+  .ptxt.tiny { font-size: 7px; }
+  .target circle { fill: none; stroke: #ffd76a; stroke-width: 2.4; stroke-dasharray: 3.2 2; }
+  .t-name { font: 700 calc(9px * var(--k)) var(--sl-font-system, sans-serif); fill: #ffd76a; text-anchor: middle;
+            paint-order: stroke; stroke: #111; stroke-width: 3px; stroke-linejoin: round; }
+  .badge circle { fill: var(--sl-color-accent); stroke: #fff; stroke-width: 2; }
+  .badge text { font: 700 12px var(--sl-font-system, sans-serif); fill: #fff; text-anchor: middle; pointer-events: none; }
+  .badge { cursor: pointer; }
+  .badge:hover circle, .badge:focus-visible circle, .badge.on circle { stroke: var(--sl-color-text); stroke-width: 3; }
+  .badge:focus-visible { outline: none; }
+  .m-lead { fill: none; stroke-width: 3; stroke-linecap: round; opacity: 0.9; }
+  .m-lead.black { stroke: #111; } .m-lead.red { stroke: #d63a3a; }
+  .m-probe { stroke-width: 8; stroke-linecap: round; }
+  .m-probe.black { stroke: #111; } .m-probe.red { stroke: #c62828; }
+  .m-pin { stroke: #e0e0e0; stroke-width: 2.5; stroke-linecap: round; }
+  .m-label { font: 700 11px var(--sl-font-system, sans-serif); fill: #ffd76a; text-anchor: middle; paint-order: stroke; stroke: #111; stroke-width: 3px; }
+  .tip { position: absolute; z-index: 5; max-width: 22rem; padding: 0.45rem 0.65rem; border-radius: 6px;
+         background: var(--sl-color-gray-6, #222); color: var(--sl-color-white, #fff); font-size: 0.85rem; line-height: 1.35;
+         white-space: pre-line; box-shadow: 0 4px 14px rgb(0 0 0 / 0.25); pointer-events: none; }
+  .tip[hidden] { display: none; }
+  .tip b { font-weight: 600; display: block; }
+  .tip .why { display: block; margin-top: 0.3rem; opacity: 0.85; }
+</style>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('figure.hat')) {
+    const out = fig.querySelector<HTMLElement>('.board-out')!;
+    const svg = fig.querySelector<SVGSVGElement>('svg')!;
+    const zoom = fig.querySelector<HTMLButtonElement>('.zoom')!;
+    if (svg.dataset.zoom === svg.dataset.whole) zoom.hidden = true;
+    zoom.addEventListener('click', () => {
+      const whole = svg.getAttribute('viewBox') === svg.dataset.zoom;
+      svg.setAttribute('viewBox', whole ? svg.dataset.whole! : svg.dataset.zoom!);
+      zoom.textContent = whole ? 'Zoom back' : 'Show the whole board';
+    });
+    const tip = fig.querySelector<HTMLElement>('.tip')!;
+    const items = [...fig.querySelectorAll<SVGGElement>('.item')];
+    const badges = [...fig.querySelectorAll<SVGGElement>('.badge')];
+    const place = (el: Element) => {
+      const f = fig.getBoundingClientRect(), r = el.getBoundingClientRect();
+      tip.hidden = false;
+      const left = Math.min(Math.max(r.right - f.left + 8, 0), f.width - tip.offsetWidth - 4);
+      const top = r.top - f.top + r.height / 2 - tip.offsetHeight / 2;
+      tip.style.left = `${Math.max(left, 4)}px`;
+      tip.style.top = `${Math.max(top, 4)}px`;
+    };
+    const light = (n: string) => {
+      for (const i of items) i.classList.toggle('lit', !!n && i.dataset.n === n);
+      for (const b of badges) b.classList.toggle('on', !!n && b.dataset.n === n);
+    };
+    const show = (el: SVGGElement) => {
+      const text = el.dataset.label ?? '', why = el.dataset.why ?? '';
+      out.textContent = why ? `${text.replace(/\n/g, '; ')}. ${why}` : text.replace(/\n/g, '; ');
+      tip.replaceChildren(Object.assign(document.createElement('b'), { textContent: text }));
+      if (why) tip.append(Object.assign(document.createElement('span'), { className: 'why', textContent: why }));
+      light(el.classList.contains('badge') ? el.dataset.n ?? '' : '');
+      place(el);
+    };
+    const hide = () => { tip.hidden = true; light(''); };
+    for (const g of [...items, ...badges]) {
+      g.addEventListener('click', (e) => { e.stopPropagation(); show(g); });
+      g.addEventListener('focus', () => show(g));
+      g.addEventListener('mouseenter', () => show(g));
+      g.addEventListener('mouseleave', hide);
+      g.addEventListener('blur', hide);
+    }
+    svg.addEventListener('click', hide);
+  }
+</script>
