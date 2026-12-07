@@ -219,7 +219,7 @@ const wholeBox = '-120 -166 570 1116';
         <g class={cls} {...data} tabindex="0">
           <rect x={X(29.5)} y="187" width={X(53.5) - X(29.5)} height="70" rx="4" class="ag" />
           <text x={X(48)} y="204" transform={along(X(48), 204)} class="ptxt light big">AG1171</text>
-          <text x={X(48)} y="248" transform={along(X(48), 248)} class="ptxt light">label faces the channel</text>
+          <text x={X(48)} y="248" transform={along(X(48), 248)} class="ptxt light">label faces the right edge</text>
           {Array.from({ length: 14 }, (_, k) => k + 1).map((p) => (
             <g><circle cx={X(agColumn(p))} cy="220" r="2.8" class="pin" /><text {...T(X(agColumn(p)) + 2.5, 233)} class="pinno light">{p}</text></g>
           ))}

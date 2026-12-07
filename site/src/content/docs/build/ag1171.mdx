@@ -32,8 +32,9 @@ Unplug the Pi's power before you start. Each instruction has a close-up: the hol
 
 The AG1171 is a small board standing on its long edge, with **14 pins in one straight line** underneath: **pins 1–7**, then a **gap**, then **pins 8–14**.
 
-- **Find pin 1.** Hold it so you can read its label: pin 1 is the **left-most** pin. If yours has a pin 1 mark (a dot, a "1", or a square pad), go by that.
-- **Turn it** so the label faces the **middle channel** (to your left), standing upright. Pin 1 is now at the top.
+- **Find pin 1.** Hold it pins-down so you can read the **Ag1171** label: pin 1 is the **right-most** pin, with a small **1** printed on the body just above it. That's how Silvertel's datasheet draws it (section 9, Package). If yours is marked differently, go by the mark.
+- **Turn it** so the label faces the **right-hand edge of the board** (towards the right rails), away from the middle channel, standing upright. Pin 1 is now at the top, nearest row 1.
+- **Backwards still fits**, because both groups have 7 pins, so check before you push: the pin under the printed **1** goes in **j30**. Backwards, the 3.3 V would reach pin 2 instead of pin 13.
 - **Push it into column j**: **pin 1 in j30**, pins 1–7 in **j30 to j36**, the gap over rows 37–40, pins 8–14 in **j41 to j47**. All 14 pins must be in column j. Press evenly along its length until it stops.
 - **Masking tape:** stick a strip on the board's edge beside rows 30–47 and write each pin number next to its row. The next steps say "the pin 13 row" and so on.
 
