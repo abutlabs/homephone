@@ -64,6 +64,7 @@ Below, each instruction has a close-up of just the rows it uses. The holes to us
 - **Hold it** with the printed side facing you. The legs are numbered **1, 2, 3 from left to right**: 1 is the input (5 V), 2 is ground, 3 is the 3.3 V output.
 - **Turn it** a quarter turn so the printed side faces the **left edge** of the board. Leg 1 is now at the top.
 - **Push the legs** into **e26** (leg 1), **e27** (leg 2) and **e28** (leg 3): column e, the column right beside the middle channel.
+- **Press it right down** until the body touches the board, then wiggle it gently: it shouldn't move. Its legs are thin and flat, and a loose one reads **0 V** at the check below.
 
 The body is much bigger than the three holes. It sits over **columns c, d and e of rows 25 to 29**, about fifteen holes. That's expected: those holes stay empty. Columns **a and b** of rows 26–28 stay open, and they connect to the regulator's legs, because each row's five holes a–e are joined inside the board.
 
@@ -160,7 +161,7 @@ Black probe on the **left − rail**, red on the **left + rail**:
 | **3.2 to 3.4** | Right. Unplug and go on. |
 | about **4.3 to 4.6** | **The regulator is in backwards.** Unplug at once. The Pi's 5 V is going into its output leg and leaking out of its input leg onto the + rail. Turn it round: printed side facing the left edge, leg 1 in e26. |
 | about **5** | The 5 V wire is in a rail, not j3. |
-| **0** | No 5 V reaching the regulator, or it's in backwards: check j3 → b26, the legs in e26–e28, the printed side facing left, and the ribbon's stripe. |
+| **0** | A loose leg, no 5 V reaching the regulator, or it's in backwards. Measure the spare jumper in **a26** (red) against − (black): about 5.0 means 5 V arrives, so press the regulator down firmly. Otherwise: check j3 → b26, the legs in e26–e28, the printed side facing left, and the ribbon's stripe. |
 | **−3.3** | The probes are swapped. Harmless. |
 
 <BoardLayout step={1} rows={[24, 44]} meter={{ red: 'T+40', black: 'T-40', spare: ['T+40', 'T-40'], dial: 'V⎓ 20', reading: '3.30' }} caption="Power on: dial on V⎓ 20, black probe on the − rail, red on the + rail. 3.2 to 3.4 is right." />
