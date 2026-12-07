@@ -18,8 +18,8 @@
 // - The DF04M straddles the gap at columns 13–15, like a chip across a breadboard's channel,
 //   its + and − toward the header.
 // - Only the phone line has a screw terminal: the line comes from the TAE socket on the box.
-//   The two audio cables end in plugs that pull out of the sound card, so they solder straight
-//   to the board.
+//   The audio wires are the jumper wires already screwed into the two 3.5 mm plugs (step 6);
+//   the plugs pull out of the sound card, so their board ends solder straight in.
 // - Never anything in the +3V rail (row "T+"): that's the Pi's own 3.3 V, not the regulator's.
 
 import { type Hole, colX, exists, pos, strip, ROW_Y, RAIL_Y, NOTCH } from './hat-geometry.ts';
@@ -167,14 +167,14 @@ export const ITEMS: Item[] = [
     label: '1 µF from A9 to A12',
     why: 'Mic inputs put a small DC bias on their tip; this capacitor keeps that bias off the trimmer while passing your voice.' },
   { id: 'mic', kind: 'cable', step: 4, n: 4, tip: 'B12', sleeve: 'T-12', name: 'mic', colour: '#d0679d',
-    label: 'Mic cable: tip wire in B12, sleeve wire in the GND rail (column 12)',
-    why: 'The plug goes in the sound card\'s pink mic jack and records what you say into the handset.' },
+    label: 'Mic plug (plug 2): tip wire in B12, sleeve wire in the GND rail (column 12)',
+    why: 'The two jumper wires from the plug in the sound card\'s pink mic jack; it records what you say into the handset.' },
   { id: 'c10n', kind: 'cap', step: 4, n: 5, from: 'F11', to: 'E11', value: '10n', body: [colX(11), 24.5],
     label: '10 nF across the gap: F11 (pin 9, VIN) to E11',
     why: 'VIN is where the AG1171 takes audio for the earpiece. The capacitor passes the voice but blocks any DC from the sound card.' },
   { id: 'hp', kind: 'cable', step: 4, n: 6, tip: 'B11', sleeve: 'T-11', name: 'headphone', colour: '#3c9a4b',
-    label: 'Headphone cable: tip wire in B11, sleeve wire in the GND rail (column 11)',
-    why: 'The plug goes in the sound card\'s green headphone jack and carries the caller\'s voice to the earpiece.' },
+    label: 'Headphone plug (plug 1): tip wire in B11, sleeve wire in the GND rail (column 11)',
+    why: 'The two jumper wires from the plug in the sound card\'s green headphone jack; they carry the caller\'s voice to the earpiece.' },
 ];
 
 export const STEP_NAMES = ['', 'power', 'the AG1171 socket and the Pi wires', 'the phone line and protection', 'audio', 'inspect'];
