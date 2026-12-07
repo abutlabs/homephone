@@ -5,10 +5,10 @@ description: Once the breadboard passes every check, solder the same circuit ont
 import Fritz from '../../../components/Fritz.astro';
 import Check from '../../../components/Check.astro';
 
-The breadboard proved the circuit; this step makes it permanent and small: the same parts, soldered onto a board that plugs straight onto a Pi Zero 2 W, so nothing can wiggle loose inside the box.
+The breadboard proved the circuit; this step makes it permanent and small: the same parts, soldered onto a board that plugs straight onto the Pi's 40 pins, so nothing can wiggle loose inside the box. No ribbon and no T-Cobbler: those stay with the breadboard, which you keep as a test bench.
 
 :::note[Plan, not yet built]
-We're still proving the breadboard. This page is the plan; the hole-by-hole drawings and photos come once the first soldered board works. The shopping list below gets exact part numbers when we order.
+The shopping list is final. The hole-by-hole drawings and meter checks for each step are being added; solder nothing until the breadboard passes every check.
 :::
 
 <div class="new-words">
@@ -43,25 +43,76 @@ The breadboard has passed every check in steps 3–8:
 
 ## What to get
 
-| | What it's for |
-|---|---|
-| **Board** | |
-| Raspberry Pi Zero 2 W **with header** | The final Pi. The same 40 pins as the Pi 3, so the software doesn't change |
-| USB OTG cable | Plugs the USB sound card into the Zero's micro-USB port |
-| Adafruit Perma-Proto HAT for Pi | The board everything is soldered to. It plugs onto the Zero's header |
-| 14-pin single-row pin socket, 2.54 mm | The AG1171 plugs into this and is never soldered |
-| A second set of the small parts | The regulator, capacitors, DF04M, P6KE82A and trimmer from the [parts list](../parts/), so the breadboard stays complete. The AG1171 moves over |
-| 2-pin screw terminals, 5 mm (×3) | Phone line, earpiece and mic wires, so the board lifts out without cutting anything |
-| Solid-core hookup wire, 22 AWG (0.6 mm), in a few colours | The short links on the board. One stiff copper core: it bends once, stays put, and pushes straight into a hole. Replaces the breadboard jumpers |
-| Stranded hookup wire, 22–24 AWG | Anything that leaves the board: phone socket and the two audio plugs to the screw terminals. Many fine strands, so it survives being bent when the board lifts out |
-| **Tools** | |
-| Temperature-controlled soldering iron | Set it to about 330 °C for leaded solder or 360 °C for lead-free |
-| Solder wire with flux inside, 0.6–0.8 mm | Leaded (60/40) flows more easily; lead-free is safer. Wash your hands either way |
-| Brass tip cleaner, flux pen, desoldering braid | Keep the tip clean, help a stubborn joint, take solder off |
-| Flush cutters | Trim the legs after soldering |
-| Wire stripper for 22 AWG | Takes 5 mm of insulation off a wire end without nicking the copper |
-| Board holder ("helping hands") and safety glasses | Clipped legs fly |
-| An open window or a small fan | Blow the flux smoke away from your face |
+**You already have the Pi.** The Pi Zero 2 W on your first order (`2648-SC0721-ND`) is the version **with the header** soldered on, due around March 2027. The USB OTG cable came in the first box.
+
+**You don't have to wait for it.** The Perma-Proto HAT fits any 40-pin Pi, so you can solder and test the whole board on the **Pi 3** first. When the Zero arrives, the board moves across and nothing else changes.
+
+Order at **[DigiKey NL](https://www.digikey.nl)** with **UPS or FedEx**. This order is well over €75, so delivery is free. Paste this into the cart's **Bulk Add** box:
+
+```
+2, 1528-1369-ND
+1, 5061-AG1171-ND
+1, 1951-2742-ND
+1, P14394-ND
+2, 399-4264-ND
+1, 399-9772-ND
+1, 399-C322C105K5R5TA7301CT-ND
+1, 3362P-103LF-ND
+1, DF04MDI-ND
+1, P6KE82ALFCT-ND
+2, S7012-ND
+4, 277-1247-ND
+1, 1528-1743-ND
+1, 1528-1744-ND
+1, 1568-23913-ND
+1, 473-1111-ND
+1, 60-1-5-ND
+1, CQ4LF-ND
+1, 2260-TLXURON170II-ND
+1, K604-ND
+1, DKS-SLDCLN-ND
+1, 1528-2144-ND
+```
+
+About **€200** before VAT (December 2026 prices), half of it the iron and tools you'll keep using.
+
+| Qty | Part | On the DigiKey bag | What it's for |
+|---|---|---|---|
+| | **The board** | | |
+| 2 | Adafruit Perma-Proto HAT Mini Kit (2310) | `PERMA-PROTO HAT FOR PI MINI KIT` | The board everything is soldered to. It comes with the 2×20 socket that pushes onto the Pi's pins. The second one is for practice and spares (€4.39) |
+| 1 | Silvertel AG1171 | `LOW COST RINGING SLIC WITH DC-DC` | A second one, so the breadboard stays complete as your test bench |
+| 1 each | Regulator, 470 µF, 10 nF, 1 µF, trimmer, DF04M, P6KE82A, and 2 × 100 nF | as on the [parts list](../parts/) | A second set of the small parts, for the same reason |
+| 2 | 14-pin socket, 2.54 mm (Sullins) | `CONN HDR 14POS 0.1 TIN PCB` | The AG1171 plugs into this and is never soldered. The second is spare |
+| 4 | 2-pin screw terminal, **5.08 mm** (Phoenix 1729128) | `TERM BLK 2P SIDE ENT 5.08MM PCB` | Phone line, earpiece and mic wires, so the board lifts out without cutting anything. **5.08 mm**, not 5.00: 5.08 is exactly two hole gaps, so its legs drop straight in |
+| 1 | Solid-core hookup wire, 22 AWG, 6 colours (Adafruit 1311) | `HOOK-UP 22AWG SOLID - 6 X 25FT` | The short links on the board. One stiff copper core: it bends once, stays put, and pushes straight into a hole |
+| 1 | Stranded hookup wire, 22 AWG, 6 colours (Adafruit 3111) | `HOOK-UP 22AWG STRAND - 6 X 25FT` | Anything that leaves the board: the phone socket and the two audio plugs to the screw terminals. It survives being bent |
+| | **Tools** | | |
+| 1 | Pinecil soldering iron | `PINECIL - SMART MINI PORTABLE SO` | Temperature-controlled and USB-C powered. It needs a **USB-C laptop charger of 45 W or more** (a MacBook charger works); the Pi's supply is too weak. Set 330 °C |
+| 1 | Solder, 63/37, 0.8 mm, 18 g | `SOLDER RA 63/37 .032" PKT PACK` | Leaded solder with flux inside: it flows easily. Wash your hands after; wipe the board with isopropyl alcohol when done |
+| 1 | Desoldering braid | `DESOLDER BRAID NO-CLN 0.03" 5'` | Soaks up solder: lay it on a joint, press the iron on top |
+| 1 | Flux pen | `FLUX - NO CLEAN PEN 0.34 OZ` | A dab helps a joint that won't take |
+| 1 | Flush cutters (Xuron 170-II) | `170-II MICRO-SHEAR FLUSH CUTTERS` | Trim legs after soldering |
+| 1 | Wire stripper, 20–30 AWG | `WIRE STRIPPER 20-30 AWG` | Takes 5 mm of insulation off without nicking the copper |
+| 1 | Brass tip cleaner | `SOLDERING IRON TIP CLEANER` | Wipe the tip before every joint |
+| 1 | Helping hands with magnifier | `MAGNIFIER STAND 2.5" 4X` | Holds the board, and the magnifier is for inspecting joints |
+| | **Also** | | |
+| | Safety glasses, an open window or a small fan, a heat-proof mat or an old tile | | Clipped legs fly; flux smoke goes away from your face |
+| | M2.5 nylon standoffs | from the [box step](../box/) | Bolt the board to the Pi |
+
+**The Pinecil has no stand.** Rest it on its side on the tile, tip pointing away from you, or order the **Pinecil kit** instead (`1568-24063-ND`, about €110, back in stock around 22 December), which adds a holder, sponge and spare tip.
+
+### A starter kit for next time
+
+Not needed for Homephone, but cheap, and they mean your next project needs no order:
+
+| Part | DigiKey | About |
+|---|---|---|
+| Resistor kit, 500 pieces, common values | `1568-10969-ND` | €9 |
+| Capacitor kit, ceramic and electrolytic | `1568-13698-ND` | €10 |
+| Pre-cut flat breadboard jumpers, 140 pieces | `438-1049-ND` | €6 |
+| Adafruit Parts Pal (LEDs, buttons, transistors, a little of everything) | `1528-2346-ND` | €18 |
+
+The flat pre-cut jumpers are worth it even now: they lie on the breadboard instead of looping over it.
 
 ### Why so few wires
 
@@ -77,7 +128,7 @@ The multimeter from stage 1 does all the checks.
 
 The order is the same as on the breadboard, and each part ends with the same check. **Unplug the Pi** before you solder anything.
 
-1. **Practise first.** Solder ten joints on a spare corner of perfboard. Heat the pad and the leg together for a second, feed solder into the joint (not onto the iron), take the solder away, then the iron. Shiny volcano: good. Dull ball: heat it again.
+1. **Practise first.** Solder ten joints on a corner of the spare HAT. Heat the pad and the leg together for a second, feed solder into the joint (not onto the iron), take the solder away, then the iron. Shiny volcano: good. Dull ball: heat it again.
 2. **Plan the layout on paper.** Phone line, protection and AG1171 pins 1–2 along **one edge**, away from the Pi's pins. The 470 µF and 100 nF as close to the AG1171's power pins as they'll go. Leave room around the trimmer for the screwdriver.
 3. **Power:** the regulator, 470 µF (stripe to ground) and 100 nF, wired to the header's **5V** and **GND**.
    **Check:** before plugging in, the multimeter's beep mode between 3.3 V and ground must **not** beep (a short chirp as the 470 µF charges is fine). Then power the Pi: **3.2–3.4 V**, as in [step 3](../power/).
