@@ -22,7 +22,7 @@ CMD ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
 # scripts/build-c.sh on the Pi.   docker build --target c-build .
 FROM debian:bookworm-slim AS c-build
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        build-essential cmake git ca-certificates libasound2-dev \
+        build-essential cmake git ca-certificates libasound2-dev python3 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY phone-c ./phone-c
