@@ -10,6 +10,12 @@
  * 5 s (21%), below the datasheet's 33% limit, and drops 50 ms after F/R
  * settles high, as the datasheet asks (10-500 ms).
  *
+ * Guard: whatever the cadence code does, RM is forced low (and stays low
+ * until ringing is stopped and started again) if it has been high for more
+ * than 2 s at a stretch, or for more than 33% of the last 10 s. A 10 s window,
+ * not 6 s: a 6 s window can hold two 1-second rings of the correct cadence
+ * (2.05 s, 34%), while 10 s of it holds at most about 2.1 s (21%).
+ *
  * The platform layer samples the pin and drives the pins; this file decides.
  * Times are milliseconds from any monotonic clock. */
 #ifndef HP_LINE_H
@@ -41,12 +47,22 @@ hp_hook_event hp_hook_feed(hp_hook_dec *d, int level, uint32_t now, int *digit);
 #define HP_RING_ON_MS 1000
 #define HP_RING_OFF_MS 4000
 #define HP_RM_HOLD_MS 50
+#define HP_GUARD_MAX_ON_MS 2000
+#define HP_GUARD_WINDOW_MS 10000
+#define HP_GUARD_BUCKET_MS 100
+#define HP_GUARD_BUCKETS (HP_GUARD_WINDOW_MS / HP_GUARD_BUCKET_MS)
+#define HP_GUARD_MAX_DUTY_MS (HP_GUARD_WINDOW_MS / 3)
 
 typedef struct {
   int ringing;
   uint32_t start;
   uint32_t stopped_at; /* when ringing stopped; RM drops HP_RM_HOLD_MS later */
   int rm, fr;          /* output levels */
+  /* guard */
+  int tripped;
+  uint32_t last, high_since, bucket_t0, sum;
+  uint16_t bucket[HP_GUARD_BUCKETS];
+  int bi, started, high;
 } hp_ring;
 
 void hp_ring_init(hp_ring *r);

@@ -13,7 +13,7 @@ def at(h):
     if h[:2] in ("T+", "T-", "B+", "B-"): return cx(h[:2]), cy(int(h[2:]))
     return cx(h[0]), cy(int(h[1:]))
 ROWS = 36
-W, H = 960, cy(ROWS) + 40
+W, H = 1000, cy(ROWS) + 40
 s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="Inter,system-ui,sans-serif" font-size="12">',
      f'<rect width="{W}" height="{H}" rx="10" fill="#fbfaf7"/>',
      f'<rect x="{cx("T+")-16}" y="{cy(1)-22}" width="{cx("B-")-cx("T+")+32}" height="{cy(ROWS)-cy(1)+36}" rx="8" fill="#f1efe9" stroke="#c9c4b8"/>']
@@ -57,19 +57,25 @@ s.append(f'<path d="M{cx("g")},{cy(33)} C{cx("e")},{cy(33)+30} {cx("T-")+30},{cy
 wire("j1", "B-3", "#1b1b1b"); wire("j2", "h25", "#f46036", 4.5); wire("g25", "b26", "#d7263d")
 s.append(f'<text x="{cx("e")+4}" y="{cy(25)+4}" text-anchor="end" fill="#b71c1c" font-size="11" font-weight="600">5 V row →</text>')
 for c in "fghij": s.append(f'<rect x="{cx(c)-6}" y="{cy(25)-6}" width="12" height="12" rx="2" fill="none" stroke="#d7263d" stroke-width="1.5"/>')
+# supply capacitors: 220 µF at the regulator input (a26 to left − rail), 100 nF at the 5 V row (j25 to right − rail)
+x0, y0 = at("a26"); x1, _ = at("T-26")
+s.append(f'<circle cx="{(x0+x1)/2}" cy="{y0+14}" r="11" fill="#33415c"/><text x="{(x0+x1)/2}" y="{y0+18}" text-anchor="middle" fill="#fff" font-size="9">220µ</text>'
+         f'<line x1="{x0}" y1="{y0}" x2="{(x0+x1)/2+4}" y2="{y0+8}" stroke="#33415c" stroke-width="2"/><line x1="{x1}" y1="{y0}" x2="{(x0+x1)/2-4}" y2="{y0+8}" stroke="#33415c" stroke-width="2"/>')
+x0, y0 = at("j25"); x1, _ = at("B-25")
+s.append(f'<path d="M{x0},{y0} C{x0},{y0-16} {x1},{y0-16} {x1},{y0}" fill="none" stroke="#e2a400" stroke-width="3"/><text x="{(x0+x1)/2}" y="{y0-14}" text-anchor="middle" fill="#8a6500" font-size="9">100n</text>')
 # off-board: audio module and USB-C
 bx = cx("B-") + 90
 mod = [("j7", "SCL", 18), ("j8", "SDA", 17), ("j11", "I²S in", 26), ("j12", "I²S out", 23), ("j13", "LRCK", 21),
-       ("j14", "BCLK", 24), ("j15", "MCLK", 22), ("i25", "5V", 28), ("B+20", "3V3", 12), ("B-21", "GND", 1)]
+       ("j14", "BCLK", 24), ("j15", "MCLK", 22), ("i25", "5V", 28), ("B+20", "3V3", 12), ("T-36", "GND (left − rail, by the plugs)", 1)]
 top = cy(4)
-s.append(f'<rect x="{bx}" y="{top-30}" width="230" height="{len(mod)*P+44}" rx="10" fill="#eceff1" stroke="#90a4ae"/>'
+s.append(f'<rect x="{bx}" y="{top-30}" width="270" height="{len(mod)*P+44}" rx="10" fill="#eceff1" stroke="#90a4ae"/>'
          f'<text x="{bx+14}" y="{top-10}" font-weight="700" fill="#263238">Audio module (M-Bus pin)</text>')
 for i, (h, name, pin) in enumerate(mod):
     y = top + 10 + i * P
     x0, y0 = at(h)
     s.append(f'<path d="M{x0},{y0} C{x0+60},{y0} {bx-60},{y} {bx},{y}" fill="none" stroke="#546e7a" stroke-width="2.2"/>'
              f'<circle cx="{x0}" cy="{y0}" r="3.5" fill="#546e7a"/>'
-             f'<text x="{bx+14}" y="{y+4}" fill="#263238">{name}</text><text x="{bx+210}" y="{y+4}" text-anchor="end" fill="#546e7a" font-weight="600">{pin}</text>')
+             f'<text x="{bx+14}" y="{y+4}" fill="#263238">{name}</text><text x="{bx+210}" y="{y+4}" text-anchor="end" fill="#546e7a" font-weight="600" dx="40">{pin}</text>')
 uy = cy(27)
 s.append(f'<rect x="{bx}" y="{uy-16}" width="230" height="64" rx="10" fill="#fff3e0" stroke="#ef6c00"/>'
          f'<text x="{bx+14}" y="{uy+4}" font-weight="700" fill="#e65100">USB-C breakout ← 5 V charger</text>'

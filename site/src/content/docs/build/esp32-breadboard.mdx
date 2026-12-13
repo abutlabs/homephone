@@ -29,7 +29,8 @@ The line circuit you built doesn't care what drives it: three signal wires, 5 V 
 | **Carries over** | Multimeter, small screwdriver, M-M jumper wires | Stage 1 |
 | **New** | ESP32-S3-DevKitC-1-N32R16V | DigiKey order |
 | **New** | M5Stack Audio Module (ES8388) | DigiKey order |
-| **New** | USB-C breakout (Adafruit 4090, `1528-2873-ND`) and a USB-C phone charger of 2 A or more | DigiKey; the charger you probably own |
+| **New** | USB-C breakout (Adafruit 4090, `1528-2873-ND`) and a **5.1 V** USB-C charger of 2 A or more | DigiKey. The official Raspberry Pi USB-C supply (5.1 V, 3 A) is ideal; plain 5.0 V chargers leave too little margin |
+| **New** | 220 µF 16 V capacitor (`P5139-ND`) and a 100 nF | DigiKey, or your capacitor kit if it has them |
 | **New** | 20 male-female jumper wires (Adafruit 1954, `1528-1964-ND`) | DigiKey |
 | **New** | One 10 kΩ resistor | The resistor kit |
 | **Goes on the shelf** | The Pi, the T-Cobbler and its ribbon, the USB sound card | Keep them: they're how you go back to the Pi |
@@ -75,6 +76,10 @@ These are wires you already have. Move only the end that was in the T-Cobbler's 
 - **j1 → the right − rail**, at about row 3. j1 is the ESP32's **GND**: it now shares ground with the whole board.
 - **The USB-C breakout:** a male-female jumper from its **VBUS** pin to **f25**, and one from its **GND** pin to the right − rail at about row 26. Row 25 (f to j) is now the **5 V row**: the regulator takes its 5 V from g25.
 - **The power link: j2 → h25.** j2 is the ESP32's **5V** pin.
+- **The 220 µF: long leg (+) in a26, striped leg in the left − rail.** a26 is the regulator's input row. It holds the 5 V up during the bursts the AG1171 draws while ringing.
+- **A 100 nF from j25 to the right − rail** (the outer strip: step over the + rail, don't touch it). It soaks up fast noise where the 5 V comes in.
+
+**Why 5.1 V:** the regulator needs at least **4.75 V** at its input. The charger's cable, the thin jumper wires and the breadboard each lose a little while the bell rings, so start from 5.1 V and keep the two breakout wires short.
 
 **Never the laptop's USB and the power link at the same time.** Espressif says to power the board one way at a time. To flash or watch the log, **pull the link first**: the ESP32 then runs from the laptop while the charger still powers the AG1171 and the audio module, so the bell rings with the laptop attached.
 
@@ -97,7 +102,7 @@ Ten male-female jumpers, from the breadboard to the pins on the **back** of the 
 | j15 | 22 | I²S MCLK |
 | i25 | 28 | 5 V |
 | right + rail | 12 | 3.3 V |
-| right − rail | 1 | Ground |
+| left − rail, about row 37 | 1 | Ground, beside the plugs' sleeves |
 
 Then the plugs, out of the sound card and into the module:
 
@@ -105,6 +110,12 @@ Then the plugs, out of the sound card and into the module:
 - **Plug 2** (the mic plug, from the trimmer) into its **3-contact (TRS) jack**, the line input.
 
 The module's jacks are labelled on its case. A 3-contact plug in the 4-contact jack is normal: it's what ordinary headphones do.
+
+**Why the module's ground goes to the left rail:** the module is grounded twice, through its ground wire and through the plugs' sleeves. Landing both on the left − rail, next to each other, keeps that loop small, so it can't pick up hum. If you hear a hum anyway, twist each plug's two wires together and keep them away from the 5 V wires.
+
+### 7. Keep your fingers off the line
+
+The phone line carries about 48 V, and about 60 V AC while it rings. It won't hurt you badly, but it stings. **Unplug the charger and pull the power link before you probe or touch** the AG1171's TIP and RING rows (**30–31**), the bridge and clamp (**rows 56–58**) or the TAE socket's terminals.
 
 ## Check it
 
@@ -118,7 +129,7 @@ Charger unplugged. Dial on **Ω 200**: a spare jumper in **j25** and one in the 
 
 Pull the power link. Plug the charger into the breakout. Dial on **V⎓ 20**, black probe on the right − rail:
 
-- **j25: 4.9 to 5.2.** The 5 V row.
+- **The 220 µF's leg in a26: 5.0 to 5.2.** The regulator's input.
 - **right + rail: 3.2 to 3.4.** The regulator, as in stage 1.
 
 The ESP32's lights stay off: the link is out. Put the link back in, and its red power light comes on.
@@ -145,6 +156,7 @@ Watch the ESP32's log: `python3 -m serial.tools.miniterm <port> 115200`. Within 
 - **Lift the handset:** a dial tone. After 1.5 s the laptop page rings.
 - **Answer on the page:** you hear each other.
 - **Hang up, then call the phone from the page:** the bell rings. Lift the handset mid-ring: it stops at once.
+- **While it rings, measure the regulator's input** (the 220 µF's leg in a26, black probe on the left − rail): **at least 4.85 V**, also during each ring burst. Lower means the supply sags: use a 5.1 V charger, a shorter USB cable or shorter breakout wires. Keep the probe on that leg, well away from rows 30–31.
 
 </div>
 

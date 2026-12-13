@@ -29,14 +29,16 @@ The breadboard works. Now copy it onto a board that can't come loose. The board 
 | **In your order** | Female-female jumper wires | | 10 to the audio module, 2 to the breadboard, 1 as the power link |
 | **In your order** | Solder, flux, flat jumper link kit, cutters | | |
 | **Carries over** | Everything else on the breadboard | | Move it across, one area at a time |
+| **New** | 220 µF 16 V capacitor | `P5139-ND` | Only if you keep the breadboard: otherwise it moves across |
 | **Optional** | A second set of the small line parts and two 3.5 mm plugs | [step 9's list](../solder/#optional-a-second-set-to-keep-the-breadboard) | About €18. Keeps the breadboard working while you solder, so you can compare a point on both |
 
 ## What goes where
 
 **The rule: same hole.** The Perma-Proto board is labelled like your breadboard (columns a–j, numbered rows, two rails each side). Each part goes into the hole it was in on the breadboard. There are two exceptions:
 
-- **The board has 60 rows, not 63.** Rows 1–58 are identical. Put the **470 µF** across the right rails at **row 59**, the **100 nF** at **row 60**, and the two rail links (left + to right +, left − to right −) at any free rail holes at the bottom. Each rail is one strip from end to end, so any of its holes will do.
-- **Wires become soldered links.** Every jumper wire on the breadboard becomes a flat link from the kit, or a piece of solid wire, between the same two holes.
+- **The board has 60 rows, not 63.** Rows 1–58 are identical. Put the **470 µF** across the right rails at **row 59**, the **100 nF** at **row 60**, and the **+** rail link (left + to right +) at any free rail holes at the bottom. Each rail is one strip from end to end, so any of its holes will do. The ground link moves: see below.
+- **Wires become soldered links.** Every jumper wire on the breadboard becomes a flat link from the kit, or a piece of solid wire, between the same two holes. The 5 V and ground wires from the USB-C breakout become short pieces of the thick solid wire (22 AWG), soldered straight to its pads.
+- **One ground point.** Join the left − rail to the right − rail with one link at **row 56** (T−56 to B−56), right beside where the AG1171's ground (pin 12, from g45), the bridge and the clamp land, instead of at the bottom. Then the ringing current, the protection and the audio ground meet in one place: the right − rail between rows 55 and 58. The audio grounds (plug sleeves, trimmer, the module's ground wire) stay together on the left − rail, and the ESP32 and the charger join the right − rail at the top.
 
 The top of the board, rows 1–36, is the same as the breadboard in stage 2:
 
@@ -53,7 +55,8 @@ Solder the lowest parts first, so the board lies flat while you work. **Check ev
 5. **The regulator** in e26–e28, printed side facing left.
 6. **The header pins:** one each in **j7, j8, j11, j12, j13, j14, j15** and **i25**, one in the right **+** rail and one in the right **−** rail (the audio module's ten wires). One in **f25** and one more in the right − rail (the USB-C breakout). One in **j2** and one in **h25** (the power link).
 7. **The wires that leave the board:** the two plugs' wires (plug 1 tip in a40, plug 2 tip in a53, sleeves in the left − rail) and the TAE socket's two wires (f31 and f30). Use stranded wire and slide heat-shrink over each joint at the plug end.
-8. **Plug in** the ESP32 (GND in i1) and the AG1171 (pin 1 in j30, label facing the board's right edge). Join j2 and h25 with a female-female jumper: that's the power link.
+8. **Cover the line.** Stick a strip of electrical tape over the underside of rows **30–31** and **56–58**, and heat-shrink the TAE wires' joints: they carry up to 60 V AC while the phone rings.
+9. **Plug in** the ESP32 (GND in i1) and the AG1171 (pin 1 in j30, label facing the board's right edge). Join j2 and h25 with a female-female jumper: that's the power link.
 
 ## Check it
 
@@ -73,7 +76,11 @@ Link out, charger in: **i25 reads 4.9–5.2 V** and the **right + rail 3.2–3.4
 
 ### 3. The phone
 
-Link in, and the same tests as [stage 2](../esp32-breadboard/#check-it): it joins the household, you get a dial tone, it rings the laptop, the laptop rings it, ring trip works, and you hear each other.
+Link in, and the same tests as [stage 2](../esp32-breadboard/#check-it): it joins the household, you get a dial tone, it rings the laptop, the laptop rings it, ring trip works, and you hear each other. While it rings, the regulator's input (a26) stays at **4.85 V or more**.
+
+Always unplug the charger and pull the link before probing the board.
+
+**Optional extras** for a phone that stays plugged in for years: a 1–10 nF capacitor rated **250 V or more** from TIP and from RING to ground (filters radio noise picked up by the phone cord), and a resettable fuse (PTC) in one line wire. Neither is needed to get it working.
 
 </div>
 

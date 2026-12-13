@@ -4,6 +4,10 @@ Same cadence as the C phone (phone-c/core/hp_line.c) and scripts/linetest.py:
 25 Hz for 1 s, then 4 s quiet. RM is high only while ringing, at most 1 s in 5
 (the datasheet allows a third), and drops 50 ms after F/R returns high.
 Ringing stops at once if the handset is lifted (ring trip).
+
+Guard, as in the C phone: a ring burst is skipped if RM has been high for more
+than a third of the last 10 s, so restarting the ringer in a loop can't drive
+RM past the datasheet's limit.
 """
 
 from __future__ import annotations
@@ -18,6 +22,8 @@ RING_HZ = 25
 RING_ON = 1.0
 RING_OFF = 4.0
 RM_HOLD = 0.05
+GUARD_WINDOW = 10.0
+GUARD_MAX = GUARD_WINDOW / 3
 
 
 class LineRinger(Ringer):
@@ -35,6 +41,12 @@ class LineRinger(Ringer):
         self.ringing = False
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+        self._bursts: list[tuple[float, float]] = []  # (start, end) of RM high
+
+    def _duty(self, now: float) -> float:
+        lo = now - GUARD_WINDOW
+        self._bursts = [(a, b) for a, b in self._bursts if b > lo]
+        return sum(min(b, now) - max(a, lo) for a, b in self._bursts)
 
     def start(self) -> None:
         if self._thread and self._thread.is_alive():
@@ -71,12 +83,15 @@ class LineRinger(Ringer):
         half = 1 / (2 * RING_HZ)
         try:
             while not self._quit():
-                self.rm.on()
-                end = time.monotonic() + RING_ON
-                while time.monotonic() < end and not self._quit():
-                    self.fr.toggle()
-                    time.sleep(half)
-                self._idle()
+                begin = time.monotonic()
+                if self._duty(begin) + RING_ON + RM_HOLD <= GUARD_MAX:
+                    self.rm.on()
+                    end = begin + RING_ON
+                    while time.monotonic() < end and not self._quit():
+                        self.fr.toggle()
+                        time.sleep(half)
+                    self._idle()
+                    self._bursts.append((begin, time.monotonic()))
                 end = time.monotonic() + RING_OFF
                 while time.monotonic() < end and not self._quit():
                     time.sleep(0.01)

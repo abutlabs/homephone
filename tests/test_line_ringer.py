@@ -42,3 +42,20 @@ def test_ring_trip_when_lifted():
     time.sleep(0.15)
     assert not rm.value and fr.value
     r.stop()
+
+
+def test_guard_skips_bursts_when_restarted_in_a_loop(monkeypatch):
+    monkeypatch.setattr(line, "RING_ON", 0.2)
+    monkeypatch.setattr(line, "GUARD_WINDOW", 1.0)
+    monkeypatch.setattr(line, "GUARD_MAX", 1.0 / 3)
+    rm, fr = Pin(False), Pin(True)
+    r = LineRinger(rm=rm, fr=fr)
+    high = 0.0
+    t_end = time.monotonic() + 1.0
+    while time.monotonic() < t_end:  # restart every 50 ms
+        r.start()
+        for _ in range(5):
+            time.sleep(0.01)
+            high += 0.01 if rm.value else 0
+        r.stop()
+    assert high <= 0.45  # a third of 1 s, plus timing slack

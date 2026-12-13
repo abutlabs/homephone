@@ -137,6 +137,41 @@ static void test_ring(void) {
   CHECK(r.fr == 1 && r.rm == 0);
 }
 
+/* The guard: the correct cadence never trips it, however long it rings; a
+ * caller that restarts ringing too often trips it, and RM then stays low. */
+static void test_ring_guard(void) {
+  hp_ring r;
+  hp_ring_init(&r);
+  hp_ring_start(&r, 0);
+  for (uint32_t t = 0; t < 120000; t += 2) hp_ring_step(&r, t);
+  CHECK(!r.tripped);
+
+  /* Restart every 1.5 s (rings 1 s of every 1.5 s, 67%): trips within 10 s. */
+  hp_ring_init(&r);
+  int tripped_at = -1;
+  for (uint32_t t = 0; t < 12000; t += 2) {
+    uint32_t p = t % 1500;
+    if (p == 0) hp_ring_start(&r, t);
+    if (p == 1200) hp_ring_stop(&r, t);
+    hp_ring_step(&r, t);
+    if (r.tripped && tripped_at < 0) tripped_at = (int)t;
+    if (r.tripped) CHECK(r.rm == 0 && r.fr == 1);
+  }
+  CHECK(tripped_at > 0 && tripped_at < 10000);
+
+  /* Stop and restart 20 ms apart, so RM never drops: trips after 2 s high. */
+  hp_ring_init(&r);
+  tripped_at = -1;
+  for (uint32_t t = 0; t < 4000; t += 2) {
+    uint32_t p = t % 1020;
+    if (p == 0) hp_ring_start(&r, t);
+    if (p == 1000) hp_ring_stop(&r, t);
+    hp_ring_step(&r, t);
+    if (r.tripped && tripped_at < 0) tripped_at = (int)t;
+  }
+  CHECK(tripped_at >= 2000 && tripped_at <= 2100);
+}
+
 /* ---- the state machine, with fake ports ---------------------------------- */
 
 static char sent[16][512];
@@ -251,6 +286,7 @@ int main(void) {
   test_ident();
   test_hook();
   test_ring();
+  test_ring_guard();
   test_phone();
   if (failures) {
     fprintf(stderr, "%d check(s) failed\n", failures);
