@@ -32,8 +32,9 @@ export default defineConfig({
           label: 'Build a Homephone',
           items: [
             { label: 'How it works', slug: 'build/how-it-works' },
+            { label: 'The finished phone', slug: 'build/final' },
             {
-              label: 'Stage 1: prove it on a breadboard',
+              label: 'Stage 1: Pi breadboard',
               items: [
                 { label: '1. Parts', slug: 'build/parts' },
                 { label: '2. Set up the Pi', slug: 'build/pi-setup' },
@@ -46,10 +47,23 @@ export default defineConfig({
               ],
             },
             {
-              label: 'Stage 2: solder it on a Pi Zero',
+              label: 'Stage 2: ESP32 breadboard',
               items: [
-                { label: '9. Solder the final board', slug: 'build/solder' },
-                { label: '10. Into the box', slug: 'build/box' },
+                { label: '9. Move to the ESP32', slug: 'build/esp32-breadboard' },
+              ],
+            },
+            {
+              label: 'Stage 3: ESP32 soldered',
+              items: [
+                { label: '10. Solder the ESP32 board', slug: 'build/esp32-solder' },
+                { label: '11. Into the box', slug: 'build/box' },
+              ],
+            },
+            {
+              label: 'Older plan: Pi Zero',
+              collapsed: true,
+              items: [
+                { label: 'Pi Zero board', slug: 'build/solder' },
               ],
             },
           ],

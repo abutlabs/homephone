@@ -1,0 +1,58 @@
+---
+title: The finished phone
+description: What the ESP32 Homephone looks like when it's done, how it's powered and what it lives in, and the three stages that get you there.
+---
+import Fritz from '../../../components/Fritz.astro';
+
+The finished Homephone is an old phone on a low stand, one USB-C charger to the wall, and inside the stand a single soldered board with a small ESP32 computer on it.
+
+<div class="new-words">
+
+**New words**
+
+- **ESP32.** A cheap computer on one chip with Wi-Fi built in, made for gadgets. It runs one program and starts in a second. *Example:* the ESP32-S3-DevKitC-1, the phone's brain in the finished build.
+- **Firmware.** The one program a small chip like the ESP32 runs, copied onto it from a laptop. *Example:* the Homephone C program, built for the ESP32.
+- **Perma-Proto board.** A circuit board with its holes joined exactly like a breadboard's, so a breadboard circuit can be soldered into the same holes. *Example:* the final board.
+
+</div>
+
+## What's in the stand
+
+| Part | Size | What it does |
+|---|---|---|
+| **The soldered board** (Adafruit Perma-Proto, full size) | 157 × 51 mm | The same circuit as your breadboard, soldered: the AG1171 line chip, its 3.3 V regulator, the protection and the audio parts, with the ESP32 plugged into two sockets |
+| **ESP32-S3-DevKitC-1** | 63 × 25 mm | The brain: Wi-Fi, the call, the ring, the dial |
+| **Audio module** (M5Stack, ES8388) | 54 × 54 mm | Turns the call's sound into the analog voice the AG1171 needs, and back. Two short 3.5 mm plugs go into it |
+| **USB-C breakout** | 15 × 15 mm | Where the charger's cable plugs in, on the back of the stand |
+| **TAE socket** | on the back | The phone plugs in here, as it once did at the wall |
+
+Everything fits the stand from [step 11](../box/) (at least 18 × 13 × 4.5 cm inside). If your phone's shell has room, the board can go inside the phone instead and the TAE socket disappears: the phone's own two line wires go straight to the board.
+
+**Power:** a 5.1 V USB-C charger of at least 2 A, such as the official Raspberry Pi USB-C supply. The regulator needs at least 4.75 V while the bell rings, so a plain 5.0 V charger leaves too little margin. The phone draws up to about 0.75 A while the bell rings and much less the rest of the time. A laptop's USB port can't ring the bell.
+
+**It's always on.** It joins your Wi-Fi a few seconds after it's plugged in, and there's nothing to shut down: pull the plug whenever you like.
+
+## How you get there: three stages
+
+Each stage ends with a working phone, and each one reuses the last one's parts.
+
+1. **Stage 1: Pi breadboard (steps 1–8).** The whole circuit on a breadboard, run by a Raspberry Pi 3, with no soldering. You check every part with the multimeter as it goes in, and finish with a real call.
+2. **Stage 2: ESP32 breadboard ([step 9](../esp32-breadboard/)).** The same breadboard with the Pi's T-Cobbler swapped for the ESP32 and the USB sound card swapped for the audio module. Five wire ends move and the rest stays. You flash the C program onto the ESP32 and make the same call.
+3. **Stage 3: ESP32 soldered ([steps 10–11](../esp32-solder/)).** You solder the breadboard, hole for hole, onto a Perma-Proto board with the same layout, then put it in the stand.
+
+**Going back to the Pi is always possible.** Stage 2 only moves five wire ends, so you can put the T-Cobbler back and compare the Pi and the ESP32 on the same phone. On the Pi you can also switch between the Python and C programs with one command (`scripts/homephone-use`).
+
+:::caution[What the ESP32 doesn't do yet]
+The ESP32 phone calls through the **household ringing server** (on your laptop for now), peer to peer with the browser page. **Polkadot App calls** still go through the Pi's Python program: the App's messaging and encryption haven't been ported to the ESP32 yet. Until they are, a small always-on computer (the Pi, or the household server) has to bridge App calls to the ESP32. Echo cancellation isn't done in either program yet.
+:::
+
+<div class="milestone">
+<Fritz face="happy" size={64} />
+
+**Why the ESP32:** a Pi Zero 2 W was sold out until March 2027, and a Pi is more computer than a phone needs. The ESP32 board costs under €20, starts in a second and has no SD card to wear out. The Pi stays on the bench for testing.
+
+</div>
+
+## What you have
+
+A picture of where this goes. Start with [Stage 1: parts](../parts/), or if your breadboard already works on the Pi, go to [Stage 2: the ESP32 breadboard](../esp32-breadboard/).

@@ -46,6 +46,10 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
                    help="switch state that means the handset is lifted")
     p.add_argument("--handset-device", default=env("HOMEPHONE_HANDSET_DEVICE", "USB Audio"))
     p.add_argument("--ringer-device", default=env("HOMEPHONE_RINGER_DEVICE"))
+    p.add_argument("--ringer", choices=["sound", "line"], default=env("HOMEPHONE_RINGER", "sound"),
+                   help="sound: play a bell on a sound card; line: ring the phone's bell through the AG1171")
+    p.add_argument("--rm-pin", type=int, default=int(env("HOMEPHONE_RM_PIN", "27")))
+    p.add_argument("--fr-pin", type=int, default=int(env("HOMEPHONE_FR_PIN", "22")))
     p.add_argument("-v", "--verbose", action="store_true")
     return p.parse_args(argv)
 
@@ -68,8 +72,13 @@ def build_hardware(args: argparse.Namespace):
         from .audio import SoundDeviceHandset
 
         handset = SoundDeviceHandset(args.handset_device)
-    if mocked(args, "ringer") or (mocked(args, "audio") and not args.ringer_device):
+    if mocked(args, "ringer") or (mocked(args, "audio") and not args.ringer_device
+                                  and args.ringer != "line"):
         ringer = MockRinger()
+    elif args.ringer == "line":
+        from .line import LineRinger
+
+        ringer = LineRinger(args.rm_pin, args.fr_pin, off_hook=lambda: hook.off_hook)
     else:
         from .audio import SoundDeviceRinger
 

@@ -63,6 +63,7 @@ class Signaling:
                         "address": self.identity.address,
                         "signature": self.identity.sign_hello(challenge["nonce"]),
                         "mock": self.mock,
+                        "program": "python",
                     }
                     if self.household:
                         hello["household"] = self.household

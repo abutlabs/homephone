@@ -175,3 +175,107 @@ def test_mock_hook_forwarded_to_mock_phone(client, phone_ident):
         assert phones[0]["mock"] is True
         laptop.send_text(json.dumps({"type": "mock_hook", "address": phone_ident.address, "off_hook": True}))
         assert recv_type(phone, "mock_hook")["off_hook"] is True
+
+
+# ---- peer-to-peer calls (the C phone) -----------------------------------------
+
+class Ed25519Phone:
+    """Signs like the C phone: an ed25519 Polkadot account."""
+
+    def __init__(self, name="C phone"):
+        from substrateinterface import Keypair, KeypairType
+
+        self.name = name
+        self.kp = Keypair.create_from_mnemonic(
+            Keypair.generate_mnemonic(), ss58_format=0, crypto_type=KeypairType.ED25519
+        )
+        self.address = self.kp.ss58_address
+
+    def hello(self, ws, **extra):
+        ch = recv(ws)
+        sig = "0x" + self.kp.sign(b"homephone-hello:" + ch["nonce"].encode()).hex()
+        ws.send_text(json.dumps({
+            "type": "hello", "kind": "phone", "name": self.name, "address": self.address,
+            "crypto": "ed25519", "signature": sig, "media": ["p2p"], "program": "c 0.1.0", **extra,
+        }))
+        return recv(ws)
+
+
+def hello_web_p2p(ws, household="laptop"):
+    recv(ws)
+    ws.send_text(json.dumps({"type": "hello", "kind": "web", "key": "test-key", "household": household,
+                             "name": "Laptop", "media": ["livekit", "p2p"]}))
+    return recv(ws)
+
+
+def test_ed25519_phone_signature(client, directory):
+    c_phone = Ed25519Phone()
+    directory.enroll("home", c_phone.address, c_phone.name)
+    with client.websocket_connect("/ws") as ws:
+        assert c_phone.hello(ws)["type"] == "welcome"
+    with client.websocket_connect("/ws") as ws:  # an sr25519 claim for an ed25519 key fails
+        recv(ws)
+        sig = "0x" + c_phone.kp.sign(b"homephone-hello:x").hex()
+        ws.send_text(json.dumps({"type": "hello", "kind": "phone", "address": c_phone.address, "signature": sig}))
+        assert recv(ws)["type"] == "error"
+
+
+def test_laptop_calls_c_phone_peer_to_peer(client, directory):
+    c_phone = Ed25519Phone()
+    directory.enroll("home", c_phone.address, c_phone.name)
+    with client.websocket_connect("/ws") as laptop, client.websocket_connect("/ws") as phone:
+        assert hello_web_p2p(laptop)["type"] == "welcome"
+        assert c_phone.hello(phone)["type"] == "welcome"
+        laptop.send_text(json.dumps({"type": "call", "to": "home"}))
+        calling = recv_type(laptop, "calling")
+        assert calling["media"] == "p2p" and "token" not in calling
+        ring = recv_type(phone, "ring")
+        phone.send_text(json.dumps({"type": "answer", "call_id": ring["call_id"]}))
+        join = recv_type(phone, "join")
+        answered = recv_type(laptop, "answered")
+        # The C phone (p2p only) makes the offer; the browser answers.
+        assert join["media"] == "p2p" and join["offer"] is True and "token" not in join
+        assert answered["media"] == "p2p" and answered["offer"] is False
+        phone.send_text(json.dumps({"type": "signal", "call_id": ring["call_id"], "sdp_type": "offer", "sdp": "v=0 offer"}))
+        sig = recv_type(laptop, "signal")
+        assert sig["sdp"] == "v=0 offer" and sig["sdp_type"] == "offer"
+        laptop.send_text(json.dumps({"type": "signal", "call_id": ring["call_id"], "sdp_type": "answer", "sdp": "v=0 answer"}))
+        assert recv_type(phone, "signal")["sdp"] == "v=0 answer"
+        # Bad signals are refused.
+        laptop.send_text(json.dumps({"type": "signal", "call_id": "nope", "sdp_type": "answer", "sdp": "x"}))
+        assert recv_type(laptop, "error")["message"] == "unexpected signal"
+
+
+def test_c_phone_calls_laptop(client, directory):
+    c_phone = Ed25519Phone()
+    directory.enroll("home", c_phone.address, c_phone.name)
+    with client.websocket_connect("/ws") as laptop, client.websocket_connect("/ws") as phone:
+        hello_web_p2p(laptop)
+        c_phone.hello(phone)
+        phone.send_text(json.dumps({"type": "call", "to": "laptop"}))
+        assert recv_type(phone, "calling")["media"] == "p2p"
+        ring = recv_type(laptop, "ring")
+        laptop.send_text(json.dumps({"type": "answer", "call_id": ring["call_id"]}))
+        assert recv_type(laptop, "join")["offer"] is False
+        assert recv_type(phone, "answered")["offer"] is True
+
+
+def test_livekit_only_device_not_rung_for_p2p_caller(client, directory, phone_ident):
+    """The Python phone (LiveKit only) and the C phone (p2p only) in one household:
+    a call from the C phone's side can only reach devices that speak p2p."""
+    c_phone = Ed25519Phone()
+    directory.enroll("laptop", c_phone.address, c_phone.name)
+    with client.websocket_connect("/ws") as py_phone, client.websocket_connect("/ws") as phone:
+        hello_phone(py_phone, phone_ident)
+        c_phone.hello(phone)
+        phone.send_text(json.dumps({"type": "call", "to": "home"}))
+        assert recv_type(phone, "ended")["reason"] == "unavailable"
+
+
+def test_python_phone_and_laptop_still_use_livekit(client, phone_ident):
+    with client.websocket_connect("/ws") as laptop, client.websocket_connect("/ws") as phone:
+        hello_web_p2p(laptop)
+        hello_phone(phone, phone_ident)
+        laptop.send_text(json.dumps({"type": "call", "to": "home"}))
+        calling = recv_type(laptop, "calling")
+        assert calling["media"] == "livekit" and calling["token"]

@@ -1,0 +1,9 @@
+build/
+build-qemu/
+deps/
+sdkconfig
+sdkconfig.old
+dependencies.lock
+managed_components/
+*.log
+sdkconfig.local

@@ -64,6 +64,8 @@ def main(argv: list[str] | None = None) -> None:
         auto_enroll=_env_bool("HOMEPHONE_AUTO_ENROLL"),
         allow_mock_control=_env_bool("HOMEPHONE_MOCK_CONTROL", True),
     )
+    if "HOMEPHONE_STUN" in os.environ:  # "" turns STUN off (local network only)
+        config.stun_urls = [u for u in os.environ["HOMEPHONE_STUN"].split(",") if u.strip()]
     if os.environ.get("HOMEPHONE_WEB_KEY"):
         config.web_key = os.environ["HOMEPHONE_WEB_KEY"]
     host = getattr(args, "host", "0.0.0.0")

@@ -1,0 +1,74 @@
+menu "Homephone"
+
+config HP_WIFI_SSID
+    string "Wi-Fi name"
+    default ""
+config HP_WIFI_PASSWORD
+    string "Wi-Fi password"
+    default ""
+config HP_SERVER
+    string "Ringing server WebSocket URL"
+    default "ws://192.168.1.20:8080/ws"
+    help
+        The laptop running the ringing server (docker compose up), as for the Pi.
+config HP_PHONE_NAME
+    string "Phone name"
+    default "ESP32 phone"
+config HP_HOUSEHOLD
+    string "Household to join (if the server auto-enrolls)"
+    default "home"
+config HP_DEFAULT_CALL
+    string "Household to ring when the handset is lifted"
+    default "laptop"
+config HP_STUN
+    string "STUN server (empty for none)"
+    default "stun:stun.l.google.com:19302"
+
+menu "Pins"
+config HP_PIN_SHK
+    int "AG1171 SHK (hook, input)"
+    default 4
+config HP_PIN_RM
+    int "AG1171 RM (ring mode, output)"
+    default 5
+config HP_PIN_FR
+    int "AG1171 F/R (forward/reverse, output)"
+    default 6
+config HP_PIN_I2C_SDA
+    int "Codec I2C SDA"
+    default 9
+config HP_PIN_I2C_SCL
+    int "Codec I2C SCL"
+    default 10
+config HP_PIN_I2S_MCLK
+    int "Codec I2S MCLK"
+    default 15
+config HP_PIN_I2S_BCLK
+    int "Codec I2S BCLK (SCLK)"
+    default 16
+config HP_PIN_I2S_WS
+    int "Codec I2S LRCK (WS)"
+    default 17
+config HP_PIN_I2S_DOUT
+    int "Codec I2S data to the codec (DAC, earpiece)"
+    default 18
+config HP_PIN_I2S_DIN
+    int "Codec I2S data from the codec (ADC, mouthpiece)"
+    default 8
+endmenu
+
+config HP_SELFTEST
+    bool "Run the unit tests at boot instead of the phone (for QEMU)"
+    default n
+
+config HP_CODEC_INPUT_LIN2
+    bool "Codec input is LIN2/RIN2 (else LIN1/RIN1)"
+    default n
+config HP_CODEC_ADC_GAIN
+    int "Codec input gain, 0-8 (x3 dB)"
+    default 0
+    range 0 8
+    help
+        The AG1171's VOUT is line level, so start at 0 dB and raise if quiet.
+
+endmenu
