@@ -2,10 +2,12 @@
 #   sudo cp deploy/homephone.service /etc/systemd/system/
 #   sudo systemctl enable --now homephone
 #   journalctl -u homephone -f     # watch the log
+# To switch between this and the C phone: scripts/homephone-use python|c
 [Unit]
 Description=Homephone
 After=network-online.target sound.target
 Wants=network-online.target
+Conflicts=homephone-c.service
 
 [Service]
 User=pi

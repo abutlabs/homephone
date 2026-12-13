@@ -39,9 +39,21 @@ Prove the phone hardware and the Pi Zero 2 W with the code already in this repo,
 * Left: the parts arrive after 24 Nov. Build the bench phone ([docs/pi-setup.md](docs/pi-setup.md)) and measure the Zero's memory and CPU.
 * **Line board prototype** ([docs/hardware.md](docs/hardware.md)): build the AG1171 board on prototype board, plug in a restored FeTAp 611, and work through the prototype checklist: hook, rotary dial, real bell ringing, audio levels, power, echo. Add `Hook` and `Ringer` implementations for the line board behind the phone program's existing interfaces.
 
-* **Then solder it (stage 2).** Only once the breadboard passes the whole checklist: the same circuit soldered onto a Perma-Proto HAT on the Pi Zero 2 W, passing the same checks ([build guide, step 9](https://abutlabs.github.io/homephone/build/solder/)). Waiting on the multimeter and soldering kit.
+* **Then the ESP32 (stages 2 and 3, see M1b).** The Pi Zero 2 W is sold out until about March 2027, so the finished phone moves to an ESP32 instead of waiting. The Pi 3 stays as the bench and A/B machine.
 
 **Done when:** an unmodified FeTAp 611 plugged into the line board rings a laptop when its handset is lifted, the laptop rings the FeTAp's real bell, and both sides hear each other clearly, without echo, for 5 minutes.
+
+### M1b. The phone on an ESP32 *(in progress, Dec 2026)*
+
+Austin's rule (13 Dec 2026): shipped devices go on small, cheap boards (ESP32-S3), with the software rewritten in C as needed; Pis are for the bench. The phone program is rewritten in C (`phone-c/`): one core for the Pi (Linux) and the ESP32-S3 (ESP-IDF).
+
+* **Done:** the C phone runs on Linux and makes a real two-way WebRTC call with a browser (libpeer, G.711, ed25519 device key). The ringing server picks peer-to-peer media when a C phone is in the call. The ESP32-S3 firmware builds (1.06 MB of 32 MB flash, 110 KB internal RAM free plus 16 MB PSRAM) and its self-test passes in an emulator. On the Pi, `scripts/homephone-use c|python` switches programs on one SD card; the Python phone can now ring the AG1171 bell too (`HOMEPHONE_RINGER=line`). CI builds both.
+* **Stage 2, ESP32 breadboard** ([step 9](https://abutlabs.github.io/homephone/build/esp32-breadboard/)): the ESP32 replaces the T-Cobbler on the same breadboard, an M5Stack ES8388 audio module replaces the USB sound card. Five wire ends move.
+* **Stage 3, ESP32 soldered** ([step 10](https://abutlabs.github.io/homephone/build/esp32-solder/)): the breadboard copied hole for hole onto an Adafruit Perma-Proto full-size board, ESP32 and AG1171 in sockets.
+* **Not proven until the parts arrive:** Wi-Fi calls on the real chip, DTLS speed, which ES8388 input the line jack uses.
+* **Not on the ESP32 yet:** Polkadot App calls (Statement Store, App chat encryption, sr25519): they stay on the Pi or a household hub for now. TLS (`wss://`) for the ringing server. Echo cancellation (also missing on the Pi).
+
+**Done when:** the soldered ESP32 phone passes the M1 checklist against the laptop page.
 
 ### M2. The house answers Polkadot App calls *(working on a laptop, 20 Nov 2026)*
 
@@ -97,7 +109,7 @@ An open-source SD-card image built on Raspberry Pi OS Lite. A new phone needs no
 * **Community TURN.** Households with a public address relay for their family.
 * **JAM.** Move to Polkadot's JAM when it is ready.
 * **Public line.** Let a household opt in to calls from anyone with the Polkadot App.
-* **The Homephone board.** One small board on the Pi Zero's header: AG1171, regulator, protection, phone jack and a sound codec, replacing the prototype board, USB adapter and sound card. Then a small case, aiming well under €100 a unit including the phone.
+* **The Homephone board.** One custom PCB: an ESP32-S3 module, the AG1171, regulator, protection, a codec and the phone jack, replacing the dev board, audio module and Perma-Proto. Then a small case, aiming well under €100 a unit including the phone.
 * **Power cuts.** A battery HAT so the phone keeps working in an outage.
 
 ## Side quest: the operator

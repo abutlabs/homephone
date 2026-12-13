@@ -1,0 +1,27 @@
+#!/bin/sh
+# Switch the Pi between the Python phone and the C phone, on the same SD card.
+#   sudo scripts/homephone-use c        # run the C phone
+#   sudo scripts/homephone-use python   # run the Python phone
+#   scripts/homephone-use               # show which one is running
+# Both read the same settings (.env) and the same GPIO pins; only one runs at a time.
+set -e
+here=$(cd "$(dirname "$0")/.." && pwd)
+active() { systemctl is-active --quiet "$1" && echo running || echo stopped; }
+case "${1:-}" in
+  "")
+    echo "python (homephone):   $(active homephone)"
+    echo "c      (homephone-c): $(active homephone-c)"
+    exit 0 ;;
+  c|C)       on=homephone-c; off=homephone
+             [ -x "$here/build-c/homephone-c" ] || { echo "build-c/homephone-c is missing: run scripts/build-c.sh first" >&2; exit 1; } ;;
+  python|py) on=homephone; off=homephone-c ;;
+  *) echo "usage: homephone-use [c|python]" >&2; exit 2 ;;
+esac
+[ "$(id -u)" = 0 ] || { echo "run with sudo" >&2; exit 1; }
+for u in homephone homephone-c; do
+  cp "$here/deploy/$u.service" /etc/systemd/system/
+done
+systemctl daemon-reload
+systemctl disable --now "$off" 2>/dev/null || true
+systemctl enable --now "$on"
+echo "now running: $on   (log: journalctl -u $on -f)"

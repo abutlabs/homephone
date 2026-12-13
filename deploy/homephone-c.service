@@ -1,0 +1,21 @@
+# systemd unit for the C phone (phone-c/). Same settings file as the Python phone.
+# Only one of homephone / homephone-c runs at a time: switch with `scripts/homephone-use c|python`.
+#   scripts/build-c.sh            # once: builds build-c/homephone-c (about 15 min on a Pi 3)
+#   sudo scripts/homephone-use c  # installs this unit, stops Python, starts C
+#   journalctl -u homephone-c -f  # watch the log
+[Unit]
+Description=Homephone (C)
+After=network-online.target sound.target
+Wants=network-online.target
+Conflicts=homephone.service
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/homephone
+EnvironmentFile=/home/pi/homephone/.env
+ExecStart=/home/pi/homephone/build-c/homephone-c
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

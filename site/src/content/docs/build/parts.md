@@ -5,7 +5,7 @@ description: The phone, the Pi, and one DigiKey order for the line board.
 
 Prices include VAT unless noted, checked 23 Nov 2026.
 
-This page is everything for **stage 1**, the breadboard. Stage 2 adds a Pi Zero 2 W, a soldering kit and a board to solder onto; that list is on [step 9](../solder/#what-to-get), and you don't need any of it until the breadboard passes every check.
+This page is everything for **stage 1**, the Pi breadboard. Stage 2 adds the ESP32 and an audio module ([step 9](../esp32-breadboard/#what-you-need)); stage 3 adds a board to solder onto and a soldering kit ([step 10](../esp32-solder/#what-to-get)). You don't need any of it until the breadboard passes every check.
 
 ## The phone: FeTAp 611
 
@@ -26,7 +26,7 @@ The phone plugs into a **surface-mount TAE socket with screw terminals**, screwe
 ## The Pi
 
 - **Prototype: Raspberry Pi 3 Model B**, second-hand (~€25 on Marktplaats, often with SD card and case).
-- **Final: Raspberry Pi Zero 2 W with header.** Sold out across the EU until about Feb–Mar 2027. Then add a USB OTG cable ([DigiKey 1528-1585-ND](https://www.digikey.nl/en/products/detail/adafruit-industries-llc/1099/5875794)).
+- **Final: no Pi.** The finished phone runs on an ESP32 instead ([why](../final/)). The Pi 3 stays on your bench for testing.
 - **A 32–64 GB microSD card** from a regular shop (not DigiKey: their SD cards cost €50).
 - **A microSD card reader** for your laptop, if it has no card slot: a USB-C one is about €10. You need it once, to put Raspberry Pi OS on the card.
 
@@ -76,4 +76,4 @@ Order at **[DigiKey NL](https://www.digikey.nl)** and choose **UPS or FedEx** at
 
 **Stage 1:** a **multimeter** and a **small screwdriver**. Nothing needs stripping or soldering. The multimeter is not optional: every step ends with a measurement.
 
-**Stage 2:** a soldering iron and a few small tools, listed on [step 9](../solder/#what-to-get).
+**Stage 3:** a soldering iron and a few small tools, listed on [the soldering page](../solder/#what-to-get).

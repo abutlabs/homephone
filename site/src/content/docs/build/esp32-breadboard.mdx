@@ -1,0 +1,197 @@
+---
+title: 9. Move the breadboard to the ESP32
+description: Swap the Pi's T-Cobbler for the ESP32 and the USB sound card for the audio module, flash the C program, and make the same call.
+---
+import Fritz from '../../../components/Fritz.astro';
+import Check from '../../../components/Check.astro';
+import { Image } from 'astro:assets';
+import stage2 from '../../../assets/esp32/stage2.svg';
+
+The line circuit you built doesn't care what drives it: three signal wires, 5 V and ground. In this step the ESP32 takes the Pi's place on the same breadboard.
+
+<div class="new-words">
+
+**New words**
+
+- **Flashing.** Copying firmware onto a chip over a USB cable. *Example:* `scripts/esp32-flash.sh` flashes the Homephone firmware onto the ESP32.
+- **I²S.** A wiring standard for digital sound: a clock, a "left or right" signal and the sound bits, each on its own wire. *Example:* the five wires from the ESP32 to the audio module.
+- **Codec.** A chip that turns digital sound into an analog voice and back: the job the USB sound card did for the Pi. *Example:* the ES8388 on the audio module.
+- **Power link.** One jumper wire that joins the charger's 5 V to the ESP32. You pull it whenever the laptop's USB cable is plugged into the ESP32, so the two supplies never meet. *Example:* j2 → h25.
+
+</div>
+
+## What you need
+
+| | Part | Where it's from |
+|---|---|---|
+| **Carries over** | The whole breadboard from stage 1: regulator, AG1171, audio parts, protection, TAE socket | Stage 1 |
+| **Carries over** | The two 3.5 mm plugs and their wires | Stage 1: they move from the sound card to the audio module |
+| **Carries over** | Multimeter, small screwdriver, M-M jumper wires | Stage 1 |
+| **New** | ESP32-S3-DevKitC-1-N32R16V | DigiKey order |
+| **New** | M5Stack Audio Module (ES8388) | DigiKey order |
+| **New** | USB-C breakout (Adafruit 4090, `1528-2873-ND`) and a USB-C phone charger of 2 A or more | DigiKey; the charger you probably own |
+| **New** | 20 male-female jumper wires (Adafruit 1954, `1528-1964-ND`) | DigiKey |
+| **New** | One 10 kΩ resistor | The resistor kit |
+| **Goes on the shelf** | The Pi, the T-Cobbler and its ribbon, the USB sound card | Keep them: they're how you go back to the Pi |
+
+**The one solder joint:** the USB-C breakout comes with a strip of 7 header pins that you solder on, so female jumpers can push onto it. If you haven't soldered yet, it's a good first job: seven joints, all the same.
+
+## The wiring
+
+This is the top of your breadboard after this step. Everything below row 36 is exactly as you left it in stage 1.
+
+<Image src={stage2} alt="The top of the breadboard: the ESP32 DevKitC in rows 1–22, columns b and i, USB ports over the top edge. Three wires from j17, j18 and j19 go to the AG1171's F/R, RM and SHK rows. Row 25 is a 5 V row fed by the USB-C breakout. Ten wires go from column j and the right rails to the audio module." />
+
+Unplug the Pi's power before you start.
+
+### 1. Take the Pi off
+
+- **Unplug the ribbon** from the T-Cobbler and put the Pi aside.
+- **Pull the T-Cobbler out** of rows 3–22. Rock it gently end to end. Leave every other wire where it is.
+
+### 2. The ESP32 in rows 1–22
+
+- **USB ports to the top**, hanging over the top edge of the breadboard.
+- **Its pins in columns b and i**, rows 1 to 22. The ESP32's two rows of pins are 9 holes apart, so they don't straddle the middle channel like a chip. They go in **b and i**, and its board covers c to h.
+- **Check the side:** chips facing up, USB ports over the top edge. Then the pin printed **GND** is in **i1** and **5V** in **i2**. If i1 isn't GND, it's in the wrong columns or rows: take it out and try again.
+- **Press it down evenly** along both rows until it stops.
+
+Each of its pins now has **one free hole**: column **j** for the pins on the right (labelled J1 on the board), column **a** for the left. Only the right-hand pins are used.
+
+### 3. Move five wire ends
+
+These are wires you already have. Move only the end that was in the T-Cobbler's rows.
+
+| Wire | Was | Now | Pin |
+|---|---|---|---|
+| To pin 5, SHK (f34) | b8 (#17) | **j19** | GPIO4 |
+| To pin 4, RM (f33) | a9 (#27) | **j18** | GPIO5 |
+| To pin 3, F/R (f32) | b10 (#22) | **j17** | GPIO6 |
+| To b26, the regulator's input | j3 (5V) | **g25** | the new 5 V row |
+| To the left − rail | a7 (GND) | take it out | |
+
+### 4. Ground, 5 V and the power link
+
+- **j1 → the right − rail**, at about row 3. j1 is the ESP32's **GND**: it now shares ground with the whole board.
+- **The USB-C breakout:** a male-female jumper from its **VBUS** pin to **f25**, and one from its **GND** pin to the right − rail at about row 26. Row 25 (f to j) is now the **5 V row**: the regulator takes its 5 V from g25.
+- **The power link: j2 → h25.** j2 is the ESP32's **5V** pin.
+
+**Never the laptop's USB and the power link at the same time.** Espressif says to power the board one way at a time. To flash or watch the log, **pull the link first**: the ESP32 then runs from the laptop while the charger still powers the AG1171 and the audio module, so the bell rings with the laptop attached.
+
+### 5. Keep the bell quiet at power-on
+
+- **A 10 kΩ resistor from g33 to the left − rail.** Bend its legs to reach. Row 33 is RM: while the ESP32 starts up, its pins float for a moment, and this holds RM low so the bell can't twitch.
+
+### 6. The audio module
+
+Ten male-female jumpers, from the breadboard to the pins on the **back** of the module (its M-Bus). The module's pins are numbered 1 to 30 in two rows. **Find pin 1 first:** with the meter on Ω 200, pins **1, 3 and 5** read about 0 to the metal of either jack.
+
+| From | To M-Bus pin | Signal |
+|---|---|---|
+| j7 | 18 | I²C SCL |
+| j8 | 17 | I²C SDA |
+| j11 | 26 | I²S, sound from the module |
+| j12 | 23 | I²S, sound to the module |
+| j13 | 21 | I²S LRCK |
+| j14 | 24 | I²S BCLK |
+| j15 | 22 | I²S MCLK |
+| i25 | 28 | 5 V |
+| right + rail | 12 | 3.3 V |
+| right − rail | 1 | Ground |
+
+Then the plugs, out of the sound card and into the module:
+
+- **Plug 1** (the headphone plug, to VIN) into the module's **4-contact (TRRS) jack**, the headphone one.
+- **Plug 2** (the mic plug, from the trimmer) into its **3-contact (TRS) jack**, the line input.
+
+The module's jacks are labelled on its case. A 3-contact plug in the 4-contact jack is normal: it's what ordinary headphones do.
+
+## Check it
+
+<div class="check">
+
+### 1. Power off: nothing shorted
+
+Charger unplugged. Dial on **Ω 200**: a spare jumper in **j25** and one in the **right − rail**: **OL**. Close to 0 means a 5 V wire is touching ground.
+
+### 2. Charger on, link out: 5 V and 3.3 V
+
+Pull the power link. Plug the charger into the breakout. Dial on **V⎓ 20**, black probe on the right − rail:
+
+- **j25: 4.9 to 5.2.** The 5 V row.
+- **right + rail: 3.2 to 3.4.** The regulator, as in stage 1.
+
+The ESP32's lights stay off: the link is out. Put the link back in, and its red power light comes on.
+
+### 3. Flash the firmware
+
+On your laptop, in the `homephone` folder (Docker is all it needs):
+
+```sh
+WIFI_SSID='your wifi' WIFI_PASSWORD='its password' \
+SERVER=ws://<your laptop's address>:8080/ws scripts/esp32-build.sh
+```
+
+Then **pull the power link**, plug the ESP32's **UART** USB port into the laptop and run `scripts/esp32-flash.sh` (needs `pip install esptool`). No Python? Open Espressif's [web flasher](https://espressif.github.io/esptool-js/) in Chrome, connect, and flash `phone-c/esp32/build/homephone-merged.bin` at address **0x0**.
+
+Your laptop's address is in its network settings (for example 192.168.1.20). The Wi-Fi password goes into the firmware on your laptop only, never into git.
+
+### 4. The call
+
+On the laptop, start the ringing server from this branch's code: `docker compose build && docker compose up`. Open **http://localhost:8080/?key=letmein&household=laptop**.
+
+Watch the ESP32's log: `python3 -m serial.tools.miniterm <port> 115200`. Within about 10 seconds it prints `joined household`, and the page lists **ESP32 phone**, running **esp32**.
+
+- **Lift the handset:** a dial tone. After 1.5 s the laptop page rings.
+- **Answer on the page:** you hear each other.
+- **Hang up, then call the phone from the page:** the bell rings. Lift the handset mid-ring: it stops at once.
+
+</div>
+
+If the earpiece is silent but the page hears you, or the other way round, the codec input may be on its other pair of pins: build again with `CODEC_INPUT=lin2` added in front of `scripts/esp32-build.sh`, and flash again. Turn the trimmer if your voice is too loud or too quiet, as in stage 1.
+
+## Back to the Pi (A/B)
+
+Undo step 3: pull the ESP32, push the T-Cobbler back into rows 3–22, put the five wire ends back where they were, and move the plugs back to the sound card. Take out the power link and the j1 wire. The rest stays. It takes about two minutes, and it's the fairest comparison: the same phone and the same line circuit, with a different brain.
+
+On the Pi itself you can also switch between the Python and C programs without touching the board:
+
+```sh
+scripts/build-c.sh              # once: builds the C program (about 15 minutes on a Pi 3)
+sudo scripts/homephone-use c    # run the C program
+sudo scripts/homephone-use python
+scripts/homephone-use           # which one is running
+```
+
+For a fair A/B set `HOMEPHONE_RINGER=line` in `.env`, so both programs ring the real bell.
+
+<div class="milestone">
+<Fritz face="wow" size={64} />
+
+**Milestone: the phone runs on a €17 chip.** Same phone, same call, no Pi.
+
+</div>
+
+## Check your understanding
+
+<Check questions={[
+  { q: 'Why does the line circuit not change when the ESP32 replaces the Pi?', options: [
+    { text: 'The ESP32 is a kind of Raspberry Pi', why: "it's a different chip from a different company; it just speaks the same 3.3 V signals." },
+    { text: 'The AG1171 only needs 5 V, ground and three 3.3 V signals, and any computer can give it those', right: true, why: 'SHK, RM and F/R are plain on/off signals; which computer drives them makes no difference to the AG1171.' },
+    { text: 'The ESP32 uses the same GPIO numbers as the Pi', why: "it doesn't: GPIO 4, 5 and 6 on the ESP32 do the job of GPIO 17, 27 and 22 on the Pi. The program knows which." },
+  ]},
+  { q: 'Why pull the power link before plugging in the laptop?', options: [
+    { text: 'So the laptop and the charger never both drive the ESP32\'s 5 V', right: true, why: 'two supplies joined together can push current into each other; Espressif says to use one at a time.' },
+    { text: 'The ESP32 can only be flashed with no power', why: 'it gets its power from the laptop while flashing.' },
+    { text: 'So the bell stays quiet while flashing', why: 'the AG1171 stays powered from the charger either way; the 10 kΩ resistor keeps the bell quiet.' },
+  ]},
+  { q: 'What does the audio module replace?', options: [
+    { text: 'The AG1171', why: 'the AG1171 still powers and rings the phone line; the module only handles sound.' },
+    { text: 'The trimmer and capacitors', why: 'they stay: they set levels and block DC between the AG1171 and whatever codec is used.' },
+    { text: 'The USB sound card', right: true, why: 'both turn digital sound into the analog voice the AG1171 needs; the plugs move from one to the other.' },
+  ]},
+]} />
+
+## What you have
+
+The same phone on an ESP32, with the Pi as a fallback. Next, [solder it](../esp32-solder/), so nothing can come loose.

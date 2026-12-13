@@ -1,0 +1,109 @@
+---
+title: 10. Solder the ESP32 board
+description: Copy the breadboard hole for hole onto a Perma-Proto board, with the ESP32 and the AG1171 in sockets.
+---
+import Fritz from '../../../components/Fritz.astro';
+import Check from '../../../components/Check.astro';
+import { Image } from 'astro:assets';
+import stage2 from '../../../assets/esp32/stage2.svg';
+
+The breadboard works. Now copy it onto a board that can't come loose. The board has the same holes joined the same way, so every part goes into the hole it was in.
+
+<div class="new-words">
+
+**New words**
+
+- **Socket.** A strip of holes you solder to the board so a part can plug in and out. *Example:* the ESP32 and the AG1171 sit in sockets and are never soldered.
+- **Header pin.** A short metal pin soldered into a hole so a jumper wire can push onto it. *Example:* the ten pins the audio module's wires plug onto.
+
+</div>
+
+## What to get
+
+| | Part | DigiKey | Note |
+|---|---|---|---|
+| **New** | Adafruit Perma-Proto full-sized breadboard PCB (1606) | `1528-1100-ND` | 157 × 51 mm, holes joined like your breadboard. About €10 |
+| **In your order** | 2 × 22-pin female headers | | The ESP32's sockets |
+| **In your order** | 2 × 14-pin sockets | | Cut one 7-pin piece from each, for the AG1171 (a cut loses the hole it goes through, so one piece per strip) |
+| **In your order** | Male header strip | | 14 pins: 10 for the audio module, 2 for the USB-C breakout, 2 for the power link |
+| **In your order** | Female-female jumper wires | | 10 to the audio module, 2 to the breadboard, 1 as the power link |
+| **In your order** | Solder, flux, flat jumper link kit, cutters | | |
+| **Carries over** | Everything else on the breadboard | | Move it across, one area at a time |
+| **Optional** | A second set of the small line parts and two 3.5 mm plugs | [step 9's list](../solder/#optional-a-second-set-to-keep-the-breadboard) | About €18. Keeps the breadboard working while you solder, so you can compare a point on both |
+
+## What goes where
+
+**The rule: same hole.** The Perma-Proto board is labelled like your breadboard (columns a–j, numbered rows, two rails each side). Each part goes into the hole it was in on the breadboard. There are two exceptions:
+
+- **The board has 60 rows, not 63.** Rows 1–58 are identical. Put the **470 µF** across the right rails at **row 59**, the **100 nF** at **row 60**, and the two rail links (left + to right +, left − to right −) at any free rail holes at the bottom. Each rail is one strip from end to end, so any of its holes will do.
+- **Wires become soldered links.** Every jumper wire on the breadboard becomes a flat link from the kit, or a piece of solid wire, between the same two holes.
+
+The top of the board, rows 1–36, is the same as the breadboard in stage 2:
+
+<Image src={stage2} alt="Rows 1–36: the ESP32 in sockets in columns b and i, rows 1–22; three signal links from j17, j18, j19 to the AG1171 rows; the 5 V row at row 25; header pins for the audio module in column j." />
+
+## Solder it
+
+Solder the lowest parts first, so the board lies flat while you work. **Check every joint** with the magnifier: shiny and cone-shaped, wetting both the pad and the leg.
+
+1. **The flat links and the 10 kΩ** (g33 to the left − rail), exactly as on the breadboard.
+2. **The AG1171's sockets:** one 7-pin piece in **j30–j36** and one in **j41–j47**. Hold each piece straight with a little tape while you solder its two end pins, check it's straight, then solder the rest.
+3. **The ESP32's sockets:** a 22-pin socket in **b1–b22** and one in **i1–i22**. Push the ESP32 into both sockets **before** soldering, so they line up, then solder the two end pins of each, take the ESP32 out, and solder the rest.
+4. **The small capacitors, the trimmer, the bridge and the clamp**, in their stage 1 holes. Check the clamp's stripe and the 470 µF's stripe as before.
+5. **The regulator** in e26–e28, printed side facing left.
+6. **The header pins:** one each in **j7, j8, j11, j12, j13, j14, j15** and **i25**, one in the right **+** rail and one in the right **−** rail (the audio module's ten wires). One in **f25** and one more in the right − rail (the USB-C breakout). One in **j2** and one in **h25** (the power link).
+7. **The wires that leave the board:** the two plugs' wires (plug 1 tip in a40, plug 2 tip in a53, sleeves in the left − rail) and the TAE socket's two wires (f31 and f30). Use stranded wire and slide heat-shrink over each joint at the plug end.
+8. **Plug in** the ESP32 (GND in i1) and the AG1171 (pin 1 in j30, label facing the board's right edge). Join j2 and h25 with a female-female jumper: that's the power link.
+
+## Check it
+
+<div class="check">
+
+### 1. Power off
+
+Nothing plugged in, dial on **Ω 200**:
+
+- **i25 to the right − rail: OL.** No short on 5 V.
+- **Right + rail to the right − rail:** climbs, then **OL** (the 470 µF charging from the meter).
+- **j19 to g34, j18 to g33, j17 to g32: about 0.** The three signal links.
+
+### 2. Power on
+
+Link out, charger in: **i25 reads 4.9–5.2 V** and the **right + rail 3.2–3.4 V**, both against the right − rail. After a minute, nothing is warm.
+
+### 3. The phone
+
+Link in, and the same tests as [stage 2](../esp32-breadboard/#check-it): it joins the household, you get a dial tone, it rings the laptop, the laptop rings it, ring trip works, and you hear each other.
+
+</div>
+
+<div class="milestone">
+<Fritz face="happy" size={64} />
+
+**Milestone: it's permanent.** One board, one charger, and a phone that runs on a €17 chip.
+
+</div>
+
+## Check your understanding
+
+<Check questions={[
+  { q: 'Why solder sockets instead of the ESP32 and AG1171 themselves?', options: [
+    { text: 'Sockets conduct better', why: 'a soldered pin conducts at least as well; sockets are about getting the part back out.' },
+    { text: 'Either can be swapped or moved back to the breadboard without desoldering', right: true, why: 'desoldering 44 pins is slow and risky; pulling a board out of a socket takes a second.' },
+    { text: "The ESP32 can't be soldered", why: 'it can; sockets just keep it reusable.' },
+  ]},
+  { q: 'Why does every part go into the same hole as on the breadboard?', options: [
+    { text: 'The Perma-Proto joins its holes exactly like a breadboard, so the same holes make the same circuit', right: true, why: 'the breadboard already proved the circuit; copying it hole for hole means nothing new can go wrong.' },
+    { text: "It's the only way the parts fit", why: 'they could go elsewhere, but every change is a new chance for a mistake.' },
+    { text: 'The firmware expects those holes', why: 'the firmware only knows GPIO numbers; the holes matter for the wiring, not the program.' },
+  ]},
+  { q: 'What is the power link for?', options: [
+    { text: 'To turn the bell off', why: 'the link feeds the ESP32; the AG1171 is powered from the 5 V row either way.' },
+    { text: "So the laptop's USB and the charger never both feed the ESP32", right: true, why: 'pull it before plugging the laptop in, and put it back when you unplug.' },
+    { text: 'To save power at night', why: 'the phone uses very little when idle; the link is about safety while flashing.' },
+  ]},
+]} />
+
+## What you have
+
+A finished, soldered phone board. Next, [into the box](../box/).

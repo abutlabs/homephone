@@ -42,12 +42,13 @@ The phone stays **completely original**. You build a tiny telephone exchange, a 
 
 The line board is built around the **Silvertel AG1171**, a 14-pin module that does what the wall socket and the exchange used to do. It puts about 48 V on the phone line, makes the ~60 V AC that rings the mechanical bell, tells the Pi when the handset is lifted and which digit was dialled, and passes the voice both ways.
 
-**Two stages: prove it, then make it permanent.**
+**Three stages: prove it, move it to a small chip, make it permanent.**
 
-- **Stage 1, on a breadboard, no soldering.** Everything pushes in, on a Raspberry Pi 3. Every part of the circuit gets checked, ending with a real Polkadot App call, while mistakes still cost seconds to fix.
-- **Stage 2, soldered on a Pi Zero 2 W.** The same circuit, copied onto a small board that plugs onto the Zero, so nothing can come loose. The software doesn't change.
+- **Stage 1: Pi breadboard, no soldering.** Everything pushes in, on a Raspberry Pi 3. Every part of the circuit gets checked, ending with a real Polkadot App call, while mistakes still cost seconds to fix.
+- **Stage 2: ESP32 breadboard.** The same breadboard, with an ESP32 (a €17 Wi-Fi chip) in the Pi's place and a small audio module in the sound card's. Five wire ends move.
+- **Stage 3: ESP32 soldered.** The breadboard copied hole for hole onto a board with the same layout, so nothing can come loose.
 
-The finished Pi and line board fit in a low stand under the phone (inside at least 18 × 13 × 4.5 cm). One power cord goes to the wall; the phone plugs into a TAE socket on the back.
+The finished board fits in a low stand under the phone (inside at least 18 × 13 × 4.5 cm). A USB-C charger goes to the wall; the phone plugs into a TAE socket on the back. [The finished phone](../final/) shows it all.
 
 ## How you'll build it
 
@@ -60,9 +61,13 @@ Each step adds one part of the circuit and ends with a check, so if something fa
 3. Wire the line board: [power](../power/), [the AG1171](../ag1171/), [Pi control and the phone](../control-and-phone/), [audio](../audio/) and [protection](../protection/).
 4. [Install the software](../software/) and make a real App call.
 
-**Stage 2: solder it on a Pi Zero**
+**Stage 2: move it to the ESP32**
 
-5. [Solder the final board](../solder/) onto a Pi Zero 2 W, repeating every check.
-6. [Put it in the stand](../box/).
+5. [Swap the Pi for the ESP32](../esp32-breadboard/) on the same breadboard, flash the C program and make the same call.
+
+**Stage 3: solder it**
+
+6. [Solder the ESP32 board](../esp32-solder/), repeating every check.
+7. [Put it in the stand](../box/).
 
 Why this design, and what we tried first: [hardware design notes](https://github.com/abutlabs/homephone/blob/main/docs/hardware.md).

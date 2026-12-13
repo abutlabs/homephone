@@ -18,6 +18,17 @@ COPY tests ./tests
 USER homephone
 CMD ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
 
+# The C phone (phone-c/), built and unit-tested on Debian: the same steps as
+# scripts/build-c.sh on the Pi.   docker build --target c-build .
+FROM debian:bookworm-slim AS c-build
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential cmake git ca-certificates libasound2-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY phone-c ./phone-c
+RUN cmake -S phone-c -B build-c -DCMAKE_BUILD_TYPE=Release -DHP_WITH_ALSA=ON \
+    && cmake --build build-c -j"$(nproc)" && build-c/test_core
+
 # Runtime image (the default, last stage).
 FROM base AS runtime
 USER homephone
