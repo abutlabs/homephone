@@ -1,0 +1,7 @@
+# For QEMU (idf.py qemu): run the unit tests on an emulated ESP32-S3.
+# QEMU emulates quad flash, not the octal flash and PSRAM of the N32R16V.
+CONFIG_HP_SELFTEST=y
+CONFIG_ESPTOOLPY_OCT_FLASH=n
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_SPIRAM=n
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=n

@@ -5,10 +5,16 @@ A small FastAPI app that
 * serves the laptop test client (``/``),
 * keeps one WebSocket per device (``/ws``) and checks who it is,
 * rings every device in a household when someone calls it, and
-* hands out LiveKit tokens for the call's room.
+* sets up the call's audio: LiveKit tokens for the call's room, or, for
+  phones that only do peer-to-peer WebRTC (the C phone), relays one SDP offer
+  and answer between the two ends ("signal").
 
 Calls are 1:1 between the caller and whoever picks up first. Audio goes
-through LiveKit, never through this server.
+through LiveKit or straight between the two ends, never through this server.
+
+Media choice: LiveKit when both ends can use it (the Python phone and the
+laptop page), otherwise peer to peer. Devices that can't talk to the caller
+aren't rung.
 """
 
 from __future__ import annotations
@@ -44,6 +50,12 @@ class ServerConfig:
     auto_enroll: bool = False
     # Dev only: lets the web page lift and hang up mock phones.
     allow_mock_control: bool = True
+    # STUN servers for peer-to-peer calls, handed to the laptop page.
+    stun_urls: list[str] = field(default_factory=lambda: ["stun:stun.l.google.com:19302"])
+
+
+MEDIA_KINDS = {"livekit", "p2p"}
+MAX_SDP = 64 * 1024
 
 
 @dataclass(eq=False)
@@ -55,6 +67,9 @@ class Conn:
     name: str = ""
     address: str = ""
     mock: bool = False
+    program: str = ""
+    # What call audio this device can do: "livekit", "p2p" (peer-to-peer WebRTC).
+    media: frozenset[str] = frozenset({"livekit"})
     call_id: str | None = None
     status: dict[str, Any] = field(default_factory=dict)
 
@@ -78,6 +93,17 @@ class Call:
     ringing: set[Conn] = field(default_factory=set)
     answerer: Conn | None = None
     timeout: asyncio.Task | None = None
+    media: str = "livekit"
+
+    def other(self, conn: Conn) -> Conn | None:
+        return self.answerer if conn is self.caller else self.caller if conn is self.answerer else None
+
+    def offerer(self) -> Conn | None:
+        """In a p2p call, who creates the WebRTC offer: a device that only does
+        p2p (it may not be able to answer a browser's offer), the caller first."""
+        if "livekit" not in self.caller.media:
+            return self.caller
+        return self.answerer
 
     @property
     def members(self) -> list[Conn]:
@@ -112,6 +138,7 @@ class Hub:
                 "name": c.name,
                 "household": c.household,
                 "mock": c.mock,
+                "program": c.program,
                 **c.status,
             }
             for c in self.conns
@@ -140,6 +167,7 @@ class Hub:
                 households=self.directory.summary(),
                 mock=conn.mock,
                 livekit_url=self.config.livekit_url,
+                stun_urls=self.config.stun_urls,
             )
             await self.broadcast_phones()
             while True:
@@ -158,6 +186,12 @@ class Hub:
             return False
         kind = hello.get("kind")
         conn.name = str(hello.get("name") or kind or "device")[:40]
+        conn.program = str(hello.get("program") or "")[:40]
+        media = hello.get("media", ["livekit"])
+        if not isinstance(media, list) or not set(map(str, media)) & MEDIA_KINDS:
+            await conn.send("error", message="media must list livekit and/or p2p")
+            return False
+        conn.media = frozenset(map(str, media)) & MEDIA_KINDS
         if kind == "web":
             # Laptop test client: a shared key printed when the server starts.
             if not secrets.compare_digest(str(hello.get("key", "")), self.config.web_key):
@@ -172,7 +206,8 @@ class Hub:
             return True
         if kind == "phone":
             address = str(hello.get("address", ""))
-            if not verify_hello(address, nonce, str(hello.get("signature", ""))):
+            crypto = str(hello.get("crypto", "sr25519"))
+            if not verify_hello(address, nonce, str(hello.get("signature", "")), crypto):
                 await conn.send("error", message="bad signature")
                 return False
             conn.address = address
@@ -227,6 +262,8 @@ class Hub:
                         await self.end_call(call, "declined")
                 else:
                     await self.end_call(call, "hung_up", by=conn)
+        elif t == "signal":
+            await self.relay_signal(conn, msg)
         elif t == "status" and conn.kind == "phone":
             conn.status = {
                 "state": str(msg.get("state", "")),
@@ -253,21 +290,15 @@ class Hub:
             await caller.send("ended", call_id=None, reason="no_such_household")
             return
         targets = [c for c in self.household_conns(to) if c is not caller and not c.call_id]
+        media, targets = choose_media(caller, targets)
         call_id = secrets.token_hex(6)
         if not targets:
             await caller.send("ended", call_id=call_id, reason="unavailable")
             return
-        call = Call(call_id, f"call-{call_id}", caller, to, ringing=set(targets))
+        call = Call(call_id, f"call-{call_id}", caller, to, ringing=set(targets), media=media)
         self.calls[call_id] = call
         caller.call_id = call_id
-        await caller.send(
-            "calling",
-            call_id=call_id,
-            to=to,
-            room=call.room,
-            url=self.config.livekit_url,
-            token=self.token_for(caller, call.room),
-        )
+        await caller.send("calling", call_id=call_id, to=to, media=media, **self.room_fields(call, caller))
         from_info = {"household": caller.household, "name": caller.name}
         for t in targets:
             await t.send("ring", call_id=call_id, room=call.room, **{"from": from_info})
@@ -292,17 +323,37 @@ class Hub:
         call.ringing.discard(conn)
         if call.timeout:
             call.timeout.cancel()
+        offerer = call.offerer() if call.media == "p2p" else None
         await conn.send(
-            "join",
-            call_id=call_id,
-            room=call.room,
-            url=self.config.livekit_url,
-            token=self.token_for(conn, call.room),
+            "join", call_id=call_id, media=call.media, offer=offerer is conn, **self.room_fields(call, conn)
         )
-        await call.caller.send("answered", call_id=call_id, by=conn.name)
+        await call.caller.send(
+            "answered", call_id=call_id, by=conn.name, media=call.media, offer=offerer is call.caller
+        )
         for other in call.ringing:
             await other.send("stop_ring", call_id=call_id, reason="answered_elsewhere")
         call.ringing.clear()
+
+    def room_fields(self, call: Call, conn: Conn) -> dict[str, str]:
+        if call.media != "livekit":
+            return {}
+        return {"room": call.room, "url": self.config.livekit_url, "token": self.token_for(conn, call.room)}
+
+    async def relay_signal(self, conn: Conn, msg: dict) -> None:
+        """Pass a p2p call's SDP offer or answer to the other end, unchanged."""
+        call = self.calls.get(str(msg.get("call_id", "")))
+        other = call.other(conn) if call else None
+        sdp, sdp_type = msg.get("sdp"), msg.get("sdp_type")
+        if (
+            other is None
+            or call.media != "p2p"
+            or sdp_type not in {"offer", "answer"}
+            or not isinstance(sdp, str)
+            or len(sdp) > MAX_SDP
+        ):
+            await conn.send("error", message="unexpected signal")
+            return
+        await other.send("signal", call_id=call.id, sdp_type=sdp_type, sdp=sdp)
 
     async def end_call(self, call: Call, reason: str, by: Conn | None = None) -> None:
         if self.calls.pop(call.id, None) is None:
@@ -316,6 +367,17 @@ class Hub:
             if c is not by:
                 await c.send("ended", call_id=call.id, reason=reason)
         log.info("call %s ended: %s", call.id, reason)
+
+
+def choose_media(caller: Conn, targets: list[Conn]) -> tuple[str, list[Conn]]:
+    """LiveKit if the caller and every device rung can use it; otherwise peer
+    to peer, ringing only devices that can do it (or LiveKit-only ones, if the
+    caller can't do p2p)."""
+    if "livekit" in caller.media and all("livekit" in t.media for t in targets):
+        return "livekit", targets
+    if "p2p" in caller.media:
+        return "p2p", [t for t in targets if "p2p" in t.media]
+    return "livekit", [t for t in targets if "livekit" in t.media]
 
 
 def create_app(config: ServerConfig, directory: Directory) -> FastAPI:

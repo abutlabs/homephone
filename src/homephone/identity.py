@@ -116,10 +116,17 @@ def account_to_hub_address(public_key: bytes) -> str:
     return "0x" + h.digest()[-20:].hex()
 
 
-def verify_hello(address: str, nonce: str, signature: str) -> bool:
-    """Check that ``signature`` is ``address`` signing the server's nonce."""
+def verify_hello(address: str, nonce: str, signature: str, crypto: str = "sr25519") -> bool:
+    """Check that ``signature`` is ``address`` signing the server's nonce.
+
+    ``crypto`` is the key type: the Python phone uses sr25519, the C phone
+    ed25519 (both are ordinary Polkadot accounts).
+    """
+    types = {"sr25519": KeypairType.SR25519, "ed25519": KeypairType.ED25519}
+    if crypto not in types:
+        return False
     try:
-        kp = Keypair(ss58_address=address, ss58_format=POLKADOT_SS58)
+        kp = Keypair(ss58_address=address, ss58_format=POLKADOT_SS58, crypto_type=types[crypto])
         sig = bytes.fromhex(signature.removeprefix("0x"))
         return bool(kp.verify(HELLO_PREFIX + nonce.encode(), sig))
     except Exception:
