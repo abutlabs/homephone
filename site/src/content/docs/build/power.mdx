@@ -112,6 +112,16 @@ Two settings on the dial do everything in this guide:
 - **Ω (ohms), the 200 position**, usually in a coloured band of its own: **resistance**. The meter sends a tiny current from its own battery through whatever the probes touch, so it is for checks with the **power off**. 200 is the lowest, most sensitive range. **OL** ("over limit") means more than 200 Ω: no connection worth worrying about. Close to **0** means the probes are joined by metal.
 - **V⎓ (DC volts), the 20 position**: the V with a straight line, not the wavy **V~**, which is AC. The Pi supplies DC. 20 means it reads up to 20 V, enough for anything on this board.
 
+:::tip[No 200 or 20 on your dial? It's an auto-ranging meter]
+Some meters (the green Parkside, for example) have a single **Ω** position and a single **V** position, and pick the range themselves. Use them like this:
+
+- **This guide says Ω 200:** turn to **Ω**. If the position is shared with the beeper, press **SELECT** until the screen shows Ω and no beeper symbol.
+- **This guide says V⎓ 20:** turn to **V**, and check the screen says **DC** or **⎓**. If it says AC or ~, press **SELECT**.
+- **Read the unit too.** **Ω** is ohms, **kΩ** is thousands, **MΩ** is millions. So 0.3 **Ω** is joined metal, but 0.3 **MΩ** is 300,000 ohms: not joined.
+- **Where this guide says OL on Ω 200, anything above 200 Ω counts as OL.** A 200 Ω range gives up at 200; yours keeps going and shows a number in kΩ or MΩ.
+- **The beeper** is handy for "are these joined?": it beeps when they are. Use Ω when you need the number.
+:::
+
 The **black lead goes in COM**, and the **red lead in the jack marked V or Ω**. Never use the **10A** jack: it is for measuring current and would short whatever you touch.
 
 The probe tips are too thick for breadboard holes. To measure a rail, push a **spare jumper** into an empty hole of it and touch the probe to the jumper's metal pin.
