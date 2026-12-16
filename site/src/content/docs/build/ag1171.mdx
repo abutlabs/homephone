@@ -36,6 +36,8 @@ The AG1171 is a small board standing on its long edge, with **14 pins in one str
 - **Turn it** so the label faces the **right-hand edge of the board** (towards the right rails), away from the middle channel, standing upright. Pin 1 is now at the top, nearest row 1.
 - **Backwards still fits**, because both groups have 7 pins, so check before you push: the pin under the printed **1** goes in **j30**. Backwards, the 3.3 V would reach pin 2 instead of pin 13.
 - **Push it into column j**: **pin 1 in j30**, pins 1–7 in **j30 to j36**, the gap over rows 37–40, pins 8–14 in **j41 to j47**. All 14 pins must be in column j. Press evenly along its length until it stops.
+- **It pops out easily at first.** Its pins are only **3 mm** long, about half of what a breadboard is made for. Put your thumbs above the two black pin strips, not on the copper coil or the silver can, and press straight down until it **clicks in**. It's only held lightly even then, so hold it down with a finger whenever you plug in a wire nearby, and don't pull on it.
+- **Does it look right?** The parts (chips, silver can, copper coil) face the right-hand edge. The **short end is at the top**: the board stops just above pin 1. The end with the **can and the coil** hangs past pin 14, down to about row 53.
 - **Masking tape:** stick a strip on the board's edge beside rows 30–47 and write each pin number next to its row. The next steps say "the pin 13 row" and so on.
 
 Its body covers columns **h and i** beside its pins, and the right rails, from about row 29 to row 54. That's expected: those holes stay empty. Each pin's row is still reachable in **columns f and g**, because f–j of a row are joined inside the board.
@@ -88,6 +90,12 @@ Pin 14 (PD, power down) must stay unconnected. Driving it high can damage the mo
 ## Check before you power on
 
 Pi unplugged, dial on **Ω 200**. As in [step 3](../power/#using-the-multimeter): a **spare jumper** in each hole you measure, a probe on each spare jumper's metal pin.
+
+### 0. Every pin touches
+
+With such short pins, one can look plugged in and touch nothing. The gold bends of the pins stay visible along column j, so you can measure each one. Push a spare jumper into **column f** of the pin's row (**column g** for pin 13, where f46 is taken), then one probe on the spare jumper and the other on the **gold bend of that pin**: about **0**.
+
+Do the ones you use: **1, 2, 3, 4, 5** (rows 30–34), **9, 10** (rows 42, 43), **12, 13** (rows 45, 46, behind the silver can). **OL** means that pin isn't making contact: press the module down above it and measure again.
 
 ### 1. Pin 12 is grounded
 
