@@ -9,7 +9,7 @@
 // − outside). The geometry below is laid out landscape (rows along x) and the whole drawing
 // is transposed on screen; `up()` keeps each label upright.
 import Meter from './Meter.astro';
-import { COBBLER_COVERS, COBBLER_PINS, COBBLER_ROWS, ITEMS, REG_BODY_MM, REG_COVERS, TRIM_COVERS, agColumn, type Hole, type Item, type Net } from './board-layout';
+import { COBBLER_COVERS, COBBLER_PINS, COBBLER_ROWS, ITEMS, REG_BODY_MM, REG_COVERS, TRIM_COVERS, agColumn, railHole, type Hole, type Item, type Net } from './board-layout';
 
 /** `focus` draws a close-up of one numbered instruction: rows `rows[0]`–`rows[1]` across the
  * whole board width, every row and column named, the target holes ringed and labelled. */
@@ -39,6 +39,7 @@ const T = (x: number | string, y: number | string, extra: Record<string, unknown
 function at(h: Hole): [number, number] {
   if (h.startsWith('@')) return OFF[h.slice(1)];
   const rail = /^([TB][+-])(\d+)$/.exec(h);
+  if (rail && !railHole(Number(rail[2]))) throw new Error(`BoardLayout: the rail has no hole at ${h}`);
   if (rail) return [X(Number(rail[2])), RAIL_Y[rail[1] as keyof typeof RAIL_Y]];
   const m = /^([a-j])(\d+)$/.exec(h);
   if (!m) throw new Error(`BoardLayout: bad hole ${h}`);
@@ -67,7 +68,7 @@ for (const it of ITEMS) {
     const m = /^([a-j]|B[+-])(\d+)$/.exec(h);
     if (m && it.kind !== 'ag1171') {
       const col = Number(m[2]);
-      const under = col >= 29 && col <= 54 && ['h', 'i', 'j', 'B-', 'B+'].includes(m[1]);
+      const under = col >= 29 && col <= 54 && ['h', 'i', 'j'].includes(m[1]);
       if (under) throw new Error(`BoardLayout: ${h} ("${it.label}") is under the AG1171's body`);
     }
     if (m && it.kind !== 'cobbler' && Number(m[2]) <= COBBLER_ROWS[1] && COBBLER_COVERS.includes(m[1]))
@@ -121,7 +122,7 @@ const pts: [number, number][] = [];
 const ptsOf = (it: Item): [number, number][] => {
   const out = holesOf(it).map(at);
   if (it.kind === 'cobbler') out.push([-156, 40], [X(22) + 10, 260]);
-  if (it.kind === 'ag1171') out.push([X(29.5), 187], [X(53.5), 257]);
+  if (it.kind === 'ag1171') out.push([X(29.5), 187], [X(53.5), 239]);
   if (it.kind === 'socket') out.push([X(26), 296], [X(52), 360]);
   if (it.kind === 'plug') { const [x, y] = at(it.at); out.push([x - 26, y - 60], [x + 26, y + 30]); }
   if (it.kind === 'bridge') out.push([X(55), 120], [X(59), 180]);
@@ -169,14 +170,14 @@ const wholeBox = '-120 -166 570 1116';
     <rect x="26" y="146" width="896" height="8" rx="3" class="channel" />
     {(['T+', 'T-', 'B-', 'B+'] as const).map((r) => (
       <g>
-        <line x1="34" x2="914" y1={RAIL_Y[r]} y2={RAIL_Y[r]} class={r.endsWith('+') ? 'rail-p' : 'rail-m'} />
+        <line x1={X(2)} x2={X(62)} y1={RAIL_Y[r]} y2={RAIL_Y[r]} class={r.endsWith('+') ? 'rail-p' : 'rail-m'} />
         <text {...T(28, RAIL_Y[r])} class="sign">{r.endsWith('+') ? '+' : '−'}</text>
       </g>
     ))}
     {Array.from({ length: 63 }, (_, k) => k + 1).map((c) => (
       <g class="col">
         {Object.values(ROW_Y).map((y) => <rect x={X(c) - 2.5} y={y - 2.5} width="5" height="5" class="hole" />)}
-        {Object.values(RAIL_Y).map((y) => <rect x={X(c) - 2.5} y={y - 2.5} width="5" height="5" class="hole" />)}
+        {railHole(c) && Object.values(RAIL_Y).map((y) => <rect x={X(c) - 2.5} y={y - 2.5} width="5" height="5" class="hole" />)}
         {(c === 1 || c % 5 === 0) && <><text {...T(X(c) + 2.5, 70)} class="num">{c}</text><text {...T(X(c) + 2.5, 236)} class="num">{c}</text></>}
       </g>
     ))}
@@ -217,9 +218,8 @@ const wholeBox = '-120 -166 570 1116';
       }
       if (it.kind === 'ag1171') return (
         <g class={cls} {...data} tabindex="0">
-          <rect x={X(29.5)} y="187" width={X(53.5) - X(29.5)} height="70" rx="4" class="ag" />
+          <rect x={X(29.5)} y="187" width={X(53.5) - X(29.5)} height="52" rx="4" class="ag" />
           <text x={X(48)} y="204" transform={along(X(48), 204)} class="ptxt light big">AG1171</text>
-          <text x={X(48)} y="248" transform={along(X(48), 248)} class="ptxt light">label faces the right edge</text>
           {Array.from({ length: 14 }, (_, k) => k + 1).map((p) => (
             <g><circle cx={X(agColumn(p))} cy="220" r="2.8" class="pin" /><text {...T(X(agColumn(p)) + 2.5, 233)} class="pinno light">{p}</text></g>
           ))}

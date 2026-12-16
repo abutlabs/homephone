@@ -18,7 +18,7 @@ The AG1171 is the heart of the line board: it makes the line voltage, the ringin
 
 </div>
 
-<BoardLayout step={2} caption="After this step: the AG1171's body (grey) covers columns h and i beside its pins, so everything else goes in columns f and g or on the rails past row 54." />
+<BoardLayout step={2} caption="After this step: the AG1171's body (grey) covers columns h and i beside its pins, so everything else goes in columns f and g or on the rails." />
 
 **From the DigiKey box:**
 
@@ -40,18 +40,18 @@ The AG1171 is a small board standing on its long edge, with **14 pins in one str
 - **Does it look right?** The parts (chips, silver can, copper coil) face the right-hand edge. The **short end is at the top**: the board stops just above pin 1. The end with the **can and the coil** hangs past pin 14, down to about row 53.
 - **Masking tape:** stick a strip on the board's edge beside rows 30–47 and write each pin number next to its row. The next steps say "the pin 13 row" and so on.
 
-Its body covers columns **h and i** beside its pins, and the right rails, from about row 29 to row 54. That's expected: those holes stay empty. Each pin's row is still reachable in **columns f and g**, because f–j of a row are joined inside the board.
+Its body covers columns **h and i** beside its pins, from about row 29 to row 54. That's expected: those holes stay empty. Each pin's row is still reachable in **columns f and g**, because f–j of a row are joined inside the board.
 
-<BoardLayout step={2} focus={1} rows={[27, 50]} caption="Close-up: the AG1171's 14 pins in column j, pin 1 in j30. Its body (grey) covers h, i and the right rails beside it." />
+<BoardLayout step={2} focus={1} rows={[27, 50]} caption="Close-up: the AG1171's 14 pins in column j, pin 1 in j30. Its body (grey) covers h and i beside it." />
 
 ### 2. Power to the AG1171
 
-Two jumpers, from the pin rows out to the right rails below the module:
+Two jumpers, from the pin rows out to the right rails:
 
-- **f46 → the right + rail**, at about row 56. Row 46 is **pin 13 (+V)**, its power input.
-- **g45 → the right − rail**, at about row 55. Row 45 is **pin 12 (GND)**, its ground.
+- **f46 → the right + rail**, at about row 55. Row 46 is **pin 13 (+V)**, its power input.
+- **g45 → the right − rail**, at about row 54. Row 45 is **pin 12 (GND)**, its ground.
 
-On the right side the **+ rail is the inner strip** (red line) and the **− rail is the outer one** (blue line). The rail holes come in groups of five: use the nearest one below the module, past row 54.
+On the right side the **+ rail is the inner strip** (red line) and the **− rail is the outer one** (blue line). The rail holes come in **groups of five with a space between**, and they stop around **row 61**, two rows before the board does. So a rail hole doesn't always sit exactly beside the row number named here. **Any free hole of the right strip works**: each strip is one long piece of metal.
 
 <BoardLayout step={2} focus={2} rows={[42, 58]} caption="Close-up: pin 13's row (f46) to the right + rail, pin 12's row (g45) to the right − rail." />
 
@@ -59,7 +59,7 @@ On the right side the **+ rail is the inner strip** (red line) and the **− rai
 
 A blue or black can with two legs. One leg is **longer**: that's **+**. A **stripe of − signs** runs down the side of the can over the shorter leg: that's **−**.
 
-- **Long leg (+) into the right + rail** (inner strip, red line) at about **row 59**.
+- **Long leg (+) into the right + rail** (inner strip, red line) at about **row 57**.
 - **Short leg (−, under the stripe) into the right − rail** (outer strip, blue line), in the same row.
 - **Bend it outwards**, so the can leans over the **edge of the board** instead of covering the holes around it.
 
@@ -71,16 +71,16 @@ A blue or black can with two legs. One leg is **longer**: that's **+**. A **stri
 
 A small yellow or orange blob with two legs, printed **104**. It goes either way round.
 
-- **One leg in the right + rail and one in the right − rail**, at about **row 61**.
+- **One leg in the right + rail and one in the right − rail**, at about **row 59**.
 
-<BoardLayout step={2} focus={4} rows={[52, 63]} caption="Close-up: the 100 nF across the right rails, just below the 470 µF." />
+<BoardLayout step={2} focus={4} rows={[52, 63]} caption="Close-up: the 100 nF across the right rails, two holes below the 470 µF." />
 
 ### 5. Leave these empty
 
 **Pins 6, 7, 8, 11 and 14** stay unconnected: their rows get nothing else.
 
 :::note[Why the capacitors go on the rails]
-The module is 61 mm long and up to 12 mm thick, so its body covers the holes beside its own pins: only columns **f and g** stay free from row 29 to 54. The right rails *are* pin 13 and pin 12 once instruction 2 is done, so the capacitors sit across the AG1171's supply just the same.
+The module is 61 mm long and up to 12 mm thick, so its body covers the holes beside its own pins: only columns **f and g** stay free from row 29 to 54. That leaves no room there for a fat capacitor. The right rails *are* pin 13 and pin 12 once instruction 2 is done, so the capacitors sit across the AG1171's supply just the same.
 :::
 
 :::danger[Never connect pin 14]
@@ -99,21 +99,21 @@ Do the ones you use: **1, 2, 3, 4, 5** (rows 30–34), **9, 10** (rows 42, 43), 
 
 ### 1. Pin 12 is grounded
 
-A spare jumper in **f45** (pin 12's row) and one in the **right − rail** at about **row 56**. Reads about **0**: pin 12 reaches ground. OL means the g45 jumper isn't in pin 12's row, or isn't in the − rail.
+A spare jumper in **f45** (pin 12's row) and one in the **right − rail** at about **row 55**. Reads about **0**: pin 12 reaches ground. OL means the g45 jumper isn't in pin 12's row, or isn't in the − rail.
 
-<BoardLayout step={2} rows={[40, 60]} meter={{ red: 'f45', black: 'B-56', spare: ['f45', 'B-56'], dial: 'Ω 200', reading: '0.3' }} caption="Pin 12 to ground, power off: about 0." />
+<BoardLayout step={2} rows={[40, 60]} meter={{ red: 'f45', black: 'B-55', spare: ['f45', 'B-55'], dial: 'Ω 200', reading: '0.3' }} caption="Pin 12 to ground, power off: about 0." />
 
 ### 2. Pin 13 reaches the + rail
 
-A spare jumper in **g46** (pin 13's row) and one in the **right + rail** at about **row 57**. Reads about **0**.
+A spare jumper in **g46** (pin 13's row) and one in the **right + rail** at about **row 58**. Reads about **0**.
 
-<BoardLayout step={2} rows={[40, 60]} meter={{ red: 'g46', black: 'B+57', spare: ['g46', 'B+57'], dial: 'Ω 200', reading: '0.3' }} caption="Pin 13 to the + rail, power off: about 0." />
+<BoardLayout step={2} rows={[40, 60]} meter={{ red: 'g46', black: 'B+58', spare: ['g46', 'B+58'], dial: 'Ω 200', reading: '0.3' }} caption="Pin 13 to the + rail, power off: about 0." />
 
 ### 3. No short
 
-One spare jumper in each **right** rail (**+ at row 57, − at row 56**). The number **climbs for a few seconds, then shows OL**: that's the 470 µF filling up from the meter's own battery. If it **stays near 0**, something joins + to −: check the capacitor legs and the two jumpers.
+One spare jumper in each **right** rail (**+ at row 58, − at row 55**). The number **climbs for a few seconds, then shows OL**: that's the 470 µF filling up from the meter's own battery. If it **stays near 0**, something joins + to −: check the capacitor legs and the two jumpers.
 
-<BoardLayout step={2} rows={[40, 60]} meter={{ red: 'B+57', black: 'B-56', spare: ['B+57', 'B-56'], dial: 'Ω 200', reading: 'OL' }} caption="+ to − on the right rails, power off: climbs, then OL." />
+<BoardLayout step={2} rows={[40, 60]} meter={{ red: 'B+58', black: 'B-55', spare: ['B+58', 'B-55'], dial: 'Ω 200', reading: 'OL' }} caption="+ to − on the right rails, power off: climbs, then OL." />
 
 <div class="check">
 
@@ -125,7 +125,7 @@ After a minute, touch the AG1171 and the regulator: cool, or barely warm. **Hot 
 
 Unplug again, and take the spare jumpers out.
 
-<BoardLayout step={2} rows={[40, 60]} meter={{ red: 'g46', black: 'B-56', spare: ['g46', 'B-56'], dial: 'V⎓ 20', reading: '3.30' }} caption="Power on: 3.2 to 3.4 between pin 13's row and the right − rail." />
+<BoardLayout step={2} rows={[40, 60]} meter={{ red: 'g46', black: 'B-55', spare: ['g46', 'B-55'], dial: 'V⎓ 20', reading: '3.30' }} caption="Power on: 3.2 to 3.4 between pin 13's row and the right − rail." />
 
 </div>
 
